@@ -1,6 +1,7 @@
 package be.ucll.cloudnative.groep9.transactions.model;
 
 public enum Category {
+    // Expense Categories
     GROCERIES,
     RENT,
     UTILITIES,
@@ -12,17 +13,17 @@ public enum Category {
     SHOPPING,
     SUBSCRIPTIONS,
     TRAVEL,
+    TAX,
+    DEBT_PAYMENT,
+
+    // Income Categories
     SALARY,
     BONUS,
     GIFT,
     INTEREST,
-    TAX,
     SAVINGS,
-    DEBT_PAYMENT,
+
+    // Fallback Categories
     UNCATEGORIZED,
     OTHER;
-
-    Category() {
-    }
-
 }
