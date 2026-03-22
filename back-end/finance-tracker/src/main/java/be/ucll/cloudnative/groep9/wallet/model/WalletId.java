@@ -1,8 +1,8 @@
 package be.ucll.cloudnative.groep9.wallet.model;
 
-import org.springframework.util.Assert;
-
 import java.util.UUID;
+
+import org.springframework.util.Assert;
 
 public record WalletId(UUID id) {
 

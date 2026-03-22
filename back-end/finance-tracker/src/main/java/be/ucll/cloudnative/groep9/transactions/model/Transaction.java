@@ -1,68 +1,183 @@
 package be.ucll.cloudnative.groep9.transactions.model;
 
-import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 
-import jakarta.persistence.EmbeddedId;
-import jakarta.persistence.Entity;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.PersistenceCreator;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.DocumentReference;
+
+import be.ucll.cloudnative.groep9.validation.DomainValidationException;
+import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 
-@Entity(name = "Transaction")
-public class Transaction {
-
-    @EmbeddedId
-    private TransactionId id;
-
-    @NotNull(message = "Transaction amount cannot be null.")
-    private Float amount;
-
+@Document(collection = "transactions")
+public final class Transaction {
+    @Id
+    private final TransactionId id;
+    private final Instant transactionDate;
+    @NotNull(message = "Amount is required")
+    @PositiveOrZero(message = "Amount cannot be negative")
+    private BigDecimal amount;
     private String description;
-
-    @NotNull(message = "TransactionDate cannot be null.")
-    private LocalDateTime transactionDate;
-
-    @NotNull(message = "Category cannot be null.")
+    @NotNull(message = "Category is required")
     private Category category;
+    @DocumentReference
+    private final List<Wallet> wallets = new ArrayList<>();
 
-    public Transaction(Float amount, String description, Category category) {
+    /**
+     * * Creates a new transaction. * * This factory constructor is used when
+     * registering a new transaction. It * generates a unique {@link TransactionId}
+     * and sets the current timestamp. * The provided wallets determine the budgets
+     * involved in this transaction. * * @param amount the amount of the transaction
+     * (must be non-negative) * @param description the description of the
+     * transaction, or {@code null} * @param category the category of the
+     * transaction * @param wallets the wallets involved in this transaction
+     * * @throws DomainValidationException if any validation rule is violated
+     */
+    public Transaction(BigDecimal amount, String description, Category category, List<Wallet> wallets) {
         this.id = new TransactionId();
+        this.transactionDate = Instant.now();
+        setAmount(amount);
+        setCategory(category);
+        setDescription(description);
+        setWallets(wallets);
+    }
+
+    /**
+     * * Creates a transaction from persisted data. * * This constructor is used
+     * exclusively by the persistence layer (Spring Data * MongoDB) to rehydrate a
+     * {@link Transaction} from the database. It is not * intended to be used
+     * directly in application code. * * @param id the transaction identifier
+     * * @param transactionDate the timestamp of the transaction * @param amount the
+     * amount of the transaction * @param description the description of the
+     * transaction, or {@code null} * @param category the category of the
+     * transaction * @param wallets the wallets associated with this transaction
+     */
+    @PersistenceCreator
+    Transaction(TransactionId id, Instant transactionDate, BigDecimal amount, String description, Category category,
+            List<Wallet> wallets) {
+        this.id = id;
+        this.transactionDate = transactionDate;
         setAmount(amount);
         setDescription(description);
         setCategory(category);
-        setTransactionDate(LocalDateTime.now());
+        setWallets(wallets);
     }
 
-    protected Transaction() {
+    public TransactionId getId() {
+        return id;
     }
 
-    public Float getAmount() {
+    public Instant getTransactionDate() {
+        return transactionDate;
+    }
+
+    public BigDecimal getAmount() {
         return amount;
-    }
-
-    public void setAmount(Float amount) {
-        this.amount = amount;
     }
 
     public String getDescription() {
         return description;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public LocalDateTime getTransactionDate() {
-        return transactionDate;
-    }
-
-    public void setTransactionDate(LocalDateTime transactionDate) {
-        this.transactionDate = transactionDate;
-    }
-
     public Category getCategory() {
         return category;
     }
 
+    public List<Wallet> getWallets() {
+        return Collections.unmodifiableList(wallets);
+    }
+
+    /**
+     * * Sets the amount of this transaction. * * @param amount the amount to set
+     * (must be non-negative) * @throws DomainValidationException if the amount is
+     * negative
+     */
+    public void setAmount(BigDecimal amount) {
+        if (amount == null)
+            throw new DomainValidationException("Amount cannot be null");
+        if (amount.compareTo(BigDecimal.ZERO) < 0)
+            throw new DomainValidationException("Amount must be non-negative");
+        this.amount = amount;
+    }
+
+    /**
+     * * Sets the description of this transaction. * * The description is optional.
+     * If provided, it must not be empty or whitespace. * * @param description the
+     * description to set, or {@code null} * @throws DomainValidationException if
+     * the description is empty or whitespace
+     */
+    public void setDescription(String description) {
+        if (description != null && description.isBlank())
+            throw new DomainValidationException("Description cannot be empty or whitespace");
+        this.description = description;
+    }
+
+    /**
+     * * Sets the category of this transaction. * * @param category the category to
+     * set * @throws DomainValidationException if the category is {@code null}
+     */
     public void setCategory(Category category) {
+        if (category == null)
+            throw new DomainValidationException("Category is required");
         this.category = category;
+    }
+
+    /**
+     * * Replaces the current list of wallets with the provided list. * * @param
+     * wallets the new list of wallets * @throws DomainValidationException if the
+     * list is {@code null} * or contains {@code null} values
+     */
+    public void setWallets(List<Wallet> wallets) {
+        if (wallets == null)
+            throw new DomainValidationException("Wallets list cannot be null");
+        if (wallets.stream().anyMatch(Objects::isNull))
+            throw new DomainValidationException("Wallets list cannot contain null values");
+        this.wallets.clear();
+        this.wallets.addAll(wallets);
+    }
+
+    /**
+     * * Adds a wallet to this transaction. * * @param wallet the wallet to add
+     * * @throws DomainValidationException if the wallet is {@code null}
+     */
+    public void addWallet(Wallet wallet) {
+        if (wallet == null)
+            throw new DomainValidationException("Wallet cannot be null");
+        this.wallets.add(wallet);
+    }
+
+    /**
+     * * Removes a wallet from this transaction. * * @param wallet the wallet to
+     * remove * @throws DomainValidationException if the wallet is {@code null} * or
+     * not associated with this transaction
+     */
+    public void removeWallet(Wallet wallet) {
+        if (wallet == null)
+            throw new DomainValidationException("Wallet cannot be null");
+        if (!wallets.remove(wallet))
+            throw new DomainValidationException("Wallet is not associated with this transaction");
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
+        final var that = (Transaction) o;
+        return id.equals(that.id);
     }
 }

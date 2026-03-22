@@ -8,6 +8,6 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties(prefix = "cors")
 public record CorsConfig(
-        @DefaultValue({
-                "http://localhost:8080" }) List<URL> allowedOrigins) {
+                @DefaultValue({
+                                "http://localhost:8080" }) List<URL> allowedOrigins) {
 }

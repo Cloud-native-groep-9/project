@@ -1,8 +1,8 @@
 package be.ucll.cloudnative.groep9.transactions.model;
 
-import org.springframework.util.Assert;
-
 import java.util.UUID;
+
+import org.springframework.util.Assert;
 
 public record TransactionId(UUID id) {
 
