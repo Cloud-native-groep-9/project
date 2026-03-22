@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import be.ucll.cloudnative.groep9.transactions.dto.TransactionDelete;
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionInput;
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionResponse;
 import be.ucll.cloudnative.groep9.transactions.model.Transaction;
@@ -29,8 +30,11 @@ public class TransactionService {
         this.walletRepository = walletRepository;
     }
 
-    public List<Transaction> getAll() {
-        return transactionRepository.findAll();
+    public List<TransactionResponse> getAll() {
+        return transactionRepository.findAll()
+                .stream()
+                .map(TransactionResponse::from)
+                .toList();
     }
 
     public Transaction getById(TransactionId id) {
@@ -72,13 +76,13 @@ public class TransactionService {
         return transactionRepository.save(transaction);
     }
 
-    public TransactionResponse delete(TransactionId id) {
+    public TransactionDelete delete(TransactionId id) {
         if (!transactionRepository.existsById(id))
             throw new NotFoundException("Transaction not found");
 
         transactionRepository.deleteById(id);
 
-        return new TransactionResponse(
+        return new TransactionDelete(
                 "Transaction deleted successfully",
                 id.toString());
     }

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import be.ucll.cloudnative.groep9.transactions.dto.TransactionDelete;
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionInput;
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionResponse;
 import be.ucll.cloudnative.groep9.transactions.model.Transaction;
@@ -29,7 +30,7 @@ public class TransactionController {
     }
 
     @GetMapping
-    public List<Transaction> getAll() {
+    public List<TransactionResponse> getAll() {
         return transactionService.getAll();
     }
 
@@ -49,7 +50,7 @@ public class TransactionController {
     }
 
     @DeleteMapping("/{id}")
-    public TransactionResponse delete(@PathVariable TransactionId id) {
+    public TransactionDelete delete(@PathVariable TransactionId id) {
         return transactionService.delete(id);
     }
 }
