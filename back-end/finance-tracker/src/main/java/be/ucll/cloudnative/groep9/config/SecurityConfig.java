@@ -53,6 +53,7 @@ public class SecurityConfig {
                         authorizeRequests -> authorizeRequests
                                 // Allow all access to health check
                                 .requestMatchers("/status").permitAll()
+                                .requestMatchers("/transactions").permitAll()
                                 // Allow OpenAPI access
                                 .requestMatchers("/v3/api-docs/**").permitAll()
                                 // Allow Swagger UI
