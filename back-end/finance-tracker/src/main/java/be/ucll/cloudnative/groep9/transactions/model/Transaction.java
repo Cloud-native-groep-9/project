@@ -19,15 +19,20 @@ import jakarta.validation.constraints.PositiveOrZero;
 
 @Document(collection = "transactions")
 public final class Transaction {
+
     @Id
     private final TransactionId id;
     private final Instant transactionDate;
+
     @NotNull(message = "Amount is required")
     @PositiveOrZero(message = "Amount cannot be negative")
     private BigDecimal amount;
+
     private String description;
     @NotNull(message = "Category is required")
+
     private Category category;
+
     @DocumentReference
     private final List<Wallet> wallets = new ArrayList<>();
 
