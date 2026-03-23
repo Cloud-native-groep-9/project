@@ -4,6 +4,8 @@ import java.util.UUID;
 
 import org.springframework.util.Assert;
 
+import com.fasterxml.jackson.annotation.JsonValue;
+
 public record WalletId(UUID id) {
 
     public WalletId {
@@ -12,5 +14,10 @@ public record WalletId(UUID id) {
 
     public WalletId() {
         this(UUID.randomUUID());
+    }
+
+    @JsonValue
+    public UUID id() {
+        return id;
     }
 }
