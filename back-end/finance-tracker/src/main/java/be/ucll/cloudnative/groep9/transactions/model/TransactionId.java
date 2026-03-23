@@ -1,8 +1,10 @@
 package be.ucll.cloudnative.groep9.transactions.model;
 
+import java.util.UUID;
+
 import org.springframework.util.Assert;
 
-import java.util.UUID;
+import com.fasterxml.jackson.annotation.JsonValue;
 
 public record TransactionId(UUID id) {
 
@@ -12,5 +14,10 @@ public record TransactionId(UUID id) {
 
     public TransactionId() {
         this(UUID.randomUUID());
+    }
+
+    @JsonValue
+    public UUID id() {
+        return id;
     }
 }

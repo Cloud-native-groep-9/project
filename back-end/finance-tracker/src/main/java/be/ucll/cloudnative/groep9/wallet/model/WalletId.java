@@ -1,8 +1,10 @@
 package be.ucll.cloudnative.groep9.wallet.model;
 
+import java.util.UUID;
+
 import org.springframework.util.Assert;
 
-import java.util.UUID;
+import com.fasterxml.jackson.annotation.JsonValue;
 
 public record WalletId(UUID id) {
 
@@ -12,5 +14,10 @@ public record WalletId(UUID id) {
 
     public WalletId() {
         this(UUID.randomUUID());
+    }
+
+    @JsonValue
+    public UUID id() {
+        return id;
     }
 }

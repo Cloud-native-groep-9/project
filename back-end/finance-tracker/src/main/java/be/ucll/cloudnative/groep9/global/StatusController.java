@@ -1,4 +1,4 @@
-package be.ucll.cloudnative.groep9;
+package be.ucll.cloudnative.groep9.global;
 
 import java.util.Map;
 

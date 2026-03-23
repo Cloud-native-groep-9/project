@@ -21,8 +21,4 @@ public enum Category {
     DEBT_PAYMENT,
     UNCATEGORIZED,
     OTHER;
-
-    Category() {
-    }
-
 }

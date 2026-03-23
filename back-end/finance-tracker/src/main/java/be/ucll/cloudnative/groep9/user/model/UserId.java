@@ -1,8 +1,10 @@
 package be.ucll.cloudnative.groep9.user.model;
 
+import java.util.UUID;
+
 import org.springframework.util.Assert;
 
-import java.util.UUID;
+import com.fasterxml.jackson.annotation.JsonValue;
 
 public record UserId(UUID id) {
 
@@ -12,5 +14,10 @@ public record UserId(UUID id) {
 
     public UserId() {
         this(UUID.randomUUID());
+    }
+
+    @JsonValue
+    public UUID id() {
+        return id;
     }
 }
