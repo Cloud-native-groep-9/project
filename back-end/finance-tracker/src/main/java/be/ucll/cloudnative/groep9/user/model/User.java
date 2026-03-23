@@ -9,10 +9,9 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.DocumentReference;
 
 import be.ucll.cloudnative.groep9.validation.DomainValidationException;
-import be.ucll.cloudnative.groep9.wallet.model.Wallet;
+import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 
@@ -32,8 +31,7 @@ public final class User {
     @NotNull(message = "Password cannot be null.")
     private String password;
 
-    @DocumentReference(lazy = true)
-    private final List<Wallet> wallets = new ArrayList<>();
+    private final List<WalletId> walletIds = new ArrayList<>();
 
     /**
      * Creates a new user.
@@ -45,6 +43,7 @@ public final class User {
      * @param name     the name of the user (must not be null or empty)
      * @param email    the email of the user (must not be null or empty)
      * @param password the password of the user (must not be null or empty)
+     *
      * @throws DomainValidationException if any validation rule is violated
      */
     public User(String name, String email, String password) {
@@ -56,23 +55,24 @@ public final class User {
     }
 
     /**
-     * Creates a new user with an initial list of wallets.
+     * Creates a new user with an initial list of wallet IDs.
      *
      * This constructor is used when creating a user together with their wallets.
      *
-     * @param name     the name of the user (must not be null or empty)
-     * @param email    the email of the user (must not be null or empty)
-     * @param password the password of the user (must not be null or empty)
-     * @param wallets  the wallets to associate with this user
+     * @param name      the name of the user (must not be null or empty)
+     * @param email     the email of the user (must not be null or empty)
+     * @param password  the password of the user (must not be null or empty)
+     * @param walletIds the IDs of the wallets to associate with this user
+     *
      * @throws DomainValidationException if any validation rule is violated
      */
-    public User(String name, String email, String password, List<Wallet> wallets) {
+    public User(String name, String email, String password, List<WalletId> walletIds) {
         this.id = new UserId();
 
         setName(name);
         setEmail(email);
         setPassword(password);
-        setWallets(wallets);
+        setWalletIds(walletIds);
     }
 
     /**
@@ -82,57 +82,40 @@ public final class User {
      * {@link User} from the database. It should not be used directly in
      * application code.
      *
-     * @param id       the user identifier
-     * @param name     the name of the user
-     * @param email    the email of the user
-     * @param password the password of the user
-     * @param wallets  the wallets associated with the user
+     * @param id        the user identifier
+     * @param name      the name of the user
+     * @param email     the email of the user
+     * @param password  the password of the user
+     * @param walletIds the IDs of the wallets associated with the user
      */
     @PersistenceCreator
-    protected User(UserId id, String name, String email, String password, List<Wallet> wallets) {
+    User(UserId id, String name, String email, String password, List<WalletId> walletIds) {
         this.id = id;
 
         setName(name);
         setEmail(email);
         setPassword(password);
-        setWallets(wallets);
+        setWalletIds(walletIds);
     }
 
-    /**
-     * @return the unique identifier of this user
-     */
     public UserId getId() {
         return id;
     }
 
-    /**
-     * @return the name of this user
-     */
     public String getName() {
         return name;
     }
 
-    /**
-     * @return the email of this user
-     */
     public String getEmail() {
         return email;
     }
 
-    /**
-     * @return the password of this user
-     */
     public String getPassword() {
         return password;
     }
 
-    /**
-     * Returns an unmodifiable view of the wallets associated with this user.
-     *
-     * @return the wallets of this user
-     */
-    public List<Wallet> getWallets() {
-        return Collections.unmodifiableList(wallets);
+    public List<WalletId> getWalletIds() {
+        return Collections.unmodifiableList(walletIds);
     }
 
     /**
@@ -175,46 +158,49 @@ public final class User {
     }
 
     /**
-     * Replaces the current list of wallets with the provided list.
+     * Replaces the current list of wallet IDs with the provided list.
      *
-     * @param wallets the new list of wallets
-     * @throws DomainValidationException if the list is null or contains null values
+     * @param walletIds the new list of wallet IDs
+     * @throws DomainValidationException if the list is {@code null} or contains
+     *                                   {@code null} values
      */
-    public void setWallets(List<Wallet> wallets) {
-        if (wallets == null)
-            throw new DomainValidationException("Wallets list cannot be null");
-        if (wallets.stream().anyMatch(Objects::isNull))
-            throw new DomainValidationException("Wallets list cannot contain null values");
+    public void setWalletIds(List<WalletId> walletIds) {
+        if (walletIds == null)
+            throw new DomainValidationException("WalletIds list cannot be null");
 
-        this.wallets.clear();
-        this.wallets.addAll(wallets);
+        if (walletIds.stream().anyMatch(Objects::isNull))
+            throw new DomainValidationException("WalletIds list cannot contain null values");
+
+        this.walletIds.clear();
+        this.walletIds.addAll(walletIds);
     }
 
     /**
-     * Adds a wallet to this user.
+     * Adds a wallet ID to this user.
      *
-     * @param wallet the wallet to add
-     * @throws DomainValidationException if the wallet is null
+     * @param walletId the wallet ID to add
+     * @throws DomainValidationException if the wallet ID is {@code null}
      */
-    public void addWallet(Wallet wallet) {
-        if (wallet == null)
-            throw new DomainValidationException("Wallet cannot be null");
+    public void addWalletId(WalletId walletId) {
+        if (walletId == null)
+            throw new DomainValidationException("WalletId cannot be null");
 
-        this.wallets.add(wallet);
+        this.walletIds.add(walletId);
     }
 
     /**
-     * Removes a wallet from this user.
+     * Removes a wallet ID from this user.
      *
-     * @param wallet the wallet to remove
-     * @throws DomainValidationException if the wallet is null or not associated
-     *                                   with this user
+     * @param walletId the wallet ID to remove
+     * @throws DomainValidationException if the wallet ID is {@code null} or not
+     *                                   associated with this user
      */
-    public void removeWallet(Wallet wallet) {
-        if (wallet == null)
-            throw new DomainValidationException("Wallet cannot be null");
-        if (!wallets.remove(wallet))
-            throw new DomainValidationException("Wallet is not associated with this user");
+    public void removeWalletId(WalletId walletId) {
+        if (walletId == null)
+            throw new DomainValidationException("WalletId cannot be null");
+
+        if (!this.walletIds.remove(walletId))
+            throw new DomainValidationException("WalletId is not associated with this user");
     }
 
     @Override
