@@ -10,10 +10,9 @@ import java.util.Objects;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.DocumentReference;
 
 import be.ucll.cloudnative.groep9.validation.DomainValidationException;
-import be.ucll.cloudnative.groep9.wallet.model.Wallet;
+import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 
@@ -33,47 +32,58 @@ public final class Transaction {
 
     private Category category;
 
-    @DocumentReference
-    private final List<Wallet> wallets = new ArrayList<>();
+    private final List<WalletId> walletIds = new ArrayList<>();
 
     /**
-     * * Creates a new transaction. * * This factory constructor is used when
-     * registering a new transaction. It * generates a unique {@link TransactionId}
-     * and sets the current timestamp. * The provided wallets determine the budgets
-     * involved in this transaction. * * @param amount the amount of the transaction
-     * (must be non-negative) * @param description the description of the
-     * transaction, or {@code null} * @param category the category of the
-     * transaction * @param wallets the wallets involved in this transaction
-     * * @throws DomainValidationException if any validation rule is violated
+     * Creates a new transaction.
+     *
+     * This factory constructor is used when registering a new transaction.
+     * It generates a unique {@link TransactionId} and sets the current timestamp.
+     * The provided wallet IDs determine the wallets involved in this transaction.
+     *
+     * @param amount      the amount of the transaction (must be non-negative)
+     * @param description the description of the transaction, or {@code null}
+     * @param category    the category of the transaction
+     * @param walletIds   the IDs of the wallets involved in this transaction
+     *
+     * @throws DomainValidationException if any validation rule is violated
      */
-    public Transaction(BigDecimal amount, String description, Category category, List<Wallet> wallets) {
+    public Transaction(BigDecimal amount, String description, Category category, List<WalletId> walletIds) {
         this.id = new TransactionId();
         this.transactionDate = Instant.now();
+
         setAmount(amount);
         setCategory(category);
         setDescription(description);
-        setWallets(wallets);
+        setWalletIds(walletIds);
     }
 
     /**
-     * * Creates a transaction from persisted data. * * This constructor is used
-     * exclusively by the persistence layer (Spring Data * MongoDB) to rehydrate a
-     * {@link Transaction} from the database. It is not * intended to be used
-     * directly in application code. * * @param id the transaction identifier
-     * * @param transactionDate the timestamp of the transaction * @param amount the
-     * amount of the transaction * @param description the description of the
-     * transaction, or {@code null} * @param category the category of the
-     * transaction * @param wallets the wallets associated with this transaction
+     * Creates a transaction from persisted data.
+     *
+     * This constructor is used exclusively by the persistence layer (Spring Data
+     * MongoDB)
+     * to rehydrate a {@link Transaction} from the database.
+     * It is not intended to be used directly in application code.
+     *
+     * @param id              the transaction identifier
+     * @param transactionDate the timestamp of the transaction
+     * @param amount          the amount of the transaction
+     * @param description     the description of the transaction, or {@code null}
+     * @param category        the category of the transaction
+     * @param walletIds       the IDs of the wallets associated with this
+     *                        transaction
      */
     @PersistenceCreator
     Transaction(TransactionId id, Instant transactionDate, BigDecimal amount, String description, Category category,
-            List<Wallet> wallets) {
+            List<WalletId> walletIds) {
         this.id = id;
         this.transactionDate = transactionDate;
+
         setAmount(amount);
         setDescription(description);
         setCategory(category);
-        setWallets(wallets);
+        setWalletIds(walletIds);
     }
 
     public TransactionId getId() {
@@ -96,8 +106,8 @@ public final class Transaction {
         return category;
     }
 
-    public List<Wallet> getWallets() {
-        return Collections.unmodifiableList(wallets);
+    public List<WalletId> getWalletIds() {
+        return Collections.unmodifiableList(walletIds);
     }
 
     /**
@@ -136,39 +146,49 @@ public final class Transaction {
     }
 
     /**
-     * * Replaces the current list of wallets with the provided list. * * @param
-     * wallets the new list of wallets * @throws DomainValidationException if the
-     * list is {@code null} * or contains {@code null} values
+     * Replaces the current list of wallet IDs with the provided list.
+     *
+     * @param walletIds the new list of wallet IDs
+     * @throws DomainValidationException if the list is {@code null} or contains
+     *                                   {@code null} values
      */
-    public void setWallets(List<Wallet> wallets) {
-        if (wallets == null)
-            throw new DomainValidationException("Wallets list cannot be null");
-        if (wallets.stream().anyMatch(Objects::isNull))
-            throw new DomainValidationException("Wallets list cannot contain null values");
-        this.wallets.clear();
-        this.wallets.addAll(wallets);
+    public void setWalletIds(List<WalletId> walletIds) {
+        if (walletIds == null)
+            throw new DomainValidationException("WalletIds list cannot be null");
+
+        if (walletIds.stream().anyMatch(Objects::isNull))
+            throw new DomainValidationException("WalletIds list cannot contain null values");
+
+        this.walletIds.clear();
+        this.walletIds.addAll(walletIds);
     }
 
     /**
-     * * Adds a wallet to this transaction. * * @param wallet the wallet to add
-     * * @throws DomainValidationException if the wallet is {@code null}
+     * Adds a wallet ID to this transaction.
+     *
+     * @param walletId the wallet ID to add
+     * @throws DomainValidationException if the wallet ID is {@code null}
      */
-    public void addWallet(Wallet wallet) {
-        if (wallet == null)
-            throw new DomainValidationException("Wallet cannot be null");
-        this.wallets.add(wallet);
+    public void addWalletId(WalletId walletId) {
+        if (walletId == null)
+            throw new DomainValidationException("WalletId cannot be null");
+
+        this.walletIds.add(walletId);
     }
 
     /**
-     * * Removes a wallet from this transaction. * * @param wallet the wallet to
-     * remove * @throws DomainValidationException if the wallet is {@code null} * or
-     * not associated with this transaction
+     * Removes a wallet ID from this transaction.
+     *
+     * @param walletId the wallet ID to remove
+     * @throws DomainValidationException if the wallet ID is {@code null} or not
+     *                                   associated with this transaction
      */
-    public void removeWallet(Wallet wallet) {
-        if (wallet == null)
-            throw new DomainValidationException("Wallet cannot be null");
-        if (!wallets.remove(wallet))
-            throw new DomainValidationException("Wallet is not associated with this transaction");
+    public void removeWalletId(WalletId walletId) {
+        if (walletId == null)
+            throw new DomainValidationException("WalletId cannot be null");
+
+        if (!this.walletIds.remove(walletId))
+            throw new DomainValidationException("WalletId is not associated with this transaction");
     }
 
     @Override

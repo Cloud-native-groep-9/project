@@ -43,19 +43,12 @@ public class DbInitializer {
     @PostConstruct
     public void init() {
         try {
-            userRepository.count();
-
             System.out.println("Cleaning database...");
             clean();
 
             System.out.println("Initializing data...");
 
-            final var primaryWallet = new Wallet("Main Savings");
-            primaryWallet.setBudget(new BigDecimal("500.00"));
-
-            final var investmentWallet = new Wallet("Market Investments");
-            investmentWallet.setBudget(new BigDecimal("1200.00"));
-
+            // USERS (zonder wallets)
             final var user1 = new User(
                     "Roel",
                     "roel@cloudnative.be",
@@ -66,33 +59,54 @@ public class DbInitializer {
                     "sander@cloudnative.be",
                     passwordEncoder.encode("secure456"));
 
-            user1.setWallets(List.of(primaryWallet, investmentWallet));
-            user2.setWallets(List.of(primaryWallet));
+            userRepository.saveAll(List.of(user1, user2));
 
-            primaryWallet.setUsers(List.of(user1, user2));
-            investmentWallet.setUsers(List.of(user1));
+            // WALLETS (zonder users)
+            final var primaryWallet = new Wallet("Main Savings");
+            primaryWallet.setBudget(new BigDecimal("500.00"));
 
+            final var investmentWallet = new Wallet("Market Investments");
+            investmentWallet.setBudget(new BigDecimal("1200.00"));
+
+            walletRepository.saveAll(List.of(primaryWallet, investmentWallet));
+
+            // 🔥 KOPPELING VIA IDs
+            primaryWallet.setUserIds(List.of(user1.getId(), user2.getId()));
+            investmentWallet.setUserIds(List.of(user1.getId()));
+
+            user1.setWalletIds(List.of(primaryWallet.getId(), investmentWallet.getId()));
+            user2.setWalletIds(List.of(primaryWallet.getId()));
+
+            // opnieuw opslaan met links
             walletRepository.saveAll(List.of(primaryWallet, investmentWallet));
             userRepository.saveAll(List.of(user1, user2));
 
+            // TRANSACTIONS (ook ID-based!)
             final var transaction1 = new Transaction(
                     new BigDecimal("150.00"),
                     "Standard Purchase",
                     Category.OTHER,
-                    List.of(primaryWallet));
+                    List.of(primaryWallet.getId()));
 
             final var transaction2 = new Transaction(
                     new BigDecimal("300.00"),
                     "Stock Dividend",
                     Category.OTHER,
-                    List.of(primaryWallet, investmentWallet));
+                    List.of(primaryWallet.getId(), investmentWallet.getId()));
 
             transactionRepository.saveAll(List.of(transaction1, transaction2));
+
+            // koppel transactions (optioneel maar correct design)
+            primaryWallet.setTransactionIds(List.of(transaction1.getId(), transaction2.getId()));
+            investmentWallet.setTransactionIds(List.of(transaction2.getId()));
+
+            walletRepository.saveAll(List.of(primaryWallet, investmentWallet));
 
             System.out.println("Initialization complete");
 
         } catch (Exception e) {
             System.err.println("Could not connect to MongoDB. Ensure it is running on localhost:27017");
+            e.printStackTrace();
         }
     }
 }

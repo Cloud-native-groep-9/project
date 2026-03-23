@@ -9,9 +9,9 @@ import java.util.Objects;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.DocumentReference;
 
-import be.ucll.cloudnative.groep9.user.model.User;
+import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
+import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.validation.DomainValidationException;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -29,8 +29,8 @@ public final class Wallet {
     @PositiveOrZero(message = "Budget cannot be negative.")
     private BigDecimal budget;
 
-    @DocumentReference(lazy = true)
-    private final List<User> users = new ArrayList<>();
+    private final List<UserId> userIds = new ArrayList<>();
+    private final List<TransactionId> transactionIds = new ArrayList<>();
 
     /**
      * Creates a new wallet.
@@ -61,42 +61,33 @@ public final class Wallet {
      * @param users  the users associated with this wallet
      */
     @PersistenceCreator
-    Wallet(WalletId id, String name, BigDecimal budget, List<User> users) {
+    Wallet(WalletId id, String name, BigDecimal budget, List<UserId> userIds, List<TransactionId> transactionIds) {
         this.id = id;
 
         setName(name);
         setBudget(budget);
-        setUsers(users);
+        setUserIds(userIds);
+        setTransactionIds(transactionIds);
     }
 
-    /**
-     * @return the unique identifier of this wallet
-     */
     public WalletId getId() {
         return id;
     }
 
-    /**
-     * @return the name of this wallet
-     */
     public String getName() {
         return name;
     }
 
-    /**
-     * @return the current budget of this wallet
-     */
     public BigDecimal getBudget() {
         return budget;
     }
 
-    /**
-     * Returns an unmodifiable view of the users associated with this wallet.
-     *
-     * @return the users of this wallet
-     */
-    public List<User> getUsers() {
-        return Collections.unmodifiableList(users);
+    public List<UserId> getUserIds() {
+        return Collections.unmodifiableList(userIds);
+    }
+
+    public List<TransactionId> getTransactionIds() {
+        return Collections.unmodifiableList(transactionIds);
     }
 
     /**
@@ -128,46 +119,93 @@ public final class Wallet {
     }
 
     /**
-     * Replaces the users associated with this wallet.
+     * Replaces the user IDs associated with this wallet.
      *
-     * @param users the new list of users
+     * @param userIds the new list of user IDs
      * @throws DomainValidationException if the list is null or contains null values
      */
-    public void setUsers(List<User> users) {
-        if (users == null)
-            throw new DomainValidationException("Users list cannot be null");
-        if (users.stream().anyMatch(Objects::isNull))
-            throw new DomainValidationException("Users list cannot contain null values");
+    public void setUserIds(List<UserId> userIds) {
+        if (userIds == null)
+            throw new DomainValidationException("UserIds list cannot be null");
 
-        this.users.clear();
-        this.users.addAll(users);
+        if (userIds.stream().anyMatch(Objects::isNull))
+            throw new DomainValidationException("UserIds list cannot contain null values");
+
+        this.userIds.clear();
+        this.userIds.addAll(userIds);
     }
 
     /**
-     * Adds a user to this wallet.
+     * Adds a user ID to this wallet.
      *
-     * @param user the user to add
-     * @throws DomainValidationException if the user is null
+     * @param userId the user ID to add
+     * @throws DomainValidationException if the user ID is null
      */
-    public void addUser(User user) {
-        if (user == null)
-            throw new DomainValidationException("User cannot be null");
+    public void addUserId(UserId userId) {
+        if (userId == null)
+            throw new DomainValidationException("UserId cannot be null");
 
-        this.users.add(user);
+        this.userIds.add(userId);
     }
 
     /**
-     * Removes a user from this wallet.
+     * Removes a user ID from this wallet.
      *
-     * @param user the user to remove
-     * @throws DomainValidationException if the user is null or not associated with
-     *                                   this wallet
+     * @param userId the user ID to remove
+     * @throws DomainValidationException if the user ID is null or not associated
+     *                                   with this wallet
      */
-    public void removeUser(User user) {
-        if (user == null)
-            throw new DomainValidationException("User cannot be null");
-        if (!users.remove(user))
-            throw new DomainValidationException("User is not associated with this wallet");
+    public void removeUserId(UserId userId) {
+        if (userId == null)
+            throw new DomainValidationException("UserId cannot be null");
+
+        if (!this.userIds.remove(userId))
+            throw new DomainValidationException("UserId is not associated with this wallet");
+    }
+
+    /**
+     * Replaces the transaction IDs associated with this wallet.
+     *
+     * @param transactionIds the new list of transaction IDs
+     * @throws DomainValidationException if the list is null or contains null values
+     */
+    public void setTransactionIds(List<TransactionId> transactionIds) {
+        if (transactionIds == null)
+            throw new DomainValidationException("TransactionIds list cannot be null");
+
+        if (transactionIds.stream().anyMatch(Objects::isNull))
+            throw new DomainValidationException("TransactionIds list cannot contain null values");
+
+        this.transactionIds.clear();
+        this.transactionIds.addAll(transactionIds);
+    }
+
+    /**
+     * Adds a transaction ID to this wallet.
+     *
+     * @param transactionId the transaction ID to add
+     * @throws DomainValidationException if the transaction ID is null
+     */
+    public void addTransactionId(TransactionId transactionId) {
+        if (transactionId == null)
+            throw new DomainValidationException("TransactionId cannot be null");
+
+        this.transactionIds.add(transactionId);
+    }
+
+    /**
+     * Removes a transaction ID from this wallet.
+     *
+     * @param transactionId the transaction ID to remove
+     * @throws DomainValidationException if the transaction ID is null or not
+     *                                   associated with this wallet
+     */
+    public void removeTransactionId(TransactionId transactionId) {
+        if (transactionId == null)
+            throw new DomainValidationException("TransactionId cannot be null");
+
+        if (!this.transactionIds.remove(transactionId))
+            throw new DomainValidationException("TransactionId is not associated with this wallet");
     }
 
     @Override
