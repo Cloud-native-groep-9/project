@@ -23,4 +23,25 @@ public class WalletService {
         this.walletRepository = walletRepository;
     }
 
+    public Wallet createWallet(@Valid Wallet wallet) {
+        return walletRepository.save(wallet);
+    }
+
+    public void deleteWalletById(WalletId id) {
+        if (!walletRepository.existsById(id)) {
+            throw new NotFoundException("Wallet not found: " + id);
+        }
+        walletRepository.deleteById(id);
+    }
+
+    public Wallet getWalletById(WalletId id) {
+        return walletRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Wallet not found: " + id));
+    }
+
+    public Wallet getWalletByName(String name) {
+        return walletRepository.findByName(name)
+                .orElseThrow(() -> new IllegalArgumentException("Wallet not found: " + name));
+    }
+
 }
