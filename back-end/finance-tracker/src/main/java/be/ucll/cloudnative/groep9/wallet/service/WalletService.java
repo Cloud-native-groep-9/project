@@ -44,4 +44,11 @@ public class WalletService {
                 .orElseThrow(() -> new IllegalArgumentException("Wallet not found: " + name));
     }
 
+    public Wallet changeBudget(WalletId id, BigDecimal budget) {
+        Wallet wallet = getWalletById(id);
+        wallet.setBudget(budget);
+        walletRepository.save(wallet);
+        return wallet;
+    }
+
 }
