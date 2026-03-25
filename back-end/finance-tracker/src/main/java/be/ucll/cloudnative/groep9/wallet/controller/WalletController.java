@@ -37,7 +37,7 @@ public class WalletController {
     }
 
     @GetMapping("/name")
-    public Wallet getWallerByName(@RequestParam String name) {
+    public Wallet getWalletByName(@RequestParam String name) {
         return walletService.getWalletByName(name);
     }
 
