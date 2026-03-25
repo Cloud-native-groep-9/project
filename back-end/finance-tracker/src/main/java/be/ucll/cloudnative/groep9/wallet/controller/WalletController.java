@@ -22,9 +22,14 @@ public class WalletController {
         this.walletService = walletService;
     }
 
-    @GetMapping
+    @GetMapping("/id")
     public Wallet getWalletById(@RequestParam UUID id) {
         return walletService.getWalletById(new WalletId(id));
+    }
+
+    @GetMapping("/name")
+    public Wallet getWallerByName(@RequestParam String name) {
+        return walletService.getWalletByName(name);
     }
 
 }
