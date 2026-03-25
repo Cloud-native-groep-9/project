@@ -7,8 +7,11 @@ import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 
+import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -30,6 +33,14 @@ public class WalletController {
     @GetMapping("/name")
     public Wallet getWallerByName(@RequestParam String name) {
         return walletService.getWalletByName(name);
+    }
+
+    @DeleteMapping("/delete")
+    public ResponseEntity<Map<String, String>> deleteWalletById(@RequestParam UUID id) {
+        walletService.deleteWalletById(new WalletId(id));
+        return ResponseEntity.ok(Map.of(
+                "status", "success",
+                "message", "Wallet successfully deleted"));
     }
 
 }
