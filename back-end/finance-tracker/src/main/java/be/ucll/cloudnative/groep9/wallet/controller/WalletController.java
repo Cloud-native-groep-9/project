@@ -50,7 +50,7 @@ public class WalletController {
     }
 
     @PutMapping("/budget")
-    public Wallet updateBudget(@RequestBody ChangeBudgetDto budget) {
+    public Wallet updateBudget(@RequestBody @Valid ChangeBudgetDto budget) {
         return walletService.changeBudget(new WalletId(budget.id()), budget.budget());
     }
 
