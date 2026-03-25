@@ -3,6 +3,7 @@ package be.ucll.cloudnative.groep9.wallet.controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import be.ucll.cloudnative.groep9.wallet.dto.ChangeBudgetDto;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.service.WalletService;
@@ -14,6 +15,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController()
 @RequestMapping("/wallet")
@@ -41,6 +45,11 @@ public class WalletController {
         return ResponseEntity.ok(Map.of(
                 "status", "success",
                 "message", "Wallet successfully deleted"));
+    }
+
+    @PutMapping("/budget")
+    public Wallet updateBudget(@RequestBody ChangeBudgetDto budget) {
+        return walletService.changeBudget(new WalletId(budget.id()), budget.budget());
     }
 
 }
