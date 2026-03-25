@@ -3,11 +3,11 @@ package be.ucll.cloudnative.groep9.wallet.dto;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public record ChangeBudgetDto(
-        @NotBlank(message = "Wallet id cannot be blank.") UUID id,
+        @NotNull(message = "Wallet id cannot be blank.") UUID id,
 
-        @NotBlank(message = "Budget cannot be blank.") BigDecimal budget) {
+        @NotNull(message = "Budget cannot be blank.") BigDecimal budget) {
 
 }
