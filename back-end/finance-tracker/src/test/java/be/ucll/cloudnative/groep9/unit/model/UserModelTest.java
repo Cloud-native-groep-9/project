@@ -76,7 +76,6 @@ public class UserModelTest {
         assertThatThrownBy(() -> u.setWalletIds(null)).isInstanceOf(DomainValidationException.class).hasMessage("WalletIds list cannot be null");
     }
 
-    //
     @Test
     void given_walletId_when_added_then_present_in_user() {
         //given
