@@ -1,5 +1,7 @@
 package be.ucll.cloudnative.groep9.user.controller;
 
+import be.ucll.cloudnative.groep9.user.dto.AuthenticationRequest;
+import be.ucll.cloudnative.groep9.user.dto.AuthenticationResponse;
 import be.ucll.cloudnative.groep9.user.dto.UserDTO;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
@@ -73,4 +75,15 @@ public class UserController {
         userService.deleteUser(new UserId(id));
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/login")
+    public AuthenticationResponse login(@RequestBody AuthenticationRequest authenticationRequest) {
+        return userService.authenticate(authenticationRequest.email(), authenticationRequest.password());
+    }
+
+    @PostMapping("/signup")
+    public User signup(@Valid @RequestBody UserDTO userDto) {
+        return userService.signup(userDto);
+    }
+
 }
