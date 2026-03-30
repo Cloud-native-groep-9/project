@@ -3,6 +3,7 @@ package be.ucll.cloudnative.groep9.global;
 import java.math.BigDecimal;
 import java.util.List;
 
+import be.ucll.cloudnative.groep9.user.model.Role;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -52,12 +53,14 @@ public class DbInitializer {
             final var user1 = new User(
                     "Roel",
                     "roel@cloudnative.be",
-                    passwordEncoder.encode("password123"));
+                    passwordEncoder.encode("password123"),
+                    Role.ADMIN);
 
             final var user2 = new User(
                     "Sander",
                     "sander@cloudnative.be",
-                    passwordEncoder.encode("secure456"));
+                    passwordEncoder.encode("secure456"),
+                    Role.USER);
 
             userRepository.saveAll(List.of(user1, user2));
 

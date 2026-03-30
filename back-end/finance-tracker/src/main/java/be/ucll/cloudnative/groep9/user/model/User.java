@@ -31,6 +31,9 @@ public final class User {
     @NotNull(message = "Password cannot be null.")
     private String password;
 
+    @NotNull(message = "Role cannot be null.")
+    private Role role;
+
     private final List<WalletId> walletIds = new ArrayList<>();
 
     /**
@@ -43,15 +46,17 @@ public final class User {
      * @param name     the name of the user (must not be null or empty)
      * @param email    the email of the user (must not be null or empty)
      * @param password the password of the user (must not be null or empty)
+     * @param role     the role of the user (must not be null)
      *
      * @throws DomainValidationException if any validation rule is violated
      */
-    public User(String name, String email, String password) {
+    public User(String name, String email, String password, Role role) {
         this.id = new UserId();
 
         setName(name);
         setEmail(email);
         setPassword(password);
+        setRole(role);
     }
 
     /**
@@ -62,16 +67,18 @@ public final class User {
      * @param name      the name of the user (must not be null or empty)
      * @param email     the email of the user (must not be null or empty)
      * @param password  the password of the user (must not be null or empty)
+     * @param role      the role of the user (must not be null)
      * @param walletIds the IDs of the wallets to associate with this user
      *
      * @throws DomainValidationException if any validation rule is violated
      */
-    public User(String name, String email, String password, List<WalletId> walletIds) {
+    public User(String name, String email, String password, Role role, List<WalletId> walletIds) {
         this.id = new UserId();
 
         setName(name);
         setEmail(email);
         setPassword(password);
+        setRole(role);
         setWalletIds(walletIds);
     }
 
@@ -86,15 +93,17 @@ public final class User {
      * @param name      the name of the user
      * @param email     the email of the user
      * @param password  the password of the user
+     * @param role      the role of the user
      * @param walletIds the IDs of the wallets associated with the user
      */
     @PersistenceCreator
-    User(UserId id, String name, String email, String password, List<WalletId> walletIds) {
+    User(UserId id, String name, String email, String password, Role role, List<WalletId> walletIds) {
         this.id = id;
 
         setName(name);
         setEmail(email);
         setPassword(password);
+        setRole(role);
         setWalletIds(walletIds);
     }
 
@@ -112,6 +121,10 @@ public final class User {
 
     public String getPassword() {
         return password;
+    }
+
+    public Role getRole() {
+        return role;
     }
 
     public List<WalletId> getWalletIds() {
@@ -155,6 +168,13 @@ public final class User {
             throw new DomainValidationException("Password cannot be null or empty");
 
         this.password = password;
+    }
+
+    public void setRole(Role role) {
+        if (role == null)
+            throw new DomainValidationException("Role cannot be null");
+
+        this.role = role;
     }
 
     /**
