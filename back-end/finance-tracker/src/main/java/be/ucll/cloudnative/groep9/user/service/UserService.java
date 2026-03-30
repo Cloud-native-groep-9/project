@@ -1,6 +1,11 @@
 package be.ucll.cloudnative.groep9.user.service;
 
+import be.ucll.cloudnative.groep9.user.dto.AuthenticationResponse;
+import be.ucll.cloudnative.groep9.user.dto.UserDTO;
+import be.ucll.cloudnative.groep9.user.model.Role;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import be.ucll.cloudnative.groep9.user.model.User;
@@ -13,13 +18,19 @@ import java.util.Optional;
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
 
     @Autowired
     public UserService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            AuthenticationManager authenticationManager,
+            JwtService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
+        this.jwtService = jwtService;
 
     }
 
@@ -55,6 +66,33 @@ public class UserService {
 
     public void deleteUser(UserId id){
         userRepository.deleteById(id);
+    }
+
+    public AuthenticationResponse authenticate(String email, String password){
+        final var usernamePasswordAuthentication = new UsernamePasswordAuthenticationToken(email, password);
+        final var authentication = authenticationManager.authenticate(usernamePasswordAuthentication);
+        final var user = ((UserDetailsImpl) authentication.getPrincipal()).getUser();
+        final var token = jwtService.generateToken(user);
+
+        return new AuthenticationResponse(
+                "Authentication successful!",
+                token,
+                user.getId().toString(),
+                user.getEmail(),
+                user.getName(),
+                user.getRole().name()
+        );
+    }
+    public User signup(UserDTO userDto){
+        if (userRepository.existsByEmail(userDto.email()))
+            throw new IllegalArgumentException("Email already in use");
+        User user = new User(
+                userDto.name(),
+                userDto.email(),
+                passwordEncoder.encode(userDto.password()),
+                Role.USER
+        );
+        return userRepository.save(user);
     }
 
 }
