@@ -1,5 +1,4 @@
 package be.ucll.cloudnative.groep9.integration;
-
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
@@ -7,11 +6,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
