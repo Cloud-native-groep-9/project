@@ -50,6 +50,7 @@ public class WalletController {
     }
 
     @PostMapping
+    // When authentication is working, the user accessing this endpoint should automatically be added as one of the users of the wallet
     public Wallet createWallet(@RequestBody @Valid CreateWalletDto dto) {
         Wallet wallet = new Wallet(dto.name());
         wallet.setBudget(dto.budget());
