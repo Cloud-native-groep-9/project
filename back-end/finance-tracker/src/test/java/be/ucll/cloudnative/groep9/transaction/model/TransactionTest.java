@@ -1,4 +1,4 @@
-package be.ucll.cloudnative.groep9.unit.model;
+package be.ucll.cloudnative.groep9.transaction.model;
 
 import be.ucll.cloudnative.groep9.transactions.model.Category;
 import be.ucll.cloudnative.groep9.transactions.model.Transaction;
@@ -12,7 +12,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-public class TransactionModelTest {
+public class TransactionTest {
     private Transaction t;
     private WalletId w1;
     private WalletId w2;

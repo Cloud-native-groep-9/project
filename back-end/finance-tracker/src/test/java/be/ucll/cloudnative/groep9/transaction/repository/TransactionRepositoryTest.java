@@ -1,4 +1,4 @@
-package be.ucll.cloudnative.groep9.integration;
+package be.ucll.cloudnative.groep9.transaction.repository;
 
 import be.ucll.cloudnative.groep9.transactions.model.Category;
 import be.ucll.cloudnative.groep9.transactions.model.Transaction;
@@ -16,7 +16,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
-class TransactionRepositoryIntegrationTest {
+class TransactionRepositoryTest {
 
     @Autowired
     private TransactionRepository transactionRepository;

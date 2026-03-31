@@ -1,9 +1,8 @@
-package be.ucll.cloudnative.groep9.unit.model;
+package be.ucll.cloudnative.groep9.wallet.model;
 
 import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.validation.DomainValidationException;
-import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
@@ -12,7 +11,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-public class WalletModelTest {
+public class WalletTest {
     private Wallet w;
     private UserId u1;
     private UserId u2;

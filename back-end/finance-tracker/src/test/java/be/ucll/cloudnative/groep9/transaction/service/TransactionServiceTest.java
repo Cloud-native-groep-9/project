@@ -1,4 +1,4 @@
-package be.ucll.cloudnative.groep9.unit.service;
+package be.ucll.cloudnative.groep9.transaction.service;
 
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionInput;
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionResponse;

@@ -1,7 +1,6 @@
-package be.ucll.cloudnative.groep9.integration;
+package be.ucll.cloudnative.groep9.wallet.repository;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
-import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +11,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
-class WalletRepositoryIntegrationTest {
+class WalletRepositoryTest {
 
     @Autowired
     private WalletRepository walletRepository;

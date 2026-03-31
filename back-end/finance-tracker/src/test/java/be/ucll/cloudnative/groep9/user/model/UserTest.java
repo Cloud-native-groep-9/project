@@ -1,6 +1,5 @@
-package be.ucll.cloudnative.groep9.unit.model;
+package be.ucll.cloudnative.groep9.user.model;
 
-import be.ucll.cloudnative.groep9.user.model.*;
 import be.ucll.cloudnative.groep9.validation.DomainValidationException;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,7 +8,7 @@ import java.util.List;
 import java.util.UUID;
 import static org.assertj.core.api.Assertions.*;
 
-public class UserModelTest {
+public class UserTest {
     private User u;
     private WalletId w1;
     private WalletId w2;

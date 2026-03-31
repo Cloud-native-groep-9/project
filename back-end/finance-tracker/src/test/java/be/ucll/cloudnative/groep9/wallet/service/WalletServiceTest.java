@@ -1,4 +1,4 @@
-package be.ucll.cloudnative.groep9.unit.service;
+package be.ucll.cloudnative.groep9.wallet.service;
 
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;

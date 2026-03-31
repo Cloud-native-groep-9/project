@@ -1,9 +1,8 @@
-package be.ucll.cloudnative.groep9.unit.service;
+package be.ucll.cloudnative.groep9.user.service;
 
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
-import be.ucll.cloudnative.groep9.user.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

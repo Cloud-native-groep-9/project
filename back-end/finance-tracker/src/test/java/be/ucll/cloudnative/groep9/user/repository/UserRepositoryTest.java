@@ -1,8 +1,7 @@
-package be.ucll.cloudnative.groep9.integration;
+package be.ucll.cloudnative.groep9.user.repository;
 
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
-import be.ucll.cloudnative.groep9.user.repository.UserRepository;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,7 +12,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
-class UserRepositoryIntegrationTest {
+class UserRepositoryTest {
 
     @Autowired
     private UserRepository userRepository;
