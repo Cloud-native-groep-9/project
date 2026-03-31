@@ -36,11 +36,6 @@ public class WalletController {
         return walletService.getWalletById(new WalletId(id));
     }
 
-    @GetMapping("/name")
-    public Wallet getWalletByName(@RequestParam String name) {
-        return walletService.getWalletByName(name);
-    }
-
     @DeleteMapping("/delete")
     public ResponseEntity<Map<String, String>> deleteWalletById(@RequestParam UUID id) {
         walletService.deleteWalletById(new WalletId(id));
