@@ -1,8 +1,9 @@
 package be.ucll.cloudnative.groep9.user.service;
 
-import be.ucll.cloudnative.groep9.user.repository.UserRepository;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Service;
+
+import be.ucll.cloudnative.groep9.user.repository.UserRepository;
 
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {

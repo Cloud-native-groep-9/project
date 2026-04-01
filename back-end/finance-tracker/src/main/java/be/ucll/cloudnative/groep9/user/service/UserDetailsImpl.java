@@ -1,11 +1,12 @@
 package be.ucll.cloudnative.groep9.user.service;
 
-import be.ucll.cloudnative.groep9.user.model.User;
+import java.util.Collection;
+import java.util.List;
+
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.Collection;
-import java.util.List;
+import be.ucll.cloudnative.groep9.user.model.User;
 
 public record UserDetailsImpl(User user) implements UserDetails {
 
@@ -14,7 +15,7 @@ public record UserDetailsImpl(User user) implements UserDetails {
     }
 
     @Override
-    public String getUsername(){
+    public String getUsername() {
         return user.getEmail();
     }
 
