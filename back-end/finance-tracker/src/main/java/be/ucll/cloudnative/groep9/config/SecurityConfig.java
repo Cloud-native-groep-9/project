@@ -58,7 +58,7 @@ public class SecurityConfig {
                                 // Allow Swagger UI
                                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html").permitAll()
                                 // Allow users
-                                .requestMatchers("/users/**").permitAll()
+                                .requestMatchers("/users/signup", "/users/login").permitAll()
                                 .anyRequest().authenticated())
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
