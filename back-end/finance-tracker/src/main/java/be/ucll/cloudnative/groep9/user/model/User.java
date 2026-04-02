@@ -43,6 +43,7 @@ public final class User {
      * @param name     the name of the user (must not be null or empty)
      * @param email    the email of the user (must not be null or empty)
      * @param password the password of the user (must not be null or empty)
+     * @param role     the role of the user (must not be null)
      *
      * @throws DomainValidationException if any validation rule is violated
      */
@@ -62,6 +63,7 @@ public final class User {
      * @param name      the name of the user (must not be null or empty)
      * @param email     the email of the user (must not be null or empty)
      * @param password  the password of the user (must not be null or empty)
+     * @param role      the role of the user (must not be null)
      * @param walletIds the IDs of the wallets to associate with this user
      *
      * @throws DomainValidationException if any validation rule is violated
@@ -86,6 +88,7 @@ public final class User {
      * @param name      the name of the user
      * @param email     the email of the user
      * @param password  the password of the user
+     * @param role      the role of the user
      * @param walletIds the IDs of the wallets associated with the user
      */
     @PersistenceCreator
@@ -156,6 +159,7 @@ public final class User {
 
         this.password = password;
     }
+
 
     /**
      * Replaces the current list of wallet IDs with the provided list.

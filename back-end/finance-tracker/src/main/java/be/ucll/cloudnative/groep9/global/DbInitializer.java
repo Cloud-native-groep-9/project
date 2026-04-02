@@ -70,7 +70,7 @@ public class DbInitializer {
 
             walletRepository.saveAll(List.of(primaryWallet, investmentWallet));
 
-            // 🔥 KOPPELING VIA IDs
+            // KOPPELING VIA IDs
             primaryWallet.setUserIds(List.of(user1.getId(), user2.getId()));
             investmentWallet.setUserIds(List.of(user1.getId()));
 
