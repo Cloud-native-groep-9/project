@@ -1,79 +1,34 @@
 package be.ucll.cloudnative.groep9.user.controller;
 
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import be.ucll.cloudnative.groep9.user.dto.AuthenticationRequest;
 import be.ucll.cloudnative.groep9.user.dto.AuthenticationResponse;
-import be.ucll.cloudnative.groep9.user.dto.UserDTO;
+import be.ucll.cloudnative.groep9.user.dto.UserInput;
+import be.ucll.cloudnative.groep9.user.dto.UserResponse;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.user.service.UserService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/users")
 public class UserController {
     private final UserService userService;
 
-    @Autowired
     public UserController(UserService userService) {
         this.userService = userService;
-    }
-
-    @PostMapping
-    public User createUser(@RequestBody @Valid UserDTO userDTO) {
-        User user = new User(
-                userDTO.name(),
-                userDTO.email(),
-                userDTO.password()
-        );
-        return userService.createUser(user);
-    }
-
-    @GetMapping
-    public List<User> getAllUsers() {
-        return userService.getAllUsers();
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable UUID id) {
-        return userService.getUserById(new UserId(id))
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-    }
-
-    @GetMapping("/search/name")
-    public List<User> getUserByName(@RequestParam String name) {
-        return userService.getUserByName(name);
-    }
-
-    @GetMapping("/search/email")
-    public ResponseEntity<User> getUserByEmail(@RequestParam String email) {
-        return userService.getUserByEmail(email)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable UUID id, @RequestBody @Valid UserDTO userDTO) {
-        User user = new User(
-                userDTO.name(),
-                userDTO.email(),
-                userDTO.password()
-        );
-        return userService.updateUser(new UserId(id), user)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable UUID id) {
-        userService.deleteUser(new UserId(id));
-        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/login")
@@ -82,8 +37,37 @@ public class UserController {
     }
 
     @PostMapping("/signup")
-    public User signup(@Valid @RequestBody UserDTO userDto) {
+    public User signup(@Valid @RequestBody UserInput userDto) {
         return userService.signup(userDto);
     }
 
+    @GetMapping
+    public List<User> getAllUsers() {
+        return userService.getAllUsers();
+    }
+
+    @GetMapping("/{id}")
+    public User getUserById(@PathVariable UUID id) {
+        return userService.getUserById(new UserId(id));
+    }
+
+    @GetMapping("/search/name")
+    public List<User> getUserByName(@RequestParam String name) {
+        return userService.getUserByName(name);
+    }
+
+    @GetMapping("/search/email")
+    public User getUserByEmail(@RequestParam String email) {
+        return userService.getUserByEmail(email);
+    }
+
+    @PutMapping("/{id}")
+    public User updateUser(@Valid @RequestBody UserInput userInput) {
+        return userService.updateUser(userInput);
+    }
+
+    @DeleteMapping("/{id}")
+    public UserResponse deleteUser(@PathVariable UUID id) {
+        return userService.delete(new UserId(id));
+    }
 }
