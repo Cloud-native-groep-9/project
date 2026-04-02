@@ -10,7 +10,6 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
 import be.ucll.cloudnative.groep9.config.JwtConfig;
-import be.ucll.cloudnative.groep9.user.model.Role;
 import be.ucll.cloudnative.groep9.user.model.User;
 
 @Service
@@ -23,7 +22,7 @@ public class JwtService {
         this.jwtEncoder = jwtEncoder;
     }
 
-    public String generateToken(String email, Role role) {
+    public String generateToken(String email) {
         final var now = Instant.now();
         final var expiresAt = now.plus(jwtConfig.token().lifetime());
         final var header = JwsHeader.with(MacAlgorithm.HS256).build();
@@ -32,12 +31,11 @@ public class JwtService {
                 .issuedAt(now)
                 .expiresAt(expiresAt)
                 .subject(email)
-                .claim("scope", role.toGrantedAuthority().getAuthority())
                 .build();
         return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 
     public String generateToken(User user) {
-        return generateToken(user.getEmail(), user.getRole());
+        return generateToken(user.getEmail());
     }
 }

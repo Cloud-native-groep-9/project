@@ -3,8 +3,6 @@ package be.ucll.cloudnative.groep9.user.repository;
 import java.util.List;
 import java.util.Optional;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 

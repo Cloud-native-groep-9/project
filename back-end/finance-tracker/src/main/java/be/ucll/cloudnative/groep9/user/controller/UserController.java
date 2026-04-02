@@ -3,7 +3,6 @@ package be.ucll.cloudnative.groep9.user.controller;
 import be.ucll.cloudnative.groep9.user.dto.AuthenticationRequest;
 import be.ucll.cloudnative.groep9.user.dto.AuthenticationResponse;
 import be.ucll.cloudnative.groep9.user.dto.UserDTO;
-import be.ucll.cloudnative.groep9.user.model.Role;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.user.service.UserService;
@@ -30,8 +29,7 @@ public class UserController {
         User user = new User(
                 userDTO.name(),
                 userDTO.email(),
-                userDTO.password(),
-                Role.USER
+                userDTO.password()
         );
         return userService.createUser(user);
     }
@@ -65,8 +63,7 @@ public class UserController {
         User user = new User(
                 userDTO.name(),
                 userDTO.email(),
-                userDTO.password(),
-                Role.USER
+                userDTO.password()
         );
         return userService.updateUser(new UserId(id), user)
                 .map(ResponseEntity::ok)

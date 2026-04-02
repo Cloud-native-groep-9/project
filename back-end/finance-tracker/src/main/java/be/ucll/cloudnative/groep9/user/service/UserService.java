@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 
 import be.ucll.cloudnative.groep9.user.dto.AuthenticationResponse;
 import be.ucll.cloudnative.groep9.user.dto.UserDTO;
-import be.ucll.cloudnative.groep9.user.model.Role;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
@@ -78,8 +77,7 @@ public class UserService {
                 token,
                 user.getId().toString(),
                 user.getEmail(),
-                user.getName(),
-                user.getRole().name());
+                user.getName());
     }
 
     public User signup(UserDTO userDto) {
@@ -88,8 +86,7 @@ public class UserService {
         User user = new User(
                 userDto.name(),
                 userDto.email(),
-                passwordEncoder.encode(userDto.password()),
-                Role.USER);
+                passwordEncoder.encode(userDto.password()));
         return userRepository.save(user);
     }
 }
