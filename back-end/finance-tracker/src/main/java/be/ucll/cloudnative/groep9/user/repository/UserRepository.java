@@ -12,7 +12,9 @@ import be.ucll.cloudnative.groep9.user.model.UserId;
 @Repository
 public interface UserRepository extends MongoRepository<User, UserId> {
     List<User> findByName(String name);
+
     Optional<User> findByEmail(String email);
+
     Optional<User> findById(UserId id);
 
     boolean existsByEmail(String email);

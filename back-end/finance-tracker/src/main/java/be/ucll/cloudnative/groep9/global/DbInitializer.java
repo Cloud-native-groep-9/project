@@ -57,8 +57,7 @@ public class DbInitializer {
             final var user2 = new User(
                     "Sander",
                     "sander@cloudnative.be",
-                    passwordEncoder.encode("secure456")
-                    );
+                    passwordEncoder.encode("secure456"));
 
             userRepository.saveAll(List.of(user1, user2));
 
@@ -71,7 +70,7 @@ public class DbInitializer {
 
             walletRepository.saveAll(List.of(primaryWallet, investmentWallet));
 
-            // 🔥 KOPPELING VIA IDs
+            // KOPPELING VIA IDs
             primaryWallet.setUserIds(List.of(user1.getId(), user2.getId()));
             investmentWallet.setUserIds(List.of(user1.getId()));
 
