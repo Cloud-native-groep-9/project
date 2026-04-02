@@ -1,0 +1,164 @@
+package be.ucll.cloudnative.groep9.user.service;
+
+import be.ucll.cloudnative.groep9.user.model.User;
+import be.ucll.cloudnative.groep9.user.model.UserId;
+import be.ucll.cloudnative.groep9.user.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import java.util.List;
+import java.util.Optional;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+public class UserServiceTest {
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
+    @InjectMocks
+    private UserService userService;
+
+    @Captor
+    private ArgumentCaptor<User> userCaptor;
+
+    private User user;
+    private UserId userId;
+
+    @BeforeEach
+    void init() {
+        user = new User("Raf", "raf@cloudnative.com", "@Raf1234567");
+        userId = user.getId();
+    }
+
+    @Test
+    void given_users_in_repository_when_getAllUsers_then_all_users_are_returned() {
+        //given
+        User user2 = new User("Robin", "robin@cloudnative.com", "@Robin1234567");
+        
+        //when
+        when(userRepository.findAll()).thenReturn(List.of(user, user2));
+        List<User> users = userService.getAllUsers();
+
+        //then
+        assertThat(users).containsExactly(user, user2);
+        verify(userRepository).findAll();
+    }
+
+    @Test
+    void given_existing_userId_when_getUserById_then_user_is_returned() {
+        //given + when
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        Optional<User> foundUser = userService.getUserById(userId);
+
+        //then
+        assertThat(foundUser).contains(user);
+        verify(userRepository).findById(userId);
+    }
+
+    @Test
+    void given_non_existing_userId_when_getUserById_then_empty_optional_is_returned() {
+        //given + when
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+        Optional<User> foundUser = userService.getUserById(userId);
+
+        //then
+        assertThat(foundUser).isEmpty();
+        verify(userRepository).findById(userId);
+    }
+
+    @Test
+    void given_existing_name_when_getUserByName_then_matching_users_are_returned() {
+        //given
+        User user2 = new User("Raf", "raf2@cloudnative.com", "@Raf7654321");
+
+        //when
+        when(userRepository.findByName("Raf")).thenReturn(List.of(user, user2));
+        List<User> users = userService.getUserByName("Raf");
+
+        //then
+        assertThat(users).containsExactly(user, user2);
+        verify(userRepository).findByName("Raf");
+    }
+
+    @Test
+    void given_existing_email_when_getUserByEmail_then_user_is_returned() {
+        //given + when
+        when(userRepository.findByEmail("raf@cloudnative.com")).thenReturn(Optional.of(user));
+        Optional<User> foundUser = userService.getUserByEmail("raf@cloudnative.com");
+
+        //then
+        assertThat(foundUser).contains(user);
+        verify(userRepository).findByEmail("raf@cloudnative.com");
+    }
+
+    @Test
+    void given_non_existing_email_when_getUserByEmail_then_empty_optional_is_returned() {
+        //given + when
+        when(userRepository.findByEmail("raf@cloudnative.com")).thenReturn(Optional.empty());
+        Optional<User> foundUser = userService.getUserByEmail("raf@cloudnative.com");
+
+        //then
+        assertThat(foundUser).isEmpty();
+        verify(userRepository).findByEmail("raf@cloudnative.com");
+    }
+
+    @Test
+    void given_existing_user_when_updateUser_then_user_is_updated_and_saved() {
+        //given
+        User updatedUser = new User("Robin", "robin@cloudnative.com", "@Robin1234567");
+
+        //when
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(passwordEncoder.encode("@Robin1234567")).thenReturn("encodedUpdatedPassword");
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        
+        //then
+        Optional<User> result = userService.updateUser(userId, updatedUser);
+        assertThat(result).isPresent();
+        assertThat(result.get().getName()).isEqualTo("Robin");
+        assertThat(result.get().getEmail()).isEqualTo("robin@cloudnative.com");
+        assertThat(result.get().getPassword()).isEqualTo("encodedUpdatedPassword");
+        verify(userRepository).findById(userId);
+        verify(passwordEncoder).encode("@Robin1234567");
+        verify(userRepository).save(userCaptor.capture());
+        User savedUser = userCaptor.getValue();
+        assertThat(savedUser.getName()).isEqualTo("Robin");
+        assertThat(savedUser.getEmail()).isEqualTo("robin@cloudnative.com");
+        assertThat(savedUser.getPassword()).isEqualTo("encodedUpdatedPassword");
+    }
+
+    @Test
+    void given_non_existing_user_when_updateUser_then_empty_optional_is_returned() {
+        //given + when
+        User updatedUser = new User("Robin", "robin@cloudnative.com", "@Robin1234567");
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+        Optional<User> result = userService.updateUser(userId, updatedUser);
+
+        //then
+        assertThat(result).isEmpty();
+        verify(userRepository).findById(userId);
+        verify(passwordEncoder, never()).encode(any());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void given_userId_when_deleteUser_then_repository_deletes_user() {
+        //given + when
+        userService.deleteUser(userId);
+
+        //then
+        verify(userRepository).deleteById(userId);
+    }
+}
