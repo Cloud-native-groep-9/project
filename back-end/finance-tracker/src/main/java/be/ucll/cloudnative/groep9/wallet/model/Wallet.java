@@ -29,6 +29,9 @@ public final class Wallet {
     @PositiveOrZero(message = "Budget cannot be negative.")
     private BigDecimal budget;
 
+    @NotNull(message = "Balance cannot be null.")
+    private BigDecimal balance;
+
     private final List<UserId> userIds = new ArrayList<>();
     private final List<TransactionId> transactionIds = new ArrayList<>();
 
@@ -43,9 +46,9 @@ public final class Wallet {
      */
     public Wallet(String name) {
         this.id = new WalletId();
-
         setName(name);
-        this.budget = BigDecimal.ZERO;
+        setBalance(BigDecimal.ZERO);
+        setBudget(BigDecimal.ZERO);
     }
 
     /**
@@ -61,13 +64,15 @@ public final class Wallet {
      * @param users  the users associated with this wallet
      */
     @PersistenceCreator
-    Wallet(WalletId id, String name, BigDecimal budget, List<UserId> userIds, List<TransactionId> transactionIds) {
+    Wallet(WalletId id, String name, BigDecimal budget, List<UserId> userIds, List<TransactionId> transactionIds,
+            BigDecimal balance) {
         this.id = id;
 
         setName(name);
         setBudget(budget);
         setUserIds(userIds);
         setTransactionIds(transactionIds);
+        setBalance(balance);
     }
 
     public WalletId getId() {
@@ -88,6 +93,10 @@ public final class Wallet {
 
     public List<TransactionId> getTransactionIds() {
         return Collections.unmodifiableList(transactionIds);
+    }
+
+    public BigDecimal getBalance() {
+        return balance;
     }
 
     /**
@@ -208,6 +217,19 @@ public final class Wallet {
             throw new DomainValidationException("TransactionId is not associated with this wallet");
     }
 
+    /**
+     * Updates the balance of this wallet.
+     *
+     * @param balance the new balance (must not be null)
+     * @throws DomainValidationException if the balance is invalid
+     */
+    public void setBalance(BigDecimal balance) {
+        if (balance == null)
+            throw new DomainValidationException("Balance cannot be null");
+
+        this.balance = balance;
+    }
+
     @Override
     public int hashCode() {
         return id.hashCode();
@@ -223,4 +245,5 @@ public final class Wallet {
         final var wallet = (Wallet) o;
         return id.equals(wallet.id);
     }
+
 }
