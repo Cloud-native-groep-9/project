@@ -10,9 +10,5 @@ import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 
 @Repository
 public interface WalletRepository extends MongoRepository<Wallet, WalletId> {
-
-    Wallet findByUserName();
-
     Optional<Wallet> findByName(String name);
-
 }

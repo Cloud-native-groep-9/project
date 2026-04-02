@@ -49,8 +49,15 @@ public class TransactionController {
         return transactionService.update(input);
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{id}") //aangepast door deze test => given_existing_transactionId_when_delete_then_transaction_is_removed moet gereviewd worden of dit kan
+    public TransactionResponse delete(@PathVariable String id) {
+        return transactionService.delete(new TransactionId(UUID.fromString(id)));
+    }
+
+    /*  VOORMAILIGE DELETE ENDPOINT
+    @DeleteMapping("/{id}") 
     public TransactionResponse delete(@PathVariable TransactionId id) {
         return transactionService.delete(id);
     }
+        */
 }
