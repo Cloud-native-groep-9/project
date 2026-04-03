@@ -120,7 +120,7 @@ class ApiClient {
     });
   }
 
-  async getWallets(userId: string) {
+  async getWallets() {
     return this.request(`/users/me/wallets`, { method: "GET" });
   }
 
