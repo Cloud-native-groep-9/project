@@ -59,7 +59,9 @@ public class TransactionService {
         transaction.setAmount(input.amount());
         transaction.setDescription(input.description());
         transaction.setCategory(input.category());
-        transaction.setWalletIds(input.walletIds());
+
+        if (input.walletIds() != null)
+            transaction.setWalletIds(input.walletIds());
 
         return transactionRepository.save(transaction);
     }

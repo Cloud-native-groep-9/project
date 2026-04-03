@@ -19,7 +19,7 @@ import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import jakarta.validation.Valid;
 
-@RestController()
+@RestController
 @RequestMapping("/wallet")
 public class WalletController {
 
@@ -41,7 +41,7 @@ public class WalletController {
 
     @PutMapping("/budget")
     public Wallet updateBudget(@RequestBody @Valid ChangeBudgetDto budget) {
-        return walletService.changeBudget(new WalletId(budget.id()), budget.budget());
+        return walletService.changeBudget(budget.id(), budget.budget());
     }
 
     @PostMapping

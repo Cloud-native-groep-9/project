@@ -42,12 +42,12 @@ public class WalletService {
 
     public Wallet getWalletById(WalletId id) {
         return walletRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Wallet not found: " + id));
+                .orElseThrow(() -> new NotFoundException("Wallet not found: " + id));
     }
 
     public Wallet getWalletByName(String name) {
         return walletRepository.findByName(name)
-                .orElseThrow(() -> new IllegalArgumentException("Wallet not found: " + name));
+                .orElseThrow(() -> new NotFoundException("Wallet not found: " + name));
     }
 
     public Wallet changeBudget(WalletId id, BigDecimal budget) {

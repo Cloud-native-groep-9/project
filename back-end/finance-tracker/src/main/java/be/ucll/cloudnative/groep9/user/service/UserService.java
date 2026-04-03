@@ -73,7 +73,9 @@ public class UserService {
         user.setName(input.name());
         user.setEmail(input.email());
         user.setPassword(encodedPassword);
-        user.setWalletIds(input.walletIds());
+
+        if (input.walletIds() != null)
+            user.setWalletIds(input.walletIds());
 
         return userRepository.save(user);
     }
