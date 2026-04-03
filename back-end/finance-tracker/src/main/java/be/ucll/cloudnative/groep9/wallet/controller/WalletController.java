@@ -14,6 +14,8 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -50,11 +52,10 @@ public class WalletController {
     }
 
     @PostMapping
-    // When authentication is working, the user accessing this endpoint should automatically be added as one of the users of the wallet
-    public Wallet createWallet(@RequestBody @Valid CreateWalletDto dto) {
-        Wallet wallet = new Wallet(dto.name());
-        wallet.setBudget(dto.budget());
-        return walletService.createWallet(wallet);
+    // When authentication is working, the user accessing this endpoint should
+    // automatically be added as one of the users of the wallet
+    public Wallet createWallet(@RequestBody @Valid CreateWalletDto dto, @AuthenticationPrincipal Jwt jwt) {
+        return walletService.createWallet(dto, jwt);
     }
 
 }
