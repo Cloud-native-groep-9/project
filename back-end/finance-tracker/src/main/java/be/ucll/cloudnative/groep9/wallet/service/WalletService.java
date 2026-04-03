@@ -3,6 +3,7 @@ package be.ucll.cloudnative.groep9.wallet.service;
 import java.math.BigDecimal;
 import java.util.List;
 
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -27,8 +28,8 @@ public class WalletService {
     private final WalletRepository walletRepository;
 
     public WalletService(
-            TransactionService transactionService,
-            UserService userService,
+            @Lazy TransactionService transactionService,
+            @Lazy UserService userService,
             WalletRepository walletRepository) {
         this.transactionService = transactionService;
         this.userService = userService;

@@ -87,7 +87,7 @@ public class UserService {
         return new AuthenticationResponse(
                 "Authentication successful!",
                 token,
-                user.getId().toString(),
+                user.getId(),
                 user.getEmail(),
                 user.getName());
     }
