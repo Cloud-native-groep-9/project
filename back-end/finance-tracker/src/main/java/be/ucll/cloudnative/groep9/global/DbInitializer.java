@@ -69,9 +69,11 @@ public class DbInitializer {
             // WALLETS (zonder users)
             final var primaryWallet = new Wallet("Main Savings");
             primaryWallet.setBudget(new BigDecimal("500.00"));
+            primaryWallet.setBalance(new BigDecimal("5000.00"));
 
             final var investmentWallet = new Wallet("Market Investments");
             investmentWallet.setBudget(new BigDecimal("1200.00"));
+            investmentWallet.setBalance(new BigDecimal("2400.00"));
 
             walletRepository.saveAll(List.of(primaryWallet, investmentWallet));
 
