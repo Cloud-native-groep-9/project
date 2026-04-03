@@ -106,11 +106,14 @@ class ApiClient {
     });
   }
 
-  async getCurrentUser() {
-    return this.request("/users/me", { method: "GET" });
+  async getCurrentUser(userId: string) {
+    return this.request(`/users/${userId}`, { method: "GET" });
   }
 
-  async updateUser(userId: string, data: Partial<any>) {
+  async updateUser(
+    userId: string,
+    data: { name: string; email: string; password: string },
+  ) {
     return this.request(`/users/${userId}`, {
       method: "PUT",
       body: JSON.stringify(data),
@@ -118,7 +121,7 @@ class ApiClient {
   }
 
   async getWallets(userId: string) {
-    return this.request(`/users/${userId}/wallets`, { method: "GET" });
+    return this.request(`/users/wallets/${userId}`, { method: "GET" });
   }
 
   async createWallet(userId: string, name: string, budget: number) {

@@ -6,9 +6,12 @@ import be.ucll.cloudnative.groep9.user.dto.UserDTO;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.user.service.UserService;
+import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -83,6 +86,13 @@ public class UserController {
     public AuthenticationResponse signup(@Valid @RequestBody UserDTO userDto) {
         userService.signup(userDto);
         return userService.authenticate(userDto.email(), userDto.password());
+    }
+
+    @GetMapping("/wallets")
+    public ResponseEntity<List<Wallet>> getMyWallets(@AuthenticationPrincipal Jwt jwt) {
+        String email = jwt.getSubject();
+        List<Wallet> wallets = userService.getWalletsByUserEmail(email);
+        return ResponseEntity.ok(wallets);
     }
 
 }

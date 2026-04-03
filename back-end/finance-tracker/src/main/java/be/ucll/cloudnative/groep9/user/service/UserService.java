@@ -1,5 +1,6 @@
 package be.ucll.cloudnative.groep9.user.service;
 
+import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,9 +14,12 @@ import be.ucll.cloudnative.groep9.user.dto.UserDTO;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
+import be.ucll.cloudnative.groep9.wallet.model.Wallet;
+import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 
 @Service
 public class UserService {
+    private final WalletService walletService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
@@ -25,11 +29,12 @@ public class UserService {
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
-            JwtService jwtService) {
+            JwtService jwtService, WalletService walletService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.walletService = walletService;
     }
 
     public User createUser(User user) {
@@ -88,5 +93,14 @@ public class UserService {
                 userDto.email(),
                 passwordEncoder.encode(userDto.password()));
         return userRepository.save(user);
+    }
+
+    public List<Wallet> getWalletsByUserEmail(String email) {
+        User user = getUserByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("User not found for email: " + email));
+
+        return user.getWalletIds().stream()
+                .map(walletService::getWalletById)
+                .toList();
     }
 }
