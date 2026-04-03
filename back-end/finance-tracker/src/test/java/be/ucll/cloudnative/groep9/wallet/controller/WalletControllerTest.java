@@ -69,9 +69,9 @@ class WalletControllerTest {
 
         // when + then
         mockMvc.perform(get("/wallet/id").param("id", id1.id().toString()))
-            .andExpect(status().isOk())
-            .andExpect(content().string(containsString("Main wallet")))
-            .andExpect(content().string(containsString("500.00")));
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Main wallet")))
+                .andExpect(content().string(containsString("500.00")));
     }
 
     @Test
@@ -86,43 +86,50 @@ class WalletControllerTest {
     @Test
     void given_valid_wallet_when_createWallet_then_wallet_is_created() throws Exception {
         // given
-        CreateWalletDto dto = new CreateWalletDto("Travel wallet", new BigDecimal("250.00"));
+        CreateWalletDto dto = new CreateWalletDto("Travel wallet", new BigDecimal("250.00"), new BigDecimal("2000.00"));
 
         // when
-        mockMvc.perform(post("/wallet").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(dto)))
-            .andExpect(status().isOk())
-            .andExpect(content().string(containsString("Travel wallet")))
-            .andExpect(content().string(containsString("250.00")));
+        mockMvc.perform(
+                post("/wallet").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Travel wallet")))
+                .andExpect(content().string(containsString("250.00")));
 
-        //then
+        // then
         assertEquals(3, walletRepository.count());
     }
 
     @Test
     void given_blank_name_when_createWallet_then_bad_request_is_returned() throws Exception {
         // given
-        CreateWalletDto dto = new CreateWalletDto("",new BigDecimal("250.00"));
+        CreateWalletDto dto = new CreateWalletDto("", new BigDecimal("250.00"), new BigDecimal("2000.00"));
 
         // when + then
-        mockMvc.perform(post("/wallet").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest());
+        mockMvc.perform(
+                post("/wallet").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     void given_negative_budget_when_createWallet_then_bad_request_is_returned() throws Exception {
         // given
-        CreateWalletDto dto = new CreateWalletDto("Invalid wallet", new BigDecimal("-1.00"));
+        CreateWalletDto dto = new CreateWalletDto("Invalid wallet", new BigDecimal("-1.00"), new BigDecimal("2000.00"));
 
         // when + then
-        mockMvc.perform(post("/wallet").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest());
+        mockMvc.perform(
+                post("/wallet").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     void given_missing_budget_when_createWallet_then_bad_request_is_returned() throws Exception {
         // given
-        CreateWalletDto dto = new CreateWalletDto("Wallet without budget",null);
+        CreateWalletDto dto = new CreateWalletDto("Wallet without budget", null, new BigDecimal("2000.00"));
 
         // when + then
-        mockMvc.perform(post("/wallet").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest());
+        mockMvc.perform(
+                post("/wallet").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -130,13 +137,12 @@ class WalletControllerTest {
         // given
         ChangeBudgetDto dto = new ChangeBudgetDto(
                 id1.id(),
-                new BigDecimal("750.00")
-        );
+                new BigDecimal("750.00"));
 
         // when
         mockMvc.perform(put("/wallet/budget")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
                 // then
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Main wallet")))
@@ -149,25 +155,28 @@ class WalletControllerTest {
         ChangeBudgetDto dto = new ChangeBudgetDto(randomId, new BigDecimal("750.00"));
 
         // when + then
-        mockMvc.perform(put("/wallet/budget").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(dto))).andExpect(status().isNotFound());
+        mockMvc.perform(put("/wallet/budget").contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto))).andExpect(status().isNotFound());
     }
 
     @Test
     void given_missing_walletId_when_updateBudget_then_bad_request_is_returned() throws Exception {
         // given
-        ChangeBudgetDto dto = new ChangeBudgetDto(null,new BigDecimal("750.00"));
+        ChangeBudgetDto dto = new ChangeBudgetDto(null, new BigDecimal("750.00"));
 
         // when + then
-        mockMvc.perform(put("/wallet/budget").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest());
+        mockMvc.perform(put("/wallet/budget").contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest());
     }
 
     @Test
     void given_missing_budget_when_updateBudget_then_bad_request_is_returned() throws Exception {
         // given
-        ChangeBudgetDto dto = new ChangeBudgetDto(id1.id(),null);
+        ChangeBudgetDto dto = new ChangeBudgetDto(id1.id(), null);
 
         // when + then
-        mockMvc.perform(put("/wallet/budget").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest());
+        mockMvc.perform(put("/wallet/budget").contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -177,11 +186,11 @@ class WalletControllerTest {
 
         // when
         mockMvc.perform(delete("/wallet/delete").param("id", id1.id().toString()))
-            .andExpect(status().isOk())
-            .andExpect(content().string(containsString("success")))
-            .andExpect(content().string(containsString("Wallet successfully deleted")));
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("success")))
+                .andExpect(content().string(containsString("Wallet successfully deleted")));
 
-        //then
+        // then
         assertEquals(1, walletRepository.count());
     }
 
@@ -191,6 +200,7 @@ class WalletControllerTest {
         UUID nonExistingId = randomId;
 
         // when + then
-        mockMvc.perform(delete("/wallet/delete").param("id", nonExistingId.toString())).andExpect(status().isNotFound());
+        mockMvc.perform(delete("/wallet/delete").param("id", nonExistingId.toString()))
+                .andExpect(status().isNotFound());
     }
 }
