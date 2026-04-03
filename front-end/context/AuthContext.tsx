@@ -94,12 +94,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setError(null);
       try {
         const response: any = await api.register(name, email, password);
+        const payload = response?.data ?? response;
 
-        if (response.data && response.data.token) {
-          const { token, user } = response.data;
-          localStorage.setItem("auth_token", token);
+        if (payload?.token) {
+          const user = {
+            id: payload.userId ?? payload.user?.id,
+            name: payload.name ?? payload.user?.name,
+            email: payload.email ?? payload.user?.email,
+          };
+
+          localStorage.setItem("auth_token", payload.token);
           localStorage.setItem("user", JSON.stringify(user));
-          setToken(token);
+          setToken(payload.token);
           setUser(user);
         } else {
           throw { message: "Invalid response from server" };
