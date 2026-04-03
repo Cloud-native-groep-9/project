@@ -29,8 +29,7 @@ public class UserController {
         User user = new User(
                 userDTO.name(),
                 userDTO.email(),
-                userDTO.password()
-        );
+                userDTO.password());
         return userService.createUser(user);
     }
 
@@ -63,8 +62,7 @@ public class UserController {
         User user = new User(
                 userDTO.name(),
                 userDTO.email(),
-                userDTO.password()
-        );
+                userDTO.password());
         return userService.updateUser(new UserId(id), user)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -82,8 +80,9 @@ public class UserController {
     }
 
     @PostMapping("/signup")
-    public User signup(@Valid @RequestBody UserDTO userDto) {
-        return userService.signup(userDto);
+    public AuthenticationResponse signup(@Valid @RequestBody UserDTO userDto) {
+        userService.signup(userDto);
+        return userService.authenticate(userDto.email(), userDto.password());
     }
 
 }
