@@ -88,7 +88,7 @@ public class UserController {
         return userService.authenticate(userDto.email(), userDto.password());
     }
 
-    @GetMapping("/wallets")
+    @GetMapping("/me/wallets")
     public ResponseEntity<List<Wallet>> getMyWallets(@AuthenticationPrincipal Jwt jwt) {
         String email = jwt.getSubject();
         List<Wallet> wallets = userService.getWalletsByUserEmail(email);
