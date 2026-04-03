@@ -43,19 +43,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Initialize auth from localStorage
   useEffect(() => {
-    const storedToken = localStorage.getItem("auth_token");
-    const storedUser = localStorage.getItem("user");
+    const initAuth = async () => {
+      const storedToken = localStorage.getItem("auth_token");
+      const storedUser = localStorage.getItem("user");
 
-    if (storedToken && storedUser) {
+      if (!storedToken || !storedUser) {
+        setLoading(false);
+        return;
+      }
+
       try {
+        const parsedUser = JSON.parse(storedUser) as User;
         setToken(storedToken);
-        setUser(JSON.parse(storedUser));
-      } catch (err) {
+
+        const response: any = await api.getCurrentUser(parsedUser.id);
+        const freshUser = response?.data ?? response;
+        setUser(freshUser);
+        localStorage.setItem("user", JSON.stringify(freshUser));
+      } catch {
         localStorage.removeItem("auth_token");
         localStorage.removeItem("user");
+        setToken(null);
+        setUser(null);
+      } finally {
+        setLoading(false);
       }
-    }
-    setLoading(false);
+    };
+
+    initAuth();
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
