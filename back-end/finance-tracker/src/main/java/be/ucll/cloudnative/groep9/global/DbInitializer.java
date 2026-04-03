@@ -59,7 +59,12 @@ public class DbInitializer {
                     "sander@cloudnative.be",
                     passwordEncoder.encode("secure456"));
 
-            userRepository.saveAll(List.of(user1, user2));
+            final var demoUser = new User(
+                    "Demo",
+                    "demo@example.com",
+                    passwordEncoder.encode("demo123"));
+
+            userRepository.saveAll(List.of(user1, user2, demoUser));
 
             // WALLETS (zonder users)
             final var primaryWallet = new Wallet("Main Savings");
