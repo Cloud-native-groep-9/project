@@ -36,8 +36,12 @@ function CreateWalletContent() {
     },
   );
 
-  const handleSubmit = async (data: { name: string; budget: number }) => {
-    await createWallet({ ...data, balance: 0 });
+  const handleSubmit = async (data: {
+    name: string;
+    budget: number;
+    balance: number;
+  }) => {
+    await createWallet(data);
   };
 
   return (
