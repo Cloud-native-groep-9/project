@@ -62,23 +62,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     setError(null);
     try {
-      // Demo credentials for testing without backend
-      // if (email === 'demo@example.com' && password === 'demo123') {
-      //   const mockUser: User = {
-      //     id: '1',
-      //     name: 'Demo User',
-      //     email: 'demo@example.com',
-      //   };
-      //   const mockToken = 'demo-token-123';
-      //   localStorage.setItem('auth_token', mockToken);
-      //   localStorage.setItem('user', JSON.stringify(mockUser));
-      //   setToken(mockToken);
-      //   setUser(mockUser);
-      //   setLoading(false);
-      //   return;
-      // }
-
-      // Try real API if backend is configured
       const response: any = await api.login(email, password);
       const payload = response?.data ?? response;
 
