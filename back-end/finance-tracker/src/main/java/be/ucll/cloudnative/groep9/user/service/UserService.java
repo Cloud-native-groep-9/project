@@ -1,5 +1,6 @@
 package be.ucll.cloudnative.groep9.user.service;
 
+import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
 import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import java.util.List;
 import java.util.Optional;
@@ -9,16 +10,17 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.user.dto.AuthenticationResponse;
 import be.ucll.cloudnative.groep9.user.dto.UserDTO;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
-import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 
 @Service
 public class UserService {
+    private final TransactionRepository transactionRepository;
     private final WalletService walletService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -29,12 +31,13 @@ public class UserService {
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
-            JwtService jwtService, WalletService walletService) {
+            JwtService jwtService, WalletService walletService, TransactionRepository transactionRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.walletService = walletService;
+        this.transactionRepository = transactionRepository;
     }
 
     public User createUser(User user) {
@@ -101,6 +104,17 @@ public class UserService {
 
         return user.getWalletIds().stream()
                 .map(walletService::getWalletById)
+                .toList();
+    }
+
+    public List<Transaction> getTransactionsByUserEmail(String email) {
+        List<Wallet> wallets = getWalletsByUserEmail(email);
+
+        return wallets.stream()
+                .flatMap(wallet -> wallet.getTransactionIds().stream())
+                .distinct()
+                .map(transactionId -> transactionRepository.findById(transactionId)
+                        .orElseThrow(() -> new IllegalArgumentException("Transaction not found: " + transactionId)))
                 .toList();
     }
 }

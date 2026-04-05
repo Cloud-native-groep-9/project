@@ -16,6 +16,20 @@ import { api } from "@/lib/api";
 import { WalletWithBalance, TransactionWithDetails } from "@/lib/types";
 import { formatCurrency, formatDateShort } from "@/lib/formatting";
 
+type WalletApiResponse = WalletWithBalance & {
+  transactionIds?: string[];
+};
+
+type TransactionApiResponse = {
+  id: string;
+  amount: number;
+  description: string;
+  category: any;
+  transactionDate?: string;
+  walletIds?: string[];
+  type?: "income" | "expense";
+};
+
 export default function WalletDetailsPage() {
   return (
     <ProtectedRoute>
@@ -29,17 +43,49 @@ function WalletDetailsContent() {
   const walletId = params.id as string;
 
   const [wallet, setWallet] = useState<WalletWithBalance | null>(null);
+  const [transactions, setTransactions] = useState<TransactionWithDetails[]>(
+    [],
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const loadWallet = async () => {
+    const loadWalletAndTransactions = async () => {
       try {
         setLoading(true);
         setError(null);
 
-        const result = await api.getWalletById(walletId);
-        setWallet(result as WalletWithBalance);
+        const walletResult = (await api.getWalletById(
+          walletId,
+        )) as WalletApiResponse;
+        setWallet(walletResult);
+
+        const ids = walletResult.transactionIds ?? [];
+        if (ids.length === 0) {
+          setTransactions([]);
+          return;
+        }
+
+        const txResults = await Promise.all(
+          ids.map(
+            (id) =>
+              api.getTransactionById(id) as Promise<TransactionApiResponse>,
+          ),
+        );
+
+        const mappedTransactions: TransactionWithDetails[] = txResults.map(
+          (tx) => ({
+            id: tx.id,
+            amount: Number(tx.amount),
+            description: tx.description ?? "",
+            category: tx.category,
+            type: tx.type,
+            dateTransaction: tx.transactionDate,
+            walletId: walletId,
+          }),
+        );
+
+        setTransactions(mappedTransactions);
       } catch (err: any) {
         setError(err?.message || "Failed to load wallet");
       } finally {
@@ -48,7 +94,7 @@ function WalletDetailsContent() {
     };
 
     if (walletId) {
-      loadWallet();
+      loadWalletAndTransactions();
     }
   }, [walletId]);
 
@@ -76,15 +122,11 @@ function WalletDetailsContent() {
     );
   }
 
-  const transactions = (wallet.transactions ?? []) as TransactionWithDetails[];
-
   return (
     <div className="min-h-screen bg-background p-4 sm:p-8">
       <div className="max-w-4xl mx-auto">
         <Link href="/wallets">
-          <Button className="mb-6">
-            Back to Wallets
-          </Button>
+          <Button className="mb-6">Back to Wallets</Button>
         </Link>
 
         <div className="grid gap-6">
@@ -122,14 +164,17 @@ function WalletDetailsContent() {
                       <div>
                         <p className="font-medium">{transaction.description}</p>
                         <p className="text-sm text-muted-foreground">
-                          {transaction.category?.category ?? "-"} •{" "}
+                          {String(transaction.category ?? "-")} •{" "}
                           {transaction.dateTransaction
                             ? formatDateShort(transaction.dateTransaction)
                             : "-"}
                         </p>
                       </div>
-                      <div className="font-semibold">
-                        {formatCurrency(transaction.amount)}
+                        <div
+                          className={`font-semibold ${transaction.amount > 0 ? "text-green-600" : "text-red-600"}`}
+                        >
+                          {transaction.amount < 0 ? "-" : ""}
+                          {formatCurrency(Math.abs(transaction.amount))}
                       </div>
                     </div>
                   ))}

@@ -1,5 +1,6 @@
 package be.ucll.cloudnative.groep9.user.controller;
 
+import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.user.dto.AuthenticationRequest;
 import be.ucll.cloudnative.groep9.user.dto.AuthenticationResponse;
 import be.ucll.cloudnative.groep9.user.dto.UserDTO;
@@ -93,6 +94,13 @@ public class UserController {
         String email = jwt.getSubject();
         List<Wallet> wallets = userService.getWalletsByUserEmail(email);
         return ResponseEntity.ok(wallets);
+    }
+
+    @GetMapping("/me/transactions")
+    public ResponseEntity<List<Transaction>> getMyTransactions(@AuthenticationPrincipal Jwt jwt) {
+        String email = jwt.getSubject();
+        List<Transaction> transactions = userService.getTransactionsByUserEmail(email);
+        return ResponseEntity.ok(transactions);
     }
 
 }

@@ -122,8 +122,6 @@ public final class Transaction {
     public void setAmount(BigDecimal amount) {
         if (amount == null)
             throw new DomainValidationException("Amount cannot be null");
-        if (amount.compareTo(BigDecimal.ZERO) < 0)
-            throw new DomainValidationException("Amount must be non-negative");
         this.amount = amount;
     }
 

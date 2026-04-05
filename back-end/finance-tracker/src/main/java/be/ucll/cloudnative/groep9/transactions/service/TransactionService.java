@@ -1,5 +1,6 @@
 package be.ucll.cloudnative.groep9.transactions.service;
 
+import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -12,17 +13,21 @@ import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
 import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
 import be.ucll.cloudnative.groep9.validation.BusinessException;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
+import be.ucll.cloudnative.groep9.wallet.model.Wallet;
+import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import jakarta.validation.Valid;
 
 @Service
 @Validated
 public class TransactionService {
 
+    private final WalletRepository walletRepository;
     private final TransactionRepository transactionRepository;
 
     public TransactionService(
-            TransactionRepository transactionRepository) {
+            TransactionRepository transactionRepository, WalletRepository walletRepository) {
         this.transactionRepository = transactionRepository;
+        this.walletRepository = walletRepository;
     }
 
     public List<Transaction> getAll() {
@@ -41,7 +46,16 @@ public class TransactionService {
                 input.category(),
                 input.walletIds());
 
-        return transactionRepository.save(transaction);
+        final var savedTransaction = transactionRepository.save(transaction);
+
+        for (WalletId walletId : input.walletIds()) {
+            Wallet wallet = walletRepository.findById(walletId)
+                    .orElseThrow(() -> new NotFoundException("Wallet not found"));
+            wallet.addTransactionId(savedTransaction.getId());
+            walletRepository.save(wallet);
+        }
+
+        return savedTransaction;
     }
 
     public Transaction update(@Valid TransactionInput input) {

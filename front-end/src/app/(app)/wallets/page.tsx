@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { api } from "@/lib/api";
+import { formatCurrency } from "@/lib/formatting";
 
 type Wallet = {
   id: string;
@@ -89,14 +90,14 @@ export default function WalletsPage() {
                   {wallet.name}
                 </h3>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Budget: ${wallet.budget}
+                  Budget: {formatCurrency(wallet.budget)}
                 </p>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Current balance: ${wallet.balance}
+                  Current balance: {formatCurrency(wallet.balance ?? 0)}
                 </p>
                 <div className="mb-4">
                   <p className="text-2xl font-bold text-foreground">
-                    ${wallet.balance ?? 0}
+                    {formatCurrency(wallet.balance ?? 0)}
                   </p>
                   <div className="w-full bg-secondary rounded-full h-2 mt-2">
                     <div

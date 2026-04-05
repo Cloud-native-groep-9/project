@@ -135,31 +135,42 @@ class ApiClient {
     });
   }
 
-  async updateWallet(walletId: string, data: Partial<any>) {
-    return this.request(`/wallets/${walletId}`, {
-      method: "PUT",
-      body: JSON.stringify(data),
-    });
+  // async updateWallet(walletId: string, data: Partial<any>) {
+  //   return this.request(`/wallets/${walletId}`, {
+  //     method: "PUT",
+  //     body: JSON.stringify(data),
+  //   });
+  // }
+  // for later
+  // async deleteWallet(walletId: string) {
+  //   return this.request(`/wallets/${walletId}`, { method: "DELETE" });
+  // }
+  // for later
+
+  async getTransactions() {
+    return this.request("/users/me/transactions", { method: "GET" });
   }
 
-  async deleteWallet(walletId: string) {
-    return this.request(`/wallets/${walletId}`, { method: "DELETE" });
-  }
-
-  async getTransactions(walletId: string) {
-    return this.request(`/wallets/${walletId}/transactions`, { method: "GET" });
+  async getTransactionById(transactionId: string) {
+    return this.request(`/transactions/${transactionId}`, { method: "GET" });
   }
 
   async createTransaction(
-    walletId: string,
     amount: number,
     description: string,
-    categoryId: string,
+    category: string,
+    walletId: string,
     type: "income" | "expense" = "expense",
   ) {
-    return this.request(`/wallets/${walletId}/transactions`, {
+    return this.request("/transactions", {
       method: "POST",
-      body: JSON.stringify({ amount, description, categoryId, type }),
+      body: JSON.stringify({
+        amount,
+        description,
+        category,
+        walletIds: [walletId],
+        type,
+      }),
     });
   }
 

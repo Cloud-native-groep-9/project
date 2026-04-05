@@ -1,68 +1,91 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { FieldGroup, Field, FieldLabel } from '@/components/ui/field';
-import { CategorySelector } from '@/components/CategorySelector';
-import { TransactionWithDetails } from '@/lib/types';
-import { toast } from 'sonner';
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { FieldGroup, Field, FieldLabel } from "@/components/ui/field";
+import { Category } from "@/lib/types";
+import { Wallet } from "@/lib/types";
+import { TransactionWithDetails } from "@/lib/types";
+import { toast } from "sonner";
 
 interface TransactionFormProps {
+  wallets: Wallet[];
   transaction?: TransactionWithDetails;
-  onSubmit: (data: any) => Promise<void>;
+  onSubmit: (data: {
+    amount: number;
+    description: string;
+    category: Category;
+    type: "income" | "expense";
+    walletId: string;
+  }) => Promise<void>;
   isLoading?: boolean;
   submitLabel?: string;
   walletId?: string;
 }
 
+const categoryOptions = Object.values(Category);
+
 export function TransactionForm({
+  wallets,
   transaction,
   onSubmit,
   isLoading = false,
-  submitLabel = transaction ? 'Update Transaction' : 'Add Transaction',
+  submitLabel = transaction ? "Update Transaction" : "Add Transaction",
   walletId,
 }: TransactionFormProps) {
-  const [amount, setAmount] = useState('');
-  const [description, setDescription] = useState('');
-  const [categoryId, setCategoryId] = useState('');
-  const [type, setType] = useState<'income' | 'expense'>('expense');
-  const [selectedWallet, setSelectedWallet] = useState(walletId || '');
+  const [amount, setAmount] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState<Category>(Category.OTHER);
+  const [type, setType] = useState<"income" | "expense">("expense");
+  const [selectedWallet, setSelectedWallet] = useState(walletId || "");
 
   useEffect(() => {
     if (transaction) {
       setAmount(transaction.amount.toString());
       setDescription(transaction.description);
-      setCategoryId(transaction.categoryId);
-      setType(transaction.type || 'expense');
+      setCategory(transaction.category);
+      setType(transaction.type || "expense");
       if (transaction.walletId) {
         setSelectedWallet(transaction.walletId);
       }
     }
   }, [transaction]);
 
+  useEffect(() => {
+    if (!selectedWallet && wallets.length > 0 && !walletId) {
+      setSelectedWallet(wallets[0].id);
+    }
+  }, [wallets, selectedWallet, walletId]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!description.trim()) {
-      toast.error('Description is required');
+      toast.error("Description is required");
       return;
     }
 
     const amountNum = parseFloat(amount);
     if (isNaN(amountNum) || amountNum <= 0) {
-      toast.error('Please enter a valid amount');
+      toast.error("Please enter a valid amount");
       return;
     }
 
-    if (!categoryId) {
-      toast.error('Please select a category');
+    if (!category) {
+      toast.error("Please select a category");
       return;
     }
 
     if (!selectedWallet && !walletId) {
-      toast.error('Please select a wallet');
+      toast.error("Please select a wallet");
       return;
     }
 
@@ -70,21 +93,25 @@ export function TransactionForm({
       await onSubmit({
         amount: amountNum,
         description,
-        categoryId,
+        category,
         type,
-        walletId: selectedWallet || walletId,
+        walletId: selectedWallet || walletId || "",
       });
     } catch (error: any) {
-      toast.error(error.message || 'Failed to save transaction');
+      toast.error(error.message || "Failed to save transaction");
     }
   };
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{transaction ? 'Edit Transaction' : 'Add Transaction'}</CardTitle>
+        <CardTitle>
+          {transaction ? "Edit Transaction" : "Add Transaction"}
+        </CardTitle>
         <CardDescription>
-          {transaction ? 'Update transaction details' : 'Record a new income or expense'}
+          {transaction
+            ? "Update transaction details"
+            : "Record a new income or expense"}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -97,8 +124,10 @@ export function TransactionForm({
                   <input
                     type="radio"
                     value="expense"
-                    checked={type === 'expense'}
-                    onChange={(e) => setType(e.target.value as 'income' | 'expense')}
+                    checked={type === "expense"}
+                    onChange={(e) =>
+                      setType(e.target.value as "income" | "expense")
+                    }
                     disabled={isLoading}
                   />
                   <span>Expense</span>
@@ -107,8 +136,10 @@ export function TransactionForm({
                   <input
                     type="radio"
                     value="income"
-                    checked={type === 'income'}
-                    onChange={(e) => setType(e.target.value as 'income' | 'expense')}
+                    checked={type === "income"}
+                    onChange={(e) =>
+                      setType(e.target.value as "income" | "expense")
+                    }
                     disabled={isLoading}
                   />
                   <span>Income</span>
@@ -148,28 +179,43 @@ export function TransactionForm({
           <FieldGroup>
             <Field>
               <FieldLabel>Category</FieldLabel>
-              <CategorySelector
-                value={categoryId}
-                onChange={setCategoryId}
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value as Category)}
                 disabled={isLoading}
-              />
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-foreground"
+              >
+                {categoryOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
             </Field>
           </FieldGroup>
 
-          {!walletId && (
-            <FieldGroup>
-              <Field>
-                <FieldLabel>Wallet</FieldLabel>
-                <Input
-                  type="text"
-                  placeholder="Wallet ID"
-                  value={selectedWallet}
-                  onChange={(e) => setSelectedWallet(e.target.value)}
-                  disabled={isLoading}
-                />
-              </Field>
-            </FieldGroup>
-          )}
+          <FieldGroup>
+            <Field>
+              <FieldLabel>Wallet</FieldLabel>
+              <select
+                value={selectedWallet}
+                onChange={(e) => setSelectedWallet(e.target.value)}
+                disabled={isLoading || wallets.length === 0}
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-foreground"
+              >
+                <option value="">
+                  {wallets.length === 0
+                    ? "No wallets available"
+                    : "Select a wallet"}
+                </option>
+                {wallets.map((wallet) => (
+                  <option key={wallet.id} value={wallet.id}>
+                    {wallet.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </FieldGroup>
 
           <Button
             type="submit"
@@ -177,7 +223,7 @@ export function TransactionForm({
             disabled={isLoading}
             size="lg"
           >
-            {isLoading ? 'Saving...' : submitLabel}
+            {isLoading ? "Saving..." : submitLabel}
           </Button>
         </form>
       </CardContent>
