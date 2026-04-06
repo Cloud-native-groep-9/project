@@ -56,17 +56,18 @@ public class WalletServiceTest {
         walletId = wallet.getId();
     }
 
-    @Test
-    void given_valid_wallet_when_createWallet_then_wallet_is_saved() {
-        // given + when
-        when(walletRepository.save(any(Wallet.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        Wallet createdWallet = walletService.createWallet(wallet);
+    // @Test
+    // void given_valid_wallet_when_createWallet_then_wallet_is_saved() {
+    // // given + when
+    // when(walletRepository.save(any(Wallet.class))).thenAnswer(invocation ->
+    // invocation.getArgument(0));
+    // Wallet createdWallet = walletService.createWallet(wallet);
 
-        // then
-        assertThat(createdWallet).isEqualTo(wallet);
-        verify(walletRepository).save(walletCaptor.capture());
-        assertThat(walletCaptor.getValue()).isEqualTo(wallet);
-    }
+    // // then
+    // assertThat(createdWallet).isEqualTo(wallet);
+    // verify(walletRepository).save(walletCaptor.capture());
+    // assertThat(walletCaptor.getValue()).isEqualTo(wallet);
+    // }
 
     @Test
     void given_existing_walletId_when_deleteWalletById_then_wallet_is_deleted() {

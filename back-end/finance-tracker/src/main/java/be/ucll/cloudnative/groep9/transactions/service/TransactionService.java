@@ -1,7 +1,11 @@
 package be.ucll.cloudnative.groep9.transactions.service;
 
+import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
+import be.ucll.cloudnative.groep9.wallet.service.WalletService;
+
 import java.util.List;
 
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -13,20 +17,23 @@ import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
 import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
 import be.ucll.cloudnative.groep9.validation.BusinessException;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
+import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
-import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import jakarta.validation.Valid;
 
 @Service
 @Validated
 public class TransactionService {
 
+    private final WalletRepository walletRepository;
     private final WalletService walletService;
     private final TransactionRepository transactionRepository;
 
     public TransactionService(
-            TransactionRepository transactionRepository, WalletService walletService) {
+            TransactionRepository transactionRepository, WalletRepository walletRepository,
+            @Lazy WalletService walletService) {
         this.transactionRepository = transactionRepository;
+        this.walletRepository = walletRepository;
         this.walletService = walletService;
     }
 
@@ -46,7 +53,16 @@ public class TransactionService {
                 input.category(),
                 input.walletIds());
 
-        return transactionRepository.save(transaction);
+        final var savedTransaction = transactionRepository.save(transaction);
+
+        for (WalletId walletId : input.walletIds()) {
+            Wallet wallet = walletRepository.findById(walletId)
+                    .orElseThrow(() -> new NotFoundException("Wallet not found"));
+            wallet.addTransactionId(savedTransaction.getId());
+            walletRepository.save(wallet);
+        }
+
+        return savedTransaction;
     }
 
     public Transaction update(@Valid TransactionInput input) {

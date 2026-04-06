@@ -21,10 +21,14 @@ public final class Transaction {
 
     @Id
     private final TransactionId id;
-    private final Instant transactionDate;
+    private Instant transactionDate;
+
+    // for testing purposes
+    public void setTransactionDate(Instant date) {
+        this.transactionDate = date;
+    }
 
     @NotNull(message = "Amount is required")
-    @PositiveOrZero(message = "Amount cannot be negative")
     private BigDecimal amount;
 
     private String description;
@@ -118,8 +122,6 @@ public final class Transaction {
     public void setAmount(BigDecimal amount) {
         if (amount == null)
             throw new DomainValidationException("Amount cannot be null");
-        if (amount.compareTo(BigDecimal.ZERO) < 0)
-            throw new DomainValidationException("Amount must be non-negative");
         this.amount = amount;
     }
 

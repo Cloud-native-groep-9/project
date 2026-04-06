@@ -26,13 +26,13 @@ export function DashboardStats({
 
       <Card className="p-6">
         <div className="text-sm text-muted-foreground mb-2">Monthly Income</div>
-        <div className="text-2xl font-bold text-green-600">+{formatCurrency(monthlyIncome)}</div>
+        <div className="text-2xl font-bold text-green-600">{formatCurrency(monthlyIncome)}</div>
         <p className="text-xs text-muted-foreground mt-2">This month</p>
       </Card>
 
       <Card className="p-6">
         <div className="text-sm text-muted-foreground mb-2">Monthly Expenses</div>
-        <div className="text-2xl font-bold text-red-600">-{formatCurrency(monthlyExpense)}</div>
+        <div className="text-2xl font-bold text-red-600">-{formatCurrency(Math.abs(monthlyExpense))}</div>
         <p className="text-xs text-muted-foreground mt-2">This month</p>
       </Card>
 

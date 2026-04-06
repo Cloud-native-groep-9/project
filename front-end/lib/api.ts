@@ -1,4 +1,5 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001/api';
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8080/";
 
 interface ApiError {
   message: string;
@@ -30,24 +31,24 @@ class ApiClient {
   }
 
   private getAuthToken(): string | null {
-    if (typeof window === 'undefined') return null;
-    return localStorage.getItem('auth_token');
+    if (typeof window === "undefined") return null;
+    return localStorage.getItem("auth_token");
   }
 
   private async request<T>(
     endpoint: string,
-    options: RequestOptions = {}
+    options: RequestOptions = {},
   ): Promise<T> {
     const url = `${this.baseURL}${endpoint}`;
     const token = this.getAuthToken();
 
     const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       ...options.headers,
     };
 
     if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
+      headers["Authorization"] = `Bearer ${token}`;
     }
 
     try {
@@ -57,10 +58,10 @@ class ApiClient {
       });
 
       if (response.status === 401) {
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('user');
-        if (typeof window !== 'undefined') {
-          window.location.href = '/auth/login';
+        localStorage.removeItem("auth_token");
+        localStorage.removeItem("user");
+        if (typeof window !== "undefined") {
+          window.location.href = "/auth/login";
         }
       }
 
@@ -81,93 +82,111 @@ class ApiClient {
       if (error instanceof Error) {
         throw {
           message: error.message,
-          code: 'NETWORK_ERROR',
+          code: "NETWORK_ERROR",
         } as ApiError;
       }
       throw {
-        message: 'Unknown error',
-        code: 'NETWORK_ERROR',
+        message: "Unknown error",
+        code: "NETWORK_ERROR",
       } as ApiError;
     }
   }
 
   async login(email: string, password: string) {
-    return this.request('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, pw: password }),
+    return this.request("/users/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
     });
   }
 
   async register(name: string, email: string, password: string) {
-    return this.request('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify({ name, email, pw: password }),
+    return this.request("/users/signup", {
+      method: "POST",
+      body: JSON.stringify({ name, email, password }),
     });
   }
 
-  async getCurrentUser() {
-    return this.request('/users/me', { method: 'GET' });
+  async getCurrentUser(userId: string) {
+    return this.request(`/users/${userId}`, { method: "GET" });
   }
 
-  async updateUser(userId: string, data: Partial<any>) {
+  async updateUser(
+    userId: string,
+    data: { name: string; email: string; password: string },
+  ) {
     return this.request(`/users/${userId}`, {
-      method: 'PUT',
+      method: "PUT",
       body: JSON.stringify(data),
     });
   }
 
-  async getWallets(userId: string) {
-    return this.request(`/users/${userId}/wallets`, { method: 'GET' });
+  async getWallets() {
+    return this.request(`/users/me/wallets`, { method: "GET" });
   }
 
-  async createWallet(userId: string, name: string, budget: number) {
-    return this.request(`/users/${userId}/wallets`, {
-      method: 'POST',
-      body: JSON.stringify({ name, budget }),
+  async getWalletById(walletId: string) {
+    return this.request(`/wallet/id?id=${walletId}`, { method: "GET" });
+  }
+
+  async createWallet(name: string, budget: number, balance: number) {
+    return this.request("/wallet", {
+      method: "POST",
+      body: JSON.stringify({ name, budget, balance }),
     });
   }
 
-  async updateWallet(walletId: string, data: Partial<any>) {
-    return this.request(`/wallets/${walletId}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
+  // async updateWallet(walletId: string, data: Partial<any>) {
+  //   return this.request(`/wallets/${walletId}`, {
+  //     method: "PUT",
+  //     body: JSON.stringify(data),
+  //   });
+  // }
+  // for later
+  // async deleteWallet(walletId: string) {
+  //   return this.request(`/wallets/${walletId}`, { method: "DELETE" });
+  // }
+  // for later
+
+  async getTransactions() {
+    return this.request("/users/me/transactions", { method: "GET" });
   }
 
-  async deleteWallet(walletId: string) {
-    return this.request(`/wallets/${walletId}`, { method: 'DELETE' });
-  }
-
-  async getTransactions(walletId: string) {
-    return this.request(`/wallets/${walletId}/transactions`, { method: 'GET' });
+  async getTransactionById(transactionId: string) {
+    return this.request(`/transactions/${transactionId}`, { method: "GET" });
   }
 
   async createTransaction(
-    walletId: string,
     amount: number,
     description: string,
-    categoryId: string,
-    type: 'income' | 'expense' = 'expense'
+    category: string,
+    walletId: string,
+    type: "income" | "expense" = "expense",
   ) {
-    return this.request(`/wallets/${walletId}/transactions`, {
-      method: 'POST',
-      body: JSON.stringify({ amount, description, categoryId, type }),
+    return this.request("/transactions", {
+      method: "POST",
+      body: JSON.stringify({
+        amount,
+        description,
+        category,
+        walletIds: [walletId],
+        type,
+      }),
     });
   }
 
   async updateTransaction(transactionId: string, data: Partial<any>) {
     return this.request(`/transactions/${transactionId}`, {
-      method: 'PUT',
+      method: "PUT",
       body: JSON.stringify(data),
     });
   }
 
   async deleteTransaction(transactionId: string) {
-    return this.request(`/transactions/${transactionId}`, { method: 'DELETE' });
+    return this.request(`/transactions/${transactionId}`, { method: "DELETE" });
   }
 
   async getCategories() {
-    return this.request('/categories', { method: 'GET' });
+    return this.request("/categories", { method: "GET" });
   }
 }
 

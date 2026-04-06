@@ -29,10 +29,10 @@ public class TransactionController {
         this.transactionService = transactionService;
     }
 
-    @GetMapping
-    public List<Transaction> getAll() {
-        return transactionService.getAll();
-    }
+    // @GetMapping
+    // public List<Transaction> getAll() {
+    //     return transactionService.getAll();
+    // }
 
     @GetMapping("/{id}")
     public Transaction getById(@PathVariable UUID id) {
@@ -49,8 +49,15 @@ public class TransactionController {
         return transactionService.update(input);
     }
 
-    @DeleteMapping("/{id}")
-    public TransactionResponse delete(@PathVariable UUID id) {
-        return transactionService.delete(new TransactionId(id));
+    @DeleteMapping("/{id}") //aangepast door deze test => given_existing_transactionId_when_delete_then_transaction_is_removed moet gereviewd worden of dit kan
+    public TransactionResponse delete(@PathVariable String id) {
+        return transactionService.delete(new TransactionId(UUID.fromString(id)));
     }
+
+    /*  VOORMAILIGE DELETE ENDPOINT
+    @DeleteMapping("/{id}") 
+    public TransactionResponse delete(@PathVariable TransactionId id) {
+        return transactionService.delete(id);
+    }
+        */
 }

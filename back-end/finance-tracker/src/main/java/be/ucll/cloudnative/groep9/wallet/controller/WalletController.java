@@ -19,7 +19,20 @@ import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import jakarta.validation.Valid;
 
-@RestController
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PostMapping;
+
+@RestController()
 @RequestMapping("/wallet")
 public class WalletController {
 
@@ -45,12 +58,8 @@ public class WalletController {
     }
 
     @PostMapping
-    // When authentication is working, the user accessing this endpoint should
-    // automatically be added as one of the users of the wallet
-    public Wallet createWallet(@RequestBody @Valid CreateWalletDto dto) {
-        Wallet wallet = new Wallet(dto.name());
-        wallet.setBudget(dto.budget());
-        return walletService.createWallet(wallet);
+    public Wallet createWallet(@RequestBody @Valid CreateWalletDto dto, @AuthenticationPrincipal Jwt jwt) {
+        return walletService.createWallet(dto, jwt);
     }
 
 }

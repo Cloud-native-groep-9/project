@@ -1,5 +1,7 @@
 package be.ucll.cloudnative.groep9.user.service;
 
+import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
+import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import java.util.List;
 
 import org.springframework.security.authentication.AuthenticationManager;
@@ -9,21 +11,23 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.user.dto.AuthenticationResponse;
 import be.ucll.cloudnative.groep9.user.dto.UserInput;
 import be.ucll.cloudnative.groep9.user.dto.UserResponse;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
+import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.validation.BusinessException;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
-import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import jakarta.validation.Valid;
 
 @Service
 @Validated
 public class UserService {
+    private final TransactionRepository transactionRepository;
 
     private final WalletService walletService;
     private final UserRepository userRepository;
@@ -32,16 +36,17 @@ public class UserService {
     private final JwtService jwtService;
 
     public UserService(
-            WalletService walletService,
+            @org.springframework.context.annotation.Lazy WalletService walletService,
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
-            JwtService jwtService) {
+            JwtService jwtService, TransactionRepository transactionRepository) {
         this.walletService = walletService;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.transactionRepository = transactionRepository;
     }
 
     public List<User> getAllUsers() {
@@ -89,7 +94,7 @@ public class UserService {
         return new AuthenticationResponse(
                 "Authentication successful!",
                 token,
-                user.getId(),
+                user.getId().id().toString(),
                 user.getEmail(),
                 user.getName());
     }
@@ -105,6 +110,25 @@ public class UserService {
                 encodedPassword);
 
         return userRepository.save(user);
+    }
+
+    public List<Wallet> getWalletsByUserEmail(String email) {
+        User user = getUserByEmail(email);
+
+        return user.getWalletIds().stream()
+                .map(walletService::getWalletById)
+                .toList();
+    }
+
+    public List<Transaction> getTransactionsByUserEmail(String email) {
+        List<Wallet> wallets = getWalletsByUserEmail(email);
+
+        return wallets.stream()
+                .flatMap(wallet -> wallet.getTransactionIds().stream())
+                .distinct()
+                .map(transactionId -> transactionRepository.findById(transactionId)
+                        .orElseThrow(() -> new IllegalArgumentException("Transaction not found: " + transactionId)))
+                .toList();
     }
 
     @Transactional

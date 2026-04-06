@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.user.dto.AuthenticationRequest;
 import be.ucll.cloudnative.groep9.user.dto.AuthenticationResponse;
 import be.ucll.cloudnative.groep9.user.dto.UserInput;
@@ -20,7 +21,16 @@ import be.ucll.cloudnative.groep9.user.dto.UserResponse;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.user.service.UserService;
+import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/users")
@@ -69,5 +79,19 @@ public class UserController {
     @DeleteMapping("/{id}")
     public UserResponse deleteUser(@PathVariable UUID id) {
         return userService.delete(new UserId(id));
+    }
+
+    @GetMapping("/me/wallets")
+    public ResponseEntity<List<Wallet>> getMyWallets(@AuthenticationPrincipal Jwt jwt) {
+        String email = jwt.getSubject();
+        List<Wallet> wallets = userService.getWalletsByUserEmail(email);
+        return ResponseEntity.ok(wallets);
+    }
+
+    @GetMapping("/me/transactions")
+    public ResponseEntity<List<Transaction>> getMyTransactions(@AuthenticationPrincipal Jwt jwt) {
+        String email = jwt.getSubject();
+        List<Transaction> transactions = userService.getTransactionsByUserEmail(email);
+        return ResponseEntity.ok(transactions);
     }
 }

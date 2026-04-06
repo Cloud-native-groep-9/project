@@ -26,7 +26,7 @@ public class TransactionTest {
 
     @Test
     void given_valid_transaction_when_requested_then_correct_info_gets_shown() {
-        //then
+        // then
         assertThat(t.getAmount()).isEqualByComparingTo("25.50");
         assertThat(t.getDescription()).isEqualTo("Lunch");
         assertThat(t.getCategory()).isEqualTo(Category.EATING_OUT);
@@ -37,12 +37,12 @@ public class TransactionTest {
 
     @Test
     void given_valid_transaction_when_updated_then_new_info_gets_shown() {
-        //given + when 
+        // given + when
         t.setAmount(new BigDecimal("100.00"));
         t.setDescription("Dinner");
         t.setCategory(Category.RENT);
 
-        //then
+        // then
         assertThat(t.getAmount()).isEqualByComparingTo("100.00");
         assertThat(t.getDescription()).isEqualTo("Dinner");
         assertThat(t.getCategory()).isEqualTo(Category.RENT);
@@ -50,100 +50,104 @@ public class TransactionTest {
 
     @Test
     void given_null_amount_when_created_or_updated_then_exception_is_thrown() {
-        //then
-        assertThatThrownBy(() -> new Transaction(null, "Lunch", Category.EATING_OUT, List.of(w1))).isInstanceOf(DomainValidationException.class).hasMessage("Amount cannot be null");
-        assertThatThrownBy(() -> t.setAmount(null)).isInstanceOf(DomainValidationException.class).hasMessage("Amount cannot be null");
-    }
-
-    @Test
-    void given_negative_amount_when_created_or_updated_then_exception_is_thrown() {
-        //then
-        assertThatThrownBy(() -> new Transaction(new BigDecimal("-1"), "Lunch", Category.EATING_OUT, List.of(w1))).isInstanceOf(DomainValidationException.class).hasMessage("Amount must be non-negative");
-        assertThatThrownBy(() -> t.setAmount(new BigDecimal("-1"))).isInstanceOf(DomainValidationException.class).hasMessage("Amount must be non-negative");
-        //zelfde voorbeeld als bij wallet tests, moet eens herbekeken worden
+        // then
+        assertThatThrownBy(() -> new Transaction(null, "Lunch", Category.EATING_OUT, List.of(w1)))
+                .isInstanceOf(DomainValidationException.class).hasMessage("Amount cannot be null");
+        assertThatThrownBy(() -> t.setAmount(null)).isInstanceOf(DomainValidationException.class)
+                .hasMessage("Amount cannot be null");
     }
 
     @Test
     void given_blank_description_when_created_or_updated_then_exception_is_thrown() {
-        //then
-        assertThatThrownBy(() -> new Transaction(new BigDecimal("10"), " ", Category.EATING_OUT, List.of(w1))).isInstanceOf(DomainValidationException.class).hasMessage("Description cannot be empty or whitespace");
-        assertThatThrownBy(() -> t.setDescription(" ")).isInstanceOf(DomainValidationException.class).hasMessage("Description cannot be empty or whitespace");
-        //moet hier niet ook naar gekeken worden? zijn de meeste transacties niet zonder beschrijving?
+        // then
+        assertThatThrownBy(() -> new Transaction(new BigDecimal("10"), " ", Category.EATING_OUT, List.of(w1)))
+                .isInstanceOf(DomainValidationException.class).hasMessage("Description cannot be empty or whitespace");
+        assertThatThrownBy(() -> t.setDescription(" ")).isInstanceOf(DomainValidationException.class)
+                .hasMessage("Description cannot be empty or whitespace");
+        // moet hier niet ook naar gekeken worden? zijn de meeste transacties niet
+        // zonder beschrijving?
     }
 
     @Test
     void given_null_description_when_created_or_updated_then_allowed() {
-        //given + when
+        // given + when
         t.setDescription(null);
 
-        //then
+        // then
         assertThat(t.getDescription()).isNull();
     }
 
     @Test
     void given_null_category_when_created_or_updated_then_exception_is_thrown() {
-        //then
-        assertThatThrownBy(() -> new Transaction(new BigDecimal("10"), "Lunch", null, List.of(w1))).isInstanceOf(DomainValidationException.class).hasMessage("Category is required");
-        assertThatThrownBy(() -> t.setCategory(null)).isInstanceOf(DomainValidationException.class).hasMessage("Category is required");
+        // then
+        assertThatThrownBy(() -> new Transaction(new BigDecimal("10"), "Lunch", null, List.of(w1)))
+                .isInstanceOf(DomainValidationException.class).hasMessage("Category is required");
+        assertThatThrownBy(() -> t.setCategory(null)).isInstanceOf(DomainValidationException.class)
+                .hasMessage("Category is required");
     }
 
     @Test
     void given_wallets_when_assigned_then_transaction_contains_them() {
-        //then
+        // then
         assertThat(t.getWalletIds()).containsExactly(w1, w2);
     }
 
     @Test
     void given_walletIds_list_is_null_when_set_then_exception_is_thrown() {
-        //then
-        assertThatThrownBy(() -> t.setWalletIds(null)).isInstanceOf(DomainValidationException.class).hasMessage("WalletIds list cannot be null");
+        // then
+        assertThatThrownBy(() -> t.setWalletIds(null)).isInstanceOf(DomainValidationException.class)
+                .hasMessage("WalletIds list cannot be null");
     }
 
     @Test
     void given_walletId_when_added_then_transaction_contains_it() {
-        //given
+        // given
         WalletId walletId = new WalletId(UUID.randomUUID());
 
-        //when
+        // when
         t.addWalletId(walletId);
 
-        //then
+        // then
         assertThat(t.getWalletIds()).contains(walletId);
     }
 
     @Test
     void given_null_walletId_when_added_then_exception_is_thrown() {
-        //then
-        assertThatThrownBy(() -> t.addWalletId(null)).isInstanceOf(DomainValidationException.class).hasMessage("WalletId cannot be null");
+        // then
+        assertThatThrownBy(() -> t.addWalletId(null)).isInstanceOf(DomainValidationException.class)
+                .hasMessage("WalletId cannot be null");
     }
 
     @Test
     void given_existing_walletId_when_removed_then_transaction_no_longer_contains_it() {
-        //given + when
+        // given + when
         t.removeWalletId(w1);
 
-        //then
+        // then
         assertThat(t.getWalletIds()).doesNotContain(w1);
     }
 
     @Test
     void given_non_existing_walletId_when_removed_then_exception_is_thrown() {
-        //given
+        // given
         WalletId walletId = new WalletId(UUID.randomUUID());
 
-        //when + then
-        assertThatThrownBy(() -> t.removeWalletId(walletId)).isInstanceOf(DomainValidationException.class).hasMessage("WalletId is not associated with this transaction");
+        // when + then
+        assertThatThrownBy(() -> t.removeWalletId(walletId)).isInstanceOf(DomainValidationException.class)
+                .hasMessage("WalletId is not associated with this transaction");
     }
 
     @Test
     void given_null_walletId_when_removed_then_exception_is_thrown() {
-        //then
-        assertThatThrownBy(() -> t.removeWalletId(null)).isInstanceOf(DomainValidationException.class).hasMessage("WalletId cannot be null");
+        // then
+        assertThatThrownBy(() -> t.removeWalletId(null)).isInstanceOf(DomainValidationException.class)
+                .hasMessage("WalletId cannot be null");
     }
 
     @Test
     void given_get_walletIds_when_modified_then_original_list_is_immutable() {
-        //then
-        assertThatThrownBy(() -> t.getWalletIds().add(new WalletId(UUID.randomUUID()))).isInstanceOf(UnsupportedOperationException.class);
+        // then
+        assertThatThrownBy(() -> t.getWalletIds().add(new WalletId(UUID.randomUUID())))
+                .isInstanceOf(UnsupportedOperationException.class);
     }
 }

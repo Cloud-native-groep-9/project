@@ -34,10 +34,28 @@ export interface UserWallet {
   walletId: string;
 }
 
-// Category
-export interface Category {
-  id: string;
-  category: string;
+// Category enum from backend
+export enum Category {
+  GROCERIES = "GROCERIES",
+  RENT = "RENT",
+  UTILITIES = "UTILITIES",
+  TRANSPORT = "TRANSPORT",
+  HEALTH = "HEALTH",
+  INSURANCE = "INSURANCE",
+  ENTERTAINMENT = "ENTERTAINMENT",
+  EATING_OUT = "EATING_OUT",
+  SHOPPING = "SHOPPING",
+  SUBSCRIPTIONS = "SUBSCRIPTIONS",
+  TRAVEL = "TRAVEL",
+  SALARY = "SALARY",
+  BONUS = "BONUS",
+  GIFT = "GIFT",
+  INTEREST = "INTEREST",
+  TAX = "TAX",
+  SAVINGS = "SAVINGS",
+  DEBT_PAYMENT = "DEBT_PAYMENT",
+  UNCATEGORIZED = "UNCATEGORIZED",
+  OTHER = "OTHER",
 }
 
 // Transaction
@@ -45,8 +63,8 @@ export interface Transaction {
   id: string;
   amount: number;
   description: string;
-  categoryId: string;
-  type?: 'income' | 'expense';
+  category: Category;
+  type?: "income" | "expense";
 }
 
 export interface TransactionWallet {
@@ -58,7 +76,6 @@ export interface TransactionWallet {
 
 // Extended types for display
 export interface TransactionWithDetails extends Transaction {
-  category?: Category;
   dateTransaction?: string;
   walletId?: string;
 }
