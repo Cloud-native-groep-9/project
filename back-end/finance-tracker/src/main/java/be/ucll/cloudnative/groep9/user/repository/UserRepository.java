@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
+import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 
 @Repository
 public interface UserRepository extends MongoRepository<User, UserId> {
@@ -15,7 +16,7 @@ public interface UserRepository extends MongoRepository<User, UserId> {
 
     Optional<User> findByEmail(String email);
 
-    Optional<User> findById(UserId id);
-
     boolean existsByEmail(String email);
+
+    List<User> findByWalletIdsContaining(WalletId walletId);
 }

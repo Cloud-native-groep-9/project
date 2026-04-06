@@ -43,13 +43,24 @@ export default function TransactionsPage() {
     loadTransactions();
   }, []);
 
-  const filteredTransactions = transactions.filter((t) => {
-    if (typeFilter === "all") {
-      return true;
-    }
+  const filteredTransactions = transactions
+    .filter((t) => {
+      if (typeFilter === "all") {
+        return true;
+      }
 
-    return typeFilter === "income" ? t.amount > 0 : t.amount < 0;
-  });
+      return typeFilter === "income" ? t.amount > 0 : t.amount < 0;
+    })
+    .sort((left, right) => {
+      const leftTime = left.transactionDate
+        ? new Date(left.transactionDate).getTime()
+        : 0;
+      const rightTime = right.transactionDate
+        ? new Date(right.transactionDate).getTime()
+        : 0;
+
+      return rightTime - leftTime;
+    });
 
   if (loading) {
     return (

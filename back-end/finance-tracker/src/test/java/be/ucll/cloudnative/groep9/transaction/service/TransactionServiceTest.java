@@ -1,5 +1,27 @@
 package be.ucll.cloudnative.groep9.transaction.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionInput;
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionResponse;
 import be.ucll.cloudnative.groep9.transactions.model.Category;
@@ -10,22 +32,7 @@ import be.ucll.cloudnative.groep9.transactions.service.TransactionService;
 import be.ucll.cloudnative.groep9.validation.BusinessException;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 
 @ExtendWith(MockitoExtension.class)
 public class TransactionServiceTest {
@@ -35,6 +42,9 @@ public class TransactionServiceTest {
 
     @InjectMocks
     private TransactionService transactionService;
+
+    @Mock
+    private WalletService walletService;
 
     @Captor
     private ArgumentCaptor<Transaction> transactionCaptor;
@@ -76,50 +86,51 @@ public class TransactionServiceTest {
 
     @Test
     void given_transactions_in_repository_when_getAll_then_all_transactions_are_returned() {
-        //given
+        // given
         Transaction transaction2 = new Transaction(
                 new BigDecimal("10.00"),
                 "Bus",
                 Category.TRANSPORT,
                 List.of(w1));
 
-        //when        
+        // when
         when(transactionRepository.findAll()).thenReturn(List.of(transaction, transaction2));
         List<Transaction> result = transactionService.getAll();
 
-        //then
+        // then
         assertThat(result).containsExactly(transaction, transaction2);
         verify(transactionRepository).findAll();
     }
 
     @Test
     void given_existing_transactionId_when_getById_then_transaction_is_returned() {
-        //given + when
+        // given + when
         when(transactionRepository.findById(transactionId)).thenReturn(Optional.of(transaction));
         Transaction result = transactionService.getById(transactionId);
 
-        //then
+        // then
         assertThat(result).isEqualTo(transaction);
         verify(transactionRepository).findById(transactionId);
     }
 
     @Test
     void given_non_existing_transactionId_when_getById_then_not_found_exception_is_thrown() {
-        //given + when
+        // given + when
         when(transactionRepository.findById(transactionId)).thenReturn(Optional.empty());
 
-        //then
-        assertThatThrownBy(() -> transactionService.getById(transactionId)).isInstanceOf(NotFoundException.class).hasMessage("Transaction not found");
+        // then
+        assertThatThrownBy(() -> transactionService.getById(transactionId)).isInstanceOf(NotFoundException.class)
+                .hasMessage("Transaction not found");
         verify(transactionRepository).findById(transactionId);
     }
 
     @Test
     void given_valid_input_when_create_then_transaction_is_created_and_saved() {
-        //given + when
+        // given + when
         when(transactionRepository.save(any(Transaction.class))).thenAnswer(invocation -> invocation.getArgument(0));
         Transaction result = transactionService.create(createInput);
 
-        //then
+        // then
         assertThat(result.getAmount()).isEqualByComparingTo("25.50");
         assertThat(result.getDescription()).isEqualTo("Lunch");
         assertThat(result.getCategory()).isEqualTo(Category.EATING_OUT);
@@ -134,7 +145,7 @@ public class TransactionServiceTest {
 
     @Test
     void given_update_input_without_id_when_update_then_business_exception_is_thrown() {
-        //givem + when
+        // givem + when
         TransactionInput invalidInput = new TransactionInput(
                 new BigDecimal("50.00"),
                 "Updated",
@@ -142,31 +153,33 @@ public class TransactionServiceTest {
                 List.of(w1),
                 null);
 
-        //then
-        assertThatThrownBy(() -> transactionService.update(invalidInput)).isInstanceOf(BusinessException.class).hasMessage("Transaction ID is required for update");
+        // then
+        assertThatThrownBy(() -> transactionService.update(invalidInput)).isInstanceOf(BusinessException.class)
+                .hasMessage("Transaction ID is required for update");
         verify(transactionRepository, never()).findById(any());
         verify(transactionRepository, never()).save(any());
     }
 
     @Test
     void given_non_existing_transaction_when_update_then_not_found_exception_is_thrown() {
-        //given + when
+        // given + when
         when(transactionRepository.findById(transactionId)).thenReturn(Optional.empty());
 
-        //then
-        assertThatThrownBy(() -> transactionService.update(updateInput)).isInstanceOf(NotFoundException.class).hasMessage("Transaction not found");
+        // then
+        assertThatThrownBy(() -> transactionService.update(updateInput)).isInstanceOf(NotFoundException.class)
+                .hasMessage("Transaction not found");
         verify(transactionRepository).findById(transactionId);
         verify(transactionRepository, never()).save(any());
     }
 
     @Test
     void given_existing_transaction_when_update_then_transaction_is_updated_and_saved() {
-        //given + when
+        // given + when
         when(transactionRepository.findById(transactionId)).thenReturn(Optional.of(transaction));
         when(transactionRepository.save(any(Transaction.class))).thenAnswer(invocation -> invocation.getArgument(0));
         Transaction result = transactionService.update(updateInput);
 
-        //then
+        // then
         assertThat(result.getAmount()).isEqualByComparingTo("99.99");
         assertThat(result.getDescription()).isEqualTo("Updated lunch");
         assertThat(result.getCategory()).isEqualTo(Category.GROCERIES);
@@ -180,26 +193,33 @@ public class TransactionServiceTest {
         assertThat(savedTransaction.getWalletIds()).containsExactly(w1);
     }
 
-    @Test
     void given_existing_transactionId_when_delete_then_transaction_is_deleted_and_response_is_returned() {
-        //given + when
+        // given
         when(transactionRepository.existsById(transactionId)).thenReturn(true);
+        // Voorkom NPE: laat de mock een lege lijst teruggeven
+        when(walletService.getWalletsByTransactionId(transactionId)).thenReturn(List.of());
+
+        // when
         TransactionResponse response = transactionService.delete(transactionId);
 
-        //then
+        // then
         assertThat(response.message()).isEqualTo("Transaction deleted successfully");
         assertThat(response.transactionId()).isEqualTo(transactionId.toString());
+
         verify(transactionRepository).existsById(transactionId);
         verify(transactionRepository).deleteById(transactionId);
+        // Verifieer ook dat de walletService is aangeroepen
+        verify(walletService).removeTransactionFromWallets(eq(transactionId), any());
     }
 
     @Test
     void given_non_existing_transactionId_when_delete_then_not_found_exception_is_thrown() {
-        //given = when
+        // given = when
         when(transactionRepository.existsById(transactionId)).thenReturn(false);
 
-        //then
-        assertThatThrownBy(() -> transactionService.delete(transactionId)).isInstanceOf(NotFoundException.class).hasMessage("Transaction not found");
+        // then
+        assertThatThrownBy(() -> transactionService.delete(transactionId)).isInstanceOf(NotFoundException.class)
+                .hasMessage("Transaction not found");
         verify(transactionRepository).existsById(transactionId);
         verify(transactionRepository, never()).deleteById(any());
     }

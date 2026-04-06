@@ -85,7 +85,18 @@ function WalletDetailsContent() {
           }),
         );
 
-        setTransactions(mappedTransactions);
+        const sortedTransactions = mappedTransactions.sort((left, right) => {
+          const leftTime = left.dateTransaction
+            ? new Date(left.dateTransaction).getTime()
+            : 0;
+          const rightTime = right.dateTransaction
+            ? new Date(right.dateTransaction).getTime()
+            : 0;
+
+          return rightTime - leftTime;
+        });
+
+        setTransactions(sortedTransactions);
       } catch (err: any) {
         setError(err?.message || "Failed to load wallet");
       } finally {
@@ -170,11 +181,11 @@ function WalletDetailsContent() {
                             : "-"}
                         </p>
                       </div>
-                        <div
-                          className={`font-semibold ${transaction.amount > 0 ? "text-green-600" : "text-red-600"}`}
-                        >
-                          {transaction.amount < 0 ? "-" : ""}
-                          {formatCurrency(Math.abs(transaction.amount))}
+                      <div
+                        className={`font-semibold ${transaction.amount > 0 ? "text-green-600" : "text-red-600"}`}
+                      >
+                        {transaction.amount < 0 ? "-" : ""}
+                        {formatCurrency(Math.abs(transaction.amount))}
                       </div>
                     </div>
                   ))}
