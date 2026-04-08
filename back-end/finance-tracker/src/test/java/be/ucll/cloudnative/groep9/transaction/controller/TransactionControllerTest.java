@@ -29,7 +29,9 @@ import be.ucll.cloudnative.groep9.transactions.model.Category;
 import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
 import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
+import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
+import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false)
@@ -45,6 +47,9 @@ class TransactionControllerTest {
     @Autowired
     private TransactionRepository transactionRepository;
 
+    @Autowired
+    private WalletRepository walletRepository;
+
     private Transaction t1;
     private Transaction t2;
     private TransactionId id1;
@@ -53,6 +58,7 @@ class TransactionControllerTest {
     @BeforeEach
     void setup() {
         transactionRepository.deleteAll();
+        walletRepository.deleteAll();
 
         t1 = transactionRepository.save(new Transaction(
                 new BigDecimal("100.00"),
@@ -108,23 +114,25 @@ class TransactionControllerTest {
 
     @Test
     void given_valid_transactionInput_when_createTransaction_then_transaction_is_created() throws Exception {
-        // given
+        //given
+        Wallet wallet = walletRepository.save(new Wallet("main"));
+    
         TransactionInput input = new TransactionInput(
                 new BigDecimal("49.99"),
                 "Lunch",
                 Category.EATING_OUT,
-                List.of(new WalletId(UUID.randomUUID())),
+                List.of(wallet.getId()),
                 null);
-
-        // when
+    
+        //when
         mockMvc.perform(post("/transactions").contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(input)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Lunch")))
                 .andExpect(content().string(containsString("EATING_OUT")))
                 .andExpect(content().string(containsString("49.99")));
-
-        // then
+    
+        //then
         assertEquals(3, transactionRepository.count());
     }
 

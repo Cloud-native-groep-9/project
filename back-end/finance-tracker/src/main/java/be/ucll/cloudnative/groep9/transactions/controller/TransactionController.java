@@ -29,10 +29,10 @@ public class TransactionController {
         this.transactionService = transactionService;
     }
 
-    // @GetMapping
-    // public List<Transaction> getAll() {
-    //     return transactionService.getAll();
-    // }
+    @GetMapping
+    public List<Transaction> getAll() {
+         return transactionService.getAll();
+    }
 
     @GetMapping("/{id}")
     public Transaction getById(@PathVariable UUID id) {
