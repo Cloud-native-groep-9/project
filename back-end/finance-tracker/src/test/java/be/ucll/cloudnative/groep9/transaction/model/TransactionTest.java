@@ -58,14 +58,20 @@ public class TransactionTest {
     }
 
     @Test
-    void given_blank_description_when_created_or_updated_then_exception_is_thrown() {
-        // then
-        assertThatThrownBy(() -> new Transaction(new BigDecimal("10"), " ", Category.EATING_OUT, List.of(w1)))
-                .isInstanceOf(DomainValidationException.class).hasMessage("Description cannot be empty or whitespace");
-        assertThatThrownBy(() -> t.setDescription(" ")).isInstanceOf(DomainValidationException.class)
-                .hasMessage("Description cannot be empty or whitespace");
-        // moet hier niet ook naar gekeken worden? zijn de meeste transacties niet
-        // zonder beschrijving?
+    void given_blank_description_when_created_or_updated_then_allowed() {
+        //given
+        Transaction created = new Transaction(
+                new BigDecimal("10"),
+                " ",
+                Category.EATING_OUT,
+                List.of(w1));
+
+        //when
+        assertThat(created.getDescription()).isEqualTo(" ");
+        t.setDescription(" ");
+
+        //then
+        assertThat(t.getDescription()).isEqualTo(" ");
     }
 
     @Test
