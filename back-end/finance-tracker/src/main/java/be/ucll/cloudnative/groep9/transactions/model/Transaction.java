@@ -32,8 +32,8 @@ public final class Transaction {
     private BigDecimal amount;
 
     private String description;
-    @NotNull(message = "Category is required")
 
+    @NotNull(message = "Category is required")
     private Category category;
 
     private final List<WalletId> walletIds = new ArrayList<>();
@@ -132,8 +132,6 @@ public final class Transaction {
      * the description is empty or whitespace
      */
     public void setDescription(String description) {
-        if (description != null && description.isBlank())
-            throw new DomainValidationException("Description cannot be empty or whitespace");
         this.description = description;
     }
 
