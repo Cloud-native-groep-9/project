@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -31,7 +32,9 @@ import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
 import be.ucll.cloudnative.groep9.transactions.service.TransactionService;
 import be.ucll.cloudnative.groep9.validation.BusinessException;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
+import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
+import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
 import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,6 +48,9 @@ public class TransactionServiceTest {
 
     @Mock
     private WalletService walletService;
+
+    @Mock
+    private WalletRepository walletRepository;
 
     @Captor
     private ArgumentCaptor<Transaction> transactionCaptor;
@@ -128,6 +134,7 @@ public class TransactionServiceTest {
     void given_valid_input_when_create_then_transaction_is_created_and_saved() {
         // given + when
         when(transactionRepository.save(any(Transaction.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(walletRepository.findById(any(WalletId.class))).thenReturn(Optional.of(new Wallet("Wallet"))); 
         Transaction result = transactionService.create(createInput);
 
         // then
@@ -141,6 +148,7 @@ public class TransactionServiceTest {
         assertThat(savedTransaction.getDescription()).isEqualTo("Lunch");
         assertThat(savedTransaction.getCategory()).isEqualTo(Category.EATING_OUT);
         assertThat(savedTransaction.getWalletIds()).containsExactly(w1, w2);
+        verify(walletRepository, times(2)).findById(any(WalletId.class));
     }
 
     @Test

@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 import java.util.UUID;
@@ -30,6 +32,7 @@ import be.ucll.cloudnative.groep9.user.repository.UserRepository;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
+@AutoConfigureMockMvc(addFilters = false)
 class UserControllerTest {
 
     @Autowired
@@ -67,16 +70,17 @@ class UserControllerTest {
     @Test
     void given_valid_userInput_when_signup_then_user_is_created() throws Exception {
         // given
-        UserInput input = new UserInput("Raf", "raf@cloudnative.com", "@Raf1234567", List.of(), null);
-
+        UserInput input = new UserInput("Raf New", "raf.new@cloudnative.com", "@Raf1234567", List.of(), null);
+    
         // when
         mockMvc.perform(post("/users/signup")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(input)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Raf")))
-                .andExpect(content().string(containsString("raf@cloudnative.com")));
-
+                .andExpect(content().string(containsString("Raf New")))
+                .andExpect(content().string(containsString("raf.new@cloudnative.com")));
+    
+        // then
         assertEquals(3, userRepository.count());
     }
 
