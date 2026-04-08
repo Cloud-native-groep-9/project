@@ -2,6 +2,7 @@ package be.ucll.cloudnative.groep9.user.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -18,12 +19,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import be.ucll.cloudnative.groep9.user.dto.UserInput;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
+import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
@@ -33,6 +36,9 @@ public class UserServiceTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
+    
+    @Mock
+    private WalletService walletService; 
 
     @InjectMocks
     private UserService userService;
@@ -42,11 +48,13 @@ public class UserServiceTest {
 
     private User user;
     private UserId userId;
+    private String email;
 
     @BeforeEach
     void init() {
         user = new User("Raf", "raf@cloudnative.com", "@Raf1234567");
         userId = user.getId();
+        email = "non.existing@cloudnative.com";;
     }
 
     @Test
@@ -75,13 +83,12 @@ public class UserServiceTest {
     }
 
     @Test
-    void given_non_existing_userId_when_getUserById_then_empty_optional_is_returned() {
-        // given + when
+    void given_non_existing_userId_when_getUserById_then_NotFoundException_is_thrown() {
+        // given
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
-        User foundUser = userService.getUserById(userId);
 
-        // then
-        assertThat(foundUser).isNull();
+        // when + then
+        assertThatThrownBy(() -> userService.getUserById(userId)).isInstanceOf(NotFoundException.class).hasMessage("User not found: " + userId);
         verify(userRepository).findById(userId);
     }
 
@@ -111,14 +118,13 @@ public class UserServiceTest {
     }
 
     @Test
-    void given_non_existing_email_when_getUserByEmail_then_empty_optional_is_returned() {
-        // given + when
-        when(userRepository.findByEmail("raf@cloudnative.com")).thenReturn(Optional.empty());
-        User foundUser = userService.getUserByEmail("raf@cloudnative.com");
+    void given_non_existing_email_when_getUserByEmail_then_NotFoundException_is_thrown() {
+        // given
+        when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
 
-        // then
-        assertThat(foundUser).isNull();
-        verify(userRepository).findByEmail("raf@cloudnative.com");
+        // when + then
+        assertThatThrownBy(() -> userService.getUserByEmail(email)).isInstanceOf(NotFoundException.class).hasMessage("User not found: " + email);
+        verify(userRepository).findByEmail(email);
     }
 
     @Test
@@ -179,10 +185,17 @@ public class UserServiceTest {
 
     @Test
     void given_userId_when_deleteUser_then_repository_deletes_user() {
-        // given + when
+        // given
+        when(userRepository.existsById(userId)).thenReturn(true);
+        when(walletService.getWalletsByUserId(userId)).thenReturn(List.of());
+
+        // when
         userService.delete(userId);
 
         // then
+        verify(userRepository).existsById(userId);
         verify(userRepository).deleteById(userId);
+        verify(walletService).getWalletsByUserId(userId);
+        verify(walletService).removeUserFromWallets(eq(userId), any());
     }
 }
