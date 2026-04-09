@@ -4,9 +4,7 @@ on:
   push:
     branches:
       - "#60"
-      - "main"
-    paths:
-      - "back-end/finance-tracker/**"
+      - main
   workflow_dispatch:
 
 env:
@@ -38,7 +36,6 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=ref,event=branch,prefix=build-
-            type=ref,event=pr,prefix=pr-
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
 
       - name: Build and push Docker image
