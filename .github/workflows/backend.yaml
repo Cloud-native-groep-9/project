@@ -2,9 +2,12 @@ name: Build and Publish Finance Tracker
 
 on:
   push:
-    branches: ["#60"]
+    branches:
+      - "#60"
+      - "main"
     paths:
       - "back-end/finance-tracker/**"
+  workflow_dispatch:
 
 env:
   REGISTRY: ghcr.io
@@ -34,15 +37,15 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
-            type=ref,event=branch
-            type=ref,event=pr
-            type=semver,pattern={{version}}
+            type=ref,event=branch,prefix=build-
+            type=ref,event=pr,prefix=pr-
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
         with:
           context: ./back-end/finance-tracker
+          file: ./back-end/finance-tracker/Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
