@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
 import { AuthProvider } from '@/context/AuthContext'
 import { Toaster } from 'sonner'
 import './globals.css'
@@ -43,7 +42,6 @@ export default function RootLayout({
           {children}
           <Toaster position="top-right" />
         </AuthProvider>
-        <Analytics />
       </body>
     </html>
   )
