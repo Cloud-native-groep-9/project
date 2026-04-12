@@ -20,7 +20,6 @@ class UserRepositoryTest {
     private User user1;
     private User user2;
     private UserId userId1;
-    private UserId userId2;
     private WalletId w1;
     private WalletId w2;
 
@@ -38,7 +37,6 @@ class UserRepositoryTest {
         user2 = userRepository.save(user2);
 
         userId1 = user1.getId();
-        userId2 = user2.getId();
     }
 
     @Test

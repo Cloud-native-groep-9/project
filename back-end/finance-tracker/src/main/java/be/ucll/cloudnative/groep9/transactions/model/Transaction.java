@@ -14,7 +14,6 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import be.ucll.cloudnative.groep9.validation.DomainValidationException;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
 
 @Document(collection = "transactions")
 public final class Transaction {

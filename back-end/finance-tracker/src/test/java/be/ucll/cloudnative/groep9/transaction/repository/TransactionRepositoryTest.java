@@ -24,7 +24,6 @@ class TransactionRepositoryTest {
     private Transaction transaction1;
     private Transaction transaction2;
     private TransactionId transactionId1;
-    private TransactionId transactionId2;
     private WalletId walletId1;
     private WalletId walletId2;
 
@@ -52,7 +51,6 @@ class TransactionRepositoryTest {
         transaction1 = transactionRepository.save(transaction1);
         transaction2 = transactionRepository.save(transaction2);
         transactionId1 = transaction1.getId();
-        transactionId2 = transaction2.getId();
     }
 
     @Test
