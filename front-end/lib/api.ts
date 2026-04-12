@@ -135,18 +135,6 @@ class ApiClient {
     });
   }
 
-  // async updateWallet(walletId: string, data: Partial<any>) {
-  //   return this.request(`/wallets/${walletId}`, {
-  //     method: "PUT",
-  //     body: JSON.stringify(data),
-  //   });
-  // }
-  // for later
-  // async deleteWallet(walletId: string) {
-  //   return this.request(`/wallets/${walletId}`, { method: "DELETE" });
-  // }
-  // for later
-
   async getTransactions() {
     return this.request("/users/me/transactions", { method: "GET" });
   }
