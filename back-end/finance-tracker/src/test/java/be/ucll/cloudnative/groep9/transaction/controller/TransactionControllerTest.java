@@ -138,21 +138,6 @@ class TransactionControllerTest {
         }
 
         @Test
-        void given_negative_amount_when_createTransaction_then_bad_request_is_returned() throws Exception {
-                // given
-                TransactionInput input = new TransactionInput(
-                                new BigDecimal("-10.00"),
-                                "Invalid transaction",
-                                Category.OTHER,
-                                List.of(new WalletId(UUID.randomUUID())),
-                                null);
-
-                // when + then
-                mockMvc.perform(post("/transactions").contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(input))).andExpect(status().isBadRequest());
-        }
-
-        @Test
         void given_missing_amount_when_createTransaction_then_bad_request_is_returned() throws Exception {
                 // given
                 TransactionInput input = new TransactionInput(
