@@ -7,10 +7,9 @@ import be.ucll.cloudnative.groep9.transactions.model.Category;
 import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 
 public record TransactionInput(
-        @NotNull(message = "Amount is required") @Positive(message = "Amount must be greater than 0") BigDecimal amount,
+        @NotNull(message = "Amount is required") BigDecimal amount,
         String description,
         @NotNull(message = "Category is required") Category category,
         List<WalletId> walletIds,

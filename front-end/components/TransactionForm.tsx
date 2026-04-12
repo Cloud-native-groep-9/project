@@ -49,9 +49,9 @@ export function TransactionForm({
 
   useEffect(() => {
     if (transaction) {
-      setAmount(transaction.amount.toString());
       setDescription(transaction.description);
       setCategory(transaction.category);
+      setAmount(Math.abs(transaction.amount).toString());
       setType(transaction.type || "expense");
       if (transaction.walletId) {
         setSelectedWallet(transaction.walletId);
@@ -90,8 +90,9 @@ export function TransactionForm({
     }
 
     try {
+      const normalizedAmount = Math.abs(amountNum);
       await onSubmit({
-        amount: amountNum,
+        amount: type === "expense" ? -normalizedAmount : normalizedAmount,
         description,
         category,
         type,

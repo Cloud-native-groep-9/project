@@ -19,7 +19,6 @@ class WalletRepositoryTest {
     private Wallet wallet1;
     private Wallet wallet2;
     private WalletId walletId1;
-    private WalletId walletId2;
 
     @BeforeEach
     void setup() {
@@ -32,7 +31,6 @@ class WalletRepositoryTest {
         wallet2 = walletRepository.save(wallet2);
 
         walletId1 = wallet1.getId();
-        walletId2 = wallet2.getId();
     }
 
     @Test
