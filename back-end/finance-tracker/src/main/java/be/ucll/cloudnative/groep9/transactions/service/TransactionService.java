@@ -59,6 +59,9 @@ public class TransactionService {
             Wallet wallet = walletRepository.findById(walletId)
                     .orElseThrow(() -> new NotFoundException("Wallet not found"));
             wallet.addTransactionId(savedTransaction.getId());
+
+            wallet.addBalance(transaction.getAmount());
+
             walletRepository.save(wallet);
         }
 

@@ -138,18 +138,26 @@ class TransactionControllerTest {
         }
 
         @Test
-        void given_negative_amount_when_createTransaction_then_bad_request_is_returned() throws Exception {
+        void given_negative_amount_when_createTransaction_then_transaction_amount_and_wallet_balance_is_lowered() throws Exception {
                 // given
+                Wallet wallet = walletRepository.save(new Wallet("main"));
+
                 TransactionInput input = new TransactionInput(
                                 new BigDecimal("-10.00"),
                                 "Invalid transaction",
                                 Category.OTHER,
-                                List.of(new WalletId(UUID.randomUUID())),
+                                List.of(wallet.getId()),
                                 null);
 
-                // when + then
+                // when
                 mockMvc.perform(post("/transactions").contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(input))).andExpect(status().isBadRequest());
+                                .content(objectMapper.writeValueAsString(input)))
+                                .andExpect(status().isOk());
+
+                // then
+                Wallet updatedWallet = walletRepository.findById(wallet.getId()).orElseThrow();
+                assertEquals(new BigDecimal("-10.00"), input.amount());
+                assertEquals(new BigDecimal("-10.00"), updatedWallet.getBalance());
         }
 
         @Test

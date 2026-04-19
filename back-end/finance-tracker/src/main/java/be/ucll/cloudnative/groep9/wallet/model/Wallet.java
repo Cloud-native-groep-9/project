@@ -12,6 +12,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
 import be.ucll.cloudnative.groep9.user.model.UserId;
+import be.ucll.cloudnative.groep9.validation.BusinessException;
 import be.ucll.cloudnative.groep9.validation.DomainValidationException;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -97,6 +98,13 @@ public final class Wallet {
 
     public BigDecimal getBalance() {
         return balance;
+    }
+
+    public void addBalance(BigDecimal amount) {
+        if (amount == null) {
+            throw new BusinessException("Amount cannot be null.");
+        }
+        this.balance = this.balance.add(amount);
     }
 
     /**
