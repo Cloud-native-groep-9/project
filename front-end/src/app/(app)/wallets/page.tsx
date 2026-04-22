@@ -111,7 +111,7 @@ export default function WalletsPage() {
                     />
                   </div>
                 </div>
-                <Link href={`/wallets/${wallet.id}`}>
+                <Link href={`/wallets/get?id=${wallet.id}`}>
                   <Button variant="outline" className="w-full">
                     View Details
                   </Button>
