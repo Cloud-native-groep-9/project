@@ -51,16 +51,12 @@ export function WalletCard({ wallet, onDelete, isDeleting = false }: WalletCardP
         </div>
 
         <div className="flex gap-2 pt-2">
-          <Link href={`/wallets/${wallet.id}`} className="flex-1">
+          <Link href={`/wallets/get?id=${wallet.id}`} className="flex-1">
             <Button variant="outline" className="w-full">
               View
             </Button>
           </Link>
-          <Link href={`/wallets/${wallet.id}/edit`} className="flex-1">
-            <Button variant="outline" className="w-full">
-              Edit
-            </Button>
-          </Link>
+
           {onDelete && (
             <Button
               variant="outline"
