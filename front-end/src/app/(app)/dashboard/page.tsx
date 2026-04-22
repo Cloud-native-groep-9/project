@@ -110,10 +110,7 @@ export default function DashboardPage() {
         id: tx.id,
         amount: Number(tx.amount) || 0,
         description: tx.description || "",
-        category: {
-          id: String(tx.category),
-          category: String(tx.category),
-        } as any,
+        category: (String(tx.category || "OTHER") as Category),
         type: tx.type || (isIncomeTransaction(tx) ? "income" : "expense"),
         dateTransaction: tx.transactionDate || tx.dateTransaction,
         walletId: tx.walletIds?.[0],
@@ -169,12 +166,7 @@ export default function DashboardPage() {
     mappedTransactions
       .filter((tx) => tx.type === "expense")
       .forEach((tx) => {
-        const categoryValue =
-          typeof tx.category === "object" && tx.category !== null
-            ? (tx.category as { category?: unknown }).category
-            : tx.category;
-
-        const key = String(categoryValue || "OTHER");
+        const key = String(tx.category || "OTHER");
         map.set(key, (map.get(key) || 0) + Math.abs(tx.amount));
       });
 
