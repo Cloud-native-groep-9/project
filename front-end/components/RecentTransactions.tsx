@@ -59,7 +59,7 @@ export function RecentTransactions({
                     {tx.description}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {tx.category?.category} •{" "}
+                    {tx.category} •{" "}
                     {tx.dateTransaction
                       ? formatDateShort(tx.dateTransaction)
                       : "-"}
