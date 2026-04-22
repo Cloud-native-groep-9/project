@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Button } from "@/components/ui/button";
@@ -39,8 +39,8 @@ export default function WalletDetailsPage() {
 }
 
 function WalletDetailsContent() {
-  const params = useParams();
-  const walletId = params.id as string;
+  const params = useSearchParams();
+  const walletId = params.get("id");
 
   const [wallet, setWallet] = useState<WalletWithBalance | null>(null);
   const [transactions, setTransactions] = useState<TransactionWithDetails[]>(
@@ -52,6 +52,12 @@ function WalletDetailsContent() {
   useEffect(() => {
     const loadWalletAndTransactions = async () => {
       try {
+        if (!walletId) {
+          setError("Missing wallet id");
+          setLoading(false);
+          return;
+        }
+
         setLoading(true);
         setError(null);
 
