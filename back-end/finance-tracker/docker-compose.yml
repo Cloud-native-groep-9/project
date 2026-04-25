@@ -1,27 +1,15 @@
 services:
-  mongo:
-    image: mongo:latest
-    container_name: cloud-native-mongodb
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo_data:/data/db
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: root
+    cosmos-emulator:
+        image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:latest
+        container_name: cosmos-emulator
+        ports:
+            - "8081:8081"
+            - "10251-10254:10251-10254"
+        environment:
+            AZURE_COSMOS_EMULATOR_PARTITION_COUNT: 10
+            AZURE_COSMOS_EMULATOR_ENABLE_DATA_PERSISTENCE: true
+        volumes:
+            - cosmos_data:/tmp/cosmos/appdata
 
-  mongo-express:
-    image: mongo-express
-    restart: always
-    ports:
-      - 8081:8081
-    environment:
-      ME_CONFIG_MONGODB_ADMINUSERNAME: root
-      ME_CONFIG_MONGODB_ADMINPASSWORD: root
-      ME_CONFIG_MONGODB_URL: mongodb://root:root@mongo:27017/
-
-      ME_CONFIG_BASICAUTH: true
-      ME_CONFIG_BASICAUTH_USERNAME: root
-      ME_CONFIG_BASICAUTH_PASSWORD: pass
 volumes:
-  mongo_data:
+    cosmos_data:
