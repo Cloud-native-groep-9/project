@@ -1,7 +1,7 @@
 package be.ucll.cloudnative.groep9.wallet.controller;
 
-import java.util.UUID;
-
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,12 +15,8 @@ import be.ucll.cloudnative.groep9.wallet.dto.ChangeBudgetDto;
 import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletDto;
 import be.ucll.cloudnative.groep9.wallet.dto.WalletResponse;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
-import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import jakarta.validation.Valid;
-
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 
 @RestController()
 @RequestMapping("/wallet")
@@ -33,13 +29,13 @@ public class WalletController {
     }
 
     @GetMapping("/id")
-    public Wallet getWalletById(@RequestParam UUID id) {
-        return walletService.getWalletById(new WalletId(id));
+    public Wallet getWalletById(@RequestParam String id) {
+        return walletService.getWalletById(id);
     }
 
     @DeleteMapping("/delete")
-    public WalletResponse deleteWalletById(@RequestParam UUID id) {
-        return walletService.delete(new WalletId(id));
+    public WalletResponse deleteWalletById(@RequestParam String id) {
+        return walletService.delete(id);
     }
 
     @PutMapping("/budget")
@@ -51,5 +47,4 @@ public class WalletController {
     public Wallet createWallet(@RequestBody @Valid CreateWalletDto dto, @AuthenticationPrincipal Jwt jwt) {
         return walletService.createWallet(dto, jwt);
     }
-
 }

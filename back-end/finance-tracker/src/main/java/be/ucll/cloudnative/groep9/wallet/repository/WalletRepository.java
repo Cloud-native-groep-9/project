@@ -3,19 +3,19 @@ package be.ucll.cloudnative.groep9.wallet.repository;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
-import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
-import be.ucll.cloudnative.groep9.user.model.UserId;
+import com.azure.spring.data.cosmos.repository.CosmosRepository;
+
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
-import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 
 @Repository
-public interface WalletRepository extends MongoRepository<Wallet, WalletId> {
+public interface WalletRepository extends CosmosRepository<Wallet, String> {
+    List<Wallet> findAll();
+
     Optional<Wallet> findByName(String name);
 
-    List<Wallet> findByTransactionIdsContaining(TransactionId transactionId);
+    List<Wallet> findByTransactionIdsContaining(String transactionId);
 
-    List<Wallet> findByUserIdsContaining(UserId userId);
+    List<Wallet> findByUserIdsContaining(String userId);
 }
