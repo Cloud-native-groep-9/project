@@ -1,12 +1,13 @@
 package be.ucll.cloudnative.groep9.user.model;
 
+import java.io.Serializable;
 import java.util.UUID;
 
 import org.springframework.util.Assert;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-public record UserId(UUID id) {
+public record UserId(UUID id) implements Serializable {
 
     public UserId {
         Assert.notNull(id, "UserId cannot be null.");
@@ -17,7 +18,8 @@ public record UserId(UUID id) {
     }
 
     @JsonValue
-    public UUID id() {
-        return id;
+    @Override
+    public String toString() {
+        return id.toString();
     }
 }
