@@ -3,9 +3,7 @@ name: Build and Publish Finance Tracker
 on:
     push:
         branches:
-            - deploy
-        # paths:
-        #   - "back-end/finance-tracker/**"
+            - main
     workflow_dispatch:
 
 env:
