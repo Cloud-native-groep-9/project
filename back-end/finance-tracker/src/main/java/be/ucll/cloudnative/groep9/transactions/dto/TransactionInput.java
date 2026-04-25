@@ -4,14 +4,12 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import be.ucll.cloudnative.groep9.transactions.model.Category;
-import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
-import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import jakarta.validation.constraints.NotNull;
 
 public record TransactionInput(
         @NotNull(message = "Amount is required") BigDecimal amount,
         String description,
         @NotNull(message = "Category is required") Category category,
-        List<WalletId> walletIds,
-        TransactionId id) {
+        List<String> walletIds,
+        String id) {
 }

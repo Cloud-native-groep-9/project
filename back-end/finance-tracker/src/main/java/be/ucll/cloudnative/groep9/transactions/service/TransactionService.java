@@ -1,8 +1,5 @@
 package be.ucll.cloudnative.groep9.transactions.service;
 
-import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
-import be.ucll.cloudnative.groep9.wallet.service.WalletService;
-
 import java.util.List;
 
 import org.springframework.context.annotation.Lazy;
@@ -13,21 +10,20 @@ import org.springframework.validation.annotation.Validated;
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionInput;
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionResponse;
 import be.ucll.cloudnative.groep9.transactions.model.Transaction;
-import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
 import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
 import be.ucll.cloudnative.groep9.validation.BusinessException;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
-import be.ucll.cloudnative.groep9.wallet.model.Wallet;
-import be.ucll.cloudnative.groep9.wallet.model.WalletId;
+import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
+import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import jakarta.validation.Valid;
 
 @Service
 @Validated
 public class TransactionService {
 
+    private final TransactionRepository transactionRepository;
     private final WalletRepository walletRepository;
     private final WalletService walletService;
-    private final TransactionRepository transactionRepository;
 
     public TransactionService(
             TransactionRepository transactionRepository, WalletRepository walletRepository,
@@ -41,7 +37,7 @@ public class TransactionService {
         return transactionRepository.findAll();
     }
 
-    public Transaction getById(TransactionId id) {
+    public Transaction getById(String id) {
         return transactionRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Transaction not found"));
     }
@@ -55,13 +51,12 @@ public class TransactionService {
 
         final var savedTransaction = transactionRepository.save(transaction);
 
-        for (WalletId walletId : input.walletIds()) {
-            Wallet wallet = walletRepository.findById(walletId)
+        for (var walletId : input.walletIds()) {
+            final var wallet = walletRepository.findById(walletId)
                     .orElseThrow(() -> new NotFoundException("Wallet not found"));
+
             wallet.addTransactionId(savedTransaction.getId());
-
             wallet.addBalance(transaction.getAmount());
-
             walletRepository.save(wallet);
         }
 
@@ -86,7 +81,7 @@ public class TransactionService {
     }
 
     @Transactional
-    public TransactionResponse delete(TransactionId id) {
+    public TransactionResponse delete(String id) {
         if (!transactionRepository.existsById(id))
             throw new NotFoundException("Transaction not found");
 
@@ -99,11 +94,11 @@ public class TransactionService {
                 id.toString());
     }
 
-    public List<Transaction> getTransactionsByWalletId(WalletId walletId) {
+    public List<Transaction> getTransactionsByWalletId(String walletId) {
         return transactionRepository.findByWalletIdsContaining(walletId);
     }
 
-    public TransactionResponse removeWalletFromTransactions(WalletId walletId, List<Transaction> transactions) {
+    public TransactionResponse removeWalletFromTransactions(String walletId, List<Transaction> transactions) {
         final var amount = transactions.size();
 
         transactions.forEach(transaction -> transaction.removeWalletId(walletId));

@@ -9,23 +9,21 @@ import java.util.Objects;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceCreator;
-import org.springframework.data.mongodb.core.mapping.Document;
+
+import com.azure.spring.data.cosmos.core.mapping.Container;
+import com.azure.spring.data.cosmos.core.mapping.PartitionKey;
 
 import be.ucll.cloudnative.groep9.validation.DomainValidationException;
-import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import jakarta.validation.constraints.NotNull;
 
-@Document(collection = "transactions")
+@Container(containerName = "transactions")
 public final class Transaction {
 
     @Id
-    private final TransactionId id;
-    private Instant transactionDate;
+    @PartitionKey
+    private String id;
 
-    // for testing purposes
-    public void setTransactionDate(Instant date) {
-        this.transactionDate = date;
-    }
+    private Instant transactionDate;
 
     @NotNull(message = "Amount is required")
     private BigDecimal amount;
@@ -35,7 +33,10 @@ public final class Transaction {
     @NotNull(message = "Category is required")
     private Category category;
 
-    private final List<WalletId> walletIds = new ArrayList<>();
+    private List<String> walletIds = new ArrayList<>();
+
+    protected Transaction() {
+    }
 
     /**
      * Creates a new transaction.
@@ -51,8 +52,8 @@ public final class Transaction {
      *
      * @throws DomainValidationException if any validation rule is violated
      */
-    public Transaction(BigDecimal amount, String description, Category category, List<WalletId> walletIds) {
-        this.id = new TransactionId();
+    public Transaction(BigDecimal amount, String description, Category category, List<String> walletIds) {
+        this.id = new TransactionId().toString();
         this.transactionDate = Instant.now();
 
         setAmount(amount);
@@ -78,8 +79,8 @@ public final class Transaction {
      *                        transaction
      */
     @PersistenceCreator
-    Transaction(TransactionId id, Instant transactionDate, BigDecimal amount, String description, Category category,
-            List<WalletId> walletIds) {
+    Transaction(String id, Instant transactionDate, BigDecimal amount, String description, Category category,
+            List<String> walletIds) {
         this.id = id;
         this.transactionDate = transactionDate;
 
@@ -89,7 +90,7 @@ public final class Transaction {
         setWalletIds(walletIds);
     }
 
-    public TransactionId getId() {
+    public String getId() {
         return id;
     }
 
@@ -109,8 +110,13 @@ public final class Transaction {
         return category;
     }
 
-    public List<WalletId> getWalletIds() {
+    public List<String> getWalletIds() {
         return Collections.unmodifiableList(walletIds);
+    }
+
+    // for testing purposes
+    public void setTransactionDate(Instant date) {
+        this.transactionDate = date;
     }
 
     /**
@@ -151,7 +157,7 @@ public final class Transaction {
      * @throws DomainValidationException if the list is {@code null} or contains
      *                                   {@code null} values
      */
-    public void setWalletIds(List<WalletId> walletIds) {
+    public void setWalletIds(List<String> walletIds) {
         if (walletIds == null)
             throw new DomainValidationException("WalletIds list cannot be null");
 
@@ -168,7 +174,7 @@ public final class Transaction {
      * @param walletId the wallet ID to add
      * @throws DomainValidationException if the wallet ID is {@code null}
      */
-    public void addWalletId(WalletId walletId) {
+    public void addWalletId(String walletId) {
         if (walletId == null)
             throw new DomainValidationException("WalletId cannot be null");
 
@@ -182,7 +188,7 @@ public final class Transaction {
      * @throws DomainValidationException if the wallet ID is {@code null} or not
      *                                   associated with this transaction
      */
-    public void removeWalletId(WalletId walletId) {
+    public void removeWalletId(String walletId) {
         if (walletId == null)
             throw new DomainValidationException("WalletId cannot be null");
 
