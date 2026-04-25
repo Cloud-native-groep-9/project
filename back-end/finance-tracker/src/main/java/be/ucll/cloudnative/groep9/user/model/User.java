@@ -7,31 +7,34 @@ import java.util.Objects;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceCreator;
-import org.springframework.data.mongodb.core.index.Indexed;
-import org.springframework.data.mongodb.core.mapping.Document;
+
+import com.azure.spring.data.cosmos.core.mapping.Container;
+import com.azure.spring.data.cosmos.core.mapping.PartitionKey;
 
 import be.ucll.cloudnative.groep9.validation.DomainValidationException;
-import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 
-@Document(collection = "users")
+@Container(containerName = "users")
 public final class User {
 
     @Id
-    private final UserId id;
+    @PartitionKey
+    private String id;
 
     @NotNull(message = "Name cannot be null.")
     private String name;
 
-    @Indexed(unique = true)
     @Email(message = "Email format is invalid, example email format: user@example.com")
     private String email;
 
     @NotNull(message = "Password cannot be null.")
     private String password;
 
-    private final List<WalletId> walletIds = new ArrayList<>();
+    private List<String> walletIds = new ArrayList<>();
+
+    protected User() {
+    }
 
     /**
      * Creates a new user.
@@ -48,7 +51,7 @@ public final class User {
      * @throws DomainValidationException if any validation rule is violated
      */
     public User(String name, String email, String password) {
-        this.id = new UserId();
+        this.id = new UserId().toString();
 
         setName(name);
         setEmail(email);
@@ -68,8 +71,8 @@ public final class User {
      *
      * @throws DomainValidationException if any validation rule is violated
      */
-    public User(String name, String email, String password, List<WalletId> walletIds) {
-        this.id = new UserId();
+    public User(String name, String email, String password, List<String> walletIds) {
+        this.id = new UserId().toString();
 
         setName(name);
         setEmail(email);
@@ -92,7 +95,7 @@ public final class User {
      * @param walletIds the IDs of the wallets associated with the user
      */
     @PersistenceCreator
-    User(UserId id, String name, String email, String password, List<WalletId> walletIds) {
+    User(String id, String name, String email, String password, List<String> walletIds) {
         this.id = id;
 
         setName(name);
@@ -101,7 +104,7 @@ public final class User {
         setWalletIds(walletIds);
     }
 
-    public UserId getId() {
+    public String getId() {
         return id;
     }
 
@@ -117,7 +120,7 @@ public final class User {
         return password;
     }
 
-    public List<WalletId> getWalletIds() {
+    public List<String> getWalletIds() {
         return Collections.unmodifiableList(walletIds);
     }
 
@@ -160,7 +163,6 @@ public final class User {
         this.password = password;
     }
 
-
     /**
      * Replaces the current list of wallet IDs with the provided list.
      *
@@ -168,7 +170,7 @@ public final class User {
      * @throws DomainValidationException if the list is {@code null} or contains
      *                                   {@code null} values
      */
-    public void setWalletIds(List<WalletId> walletIds) {
+    public void setWalletIds(List<String> walletIds) {
         if (walletIds == null)
             throw new DomainValidationException("WalletIds list cannot be null");
 
@@ -185,7 +187,7 @@ public final class User {
      * @param walletId the wallet ID to add
      * @throws DomainValidationException if the wallet ID is {@code null}
      */
-    public void addWalletId(WalletId walletId) {
+    public void addWalletId(String walletId) {
         if (walletId == null)
             throw new DomainValidationException("WalletId cannot be null");
 
@@ -199,7 +201,7 @@ public final class User {
      * @throws DomainValidationException if the wallet ID is {@code null} or not
      *                                   associated with this user
      */
-    public void removeWalletId(WalletId walletId) {
+    public void removeWalletId(String walletId) {
         if (walletId == null)
             throw new DomainValidationException("WalletId cannot be null");
 

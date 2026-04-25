@@ -8,20 +8,21 @@ import java.util.Objects;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.PersistenceCreator;
-import org.springframework.data.mongodb.core.mapping.Document;
 
-import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
-import be.ucll.cloudnative.groep9.user.model.UserId;
+import com.azure.spring.data.cosmos.core.mapping.Container;
+import com.azure.spring.data.cosmos.core.mapping.PartitionKey;
+
 import be.ucll.cloudnative.groep9.validation.BusinessException;
 import be.ucll.cloudnative.groep9.validation.DomainValidationException;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 
-@Document(collection = "wallets")
+@Container(containerName = "wallets")
 public final class Wallet {
 
     @Id
-    private final WalletId id;
+    @PartitionKey
+    private String id;
 
     @NotNull(message = "Name cannot be null.")
     private String name;
@@ -33,8 +34,11 @@ public final class Wallet {
     @NotNull(message = "Balance cannot be null.")
     private BigDecimal balance;
 
-    private final List<UserId> userIds = new ArrayList<>();
-    private final List<TransactionId> transactionIds = new ArrayList<>();
+    private List<String> userIds = new ArrayList<>();
+    private List<String> transactionIds = new ArrayList<>();
+
+    public Wallet() {
+    }
 
     /**
      * Creates a new wallet.
@@ -46,7 +50,7 @@ public final class Wallet {
      * @throws DomainValidationException if the name is invalid
      */
     public Wallet(String name) {
-        this.id = new WalletId();
+        this.id = new WalletId().toString();
         setName(name);
         setBalance(BigDecimal.ZERO);
         setBudget(BigDecimal.ZERO);
@@ -65,7 +69,7 @@ public final class Wallet {
      * @param users  the users associated with this wallet
      */
     @PersistenceCreator
-    Wallet(WalletId id, String name, BigDecimal budget, List<UserId> userIds, List<TransactionId> transactionIds,
+    Wallet(String id, String name, BigDecimal budget, List<String> userIds, List<String> transactionIds,
             BigDecimal balance) {
         this.id = id;
 
@@ -76,7 +80,7 @@ public final class Wallet {
         setBalance(balance);
     }
 
-    public WalletId getId() {
+    public String getId() {
         return id;
     }
 
@@ -88,11 +92,11 @@ public final class Wallet {
         return budget;
     }
 
-    public List<UserId> getUserIds() {
+    public List<String> getUserIds() {
         return Collections.unmodifiableList(userIds);
     }
 
-    public List<TransactionId> getTransactionIds() {
+    public List<String> getTransactionIds() {
         return Collections.unmodifiableList(transactionIds);
     }
 
@@ -141,7 +145,7 @@ public final class Wallet {
      * @param userIds the new list of user IDs
      * @throws DomainValidationException if the list is null or contains null values
      */
-    public void setUserIds(List<UserId> userIds) {
+    public void setUserIds(List<String> userIds) {
         if (userIds == null)
             throw new DomainValidationException("UserIds list cannot be null");
 
@@ -158,7 +162,7 @@ public final class Wallet {
      * @param userId the user ID to add
      * @throws DomainValidationException if the user ID is null
      */
-    public void addUserId(UserId userId) {
+    public void addUserId(String userId) {
         if (userId == null)
             throw new DomainValidationException("UserId cannot be null");
 
@@ -172,7 +176,7 @@ public final class Wallet {
      * @throws DomainValidationException if the user ID is null or not associated
      *                                   with this wallet
      */
-    public void removeUserId(UserId userId) {
+    public void removeUserId(String userId) {
         if (userId == null)
             throw new DomainValidationException("UserId cannot be null");
 
@@ -186,7 +190,7 @@ public final class Wallet {
      * @param transactionIds the new list of transaction IDs
      * @throws DomainValidationException if the list is null or contains null values
      */
-    public void setTransactionIds(List<TransactionId> transactionIds) {
+    public void setTransactionIds(List<String> transactionIds) {
         if (transactionIds == null)
             throw new DomainValidationException("TransactionIds list cannot be null");
 
@@ -203,7 +207,7 @@ public final class Wallet {
      * @param transactionId the transaction ID to add
      * @throws DomainValidationException if the transaction ID is null
      */
-    public void addTransactionId(TransactionId transactionId) {
+    public void addTransactionId(String transactionId) {
         if (transactionId == null)
             throw new DomainValidationException("TransactionId cannot be null");
 
@@ -217,7 +221,7 @@ public final class Wallet {
      * @throws DomainValidationException if the transaction ID is null or not
      *                                   associated with this wallet
      */
-    public void removeTransactionId(TransactionId transactionId) {
+    public void removeTransactionId(String transactionId) {
         if (transactionId == null)
             throw new DomainValidationException("TransactionId cannot be null");
 

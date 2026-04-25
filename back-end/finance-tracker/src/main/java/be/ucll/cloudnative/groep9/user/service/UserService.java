@@ -1,9 +1,8 @@
 package be.ucll.cloudnative.groep9.user.service;
 
-import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
-import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import java.util.List;
 
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -12,48 +11,49 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import be.ucll.cloudnative.groep9.transactions.model.Transaction;
+import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
 import be.ucll.cloudnative.groep9.user.dto.AuthenticationResponse;
 import be.ucll.cloudnative.groep9.user.dto.UserInput;
 import be.ucll.cloudnative.groep9.user.dto.UserResponse;
 import be.ucll.cloudnative.groep9.user.model.User;
-import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
-import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.validation.BusinessException;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
-import be.ucll.cloudnative.groep9.wallet.model.WalletId;
+import be.ucll.cloudnative.groep9.wallet.model.Wallet;
+import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import jakarta.validation.Valid;
 
 @Service
 @Validated
 public class UserService {
-    private final TransactionRepository transactionRepository;
 
-    private final WalletService walletService;
     private final UserRepository userRepository;
+    private final TransactionRepository transactionRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final WalletService walletService;
 
     public UserService(
-            @org.springframework.context.annotation.Lazy WalletService walletService,
             UserRepository userRepository,
+            TransactionRepository transactionRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
-            JwtService jwtService, TransactionRepository transactionRepository) {
-        this.walletService = walletService;
+            JwtService jwtService,
+            @Lazy WalletService walletService) {
         this.userRepository = userRepository;
+        this.transactionRepository = transactionRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
-        this.transactionRepository = transactionRepository;
+        this.walletService = walletService;
     }
 
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
-    public User getUserById(UserId id) {
+    public User getUserById(String id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("User not found: " + id));
     }
@@ -94,7 +94,7 @@ public class UserService {
         return new AuthenticationResponse(
                 "Authentication successful!",
                 token,
-                user.getId().id().toString(),
+                user.getId(),
                 user.getEmail(),
                 user.getName());
     }
@@ -113,7 +113,7 @@ public class UserService {
     }
 
     public List<Wallet> getWalletsByUserEmail(String email) {
-        User user = getUserByEmail(email);
+        final var user = getUserByEmail(email);
 
         return user.getWalletIds().stream()
                 .map(walletService::getWalletById)
@@ -132,7 +132,7 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponse delete(UserId id) {
+    public UserResponse delete(String id) {
         if (!userRepository.existsById(id))
             throw new NotFoundException("User not found");
 
@@ -145,11 +145,11 @@ public class UserService {
                 id.toString());
     }
 
-    public List<User> getUsersByWalletId(WalletId walletId) {
+    public List<User> getUsersByWalletId(String walletId) {
         return userRepository.findByWalletIdsContaining(walletId);
     }
 
-    public UserResponse removeWalletFromUsers(WalletId walletId, List<User> users) {
+    public UserResponse removeWalletFromUsers(String walletId, List<User> users) {
         final var amount = users.size();
 
         users.forEach(user -> user.removeWalletId(walletId));
