@@ -1,7 +1,6 @@
 package be.ucll.cloudnative.groep9.wallet.controller;
 
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,7 +43,7 @@ public class WalletController {
     }
 
     @PostMapping
-    public Wallet createWallet(@RequestBody @Valid CreateWalletDto dto, @AuthenticationPrincipal Jwt jwt) {
-        return walletService.createWallet(dto, jwt);
+    public Wallet createWallet(@RequestBody @Valid CreateWalletDto dto, Authentication authentication) {
+        return walletService.createWallet(dto, authentication);
     }
 }
