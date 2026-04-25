@@ -1,8 +1,9 @@
 package be.ucll.cloudnative.groep9.user.controller;
 
 import java.util.List;
-import java.util.UUID;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,16 +20,14 @@ import be.ucll.cloudnative.groep9.user.dto.AuthenticationResponse;
 import be.ucll.cloudnative.groep9.user.dto.UserInput;
 import be.ucll.cloudnative.groep9.user.dto.UserResponse;
 import be.ucll.cloudnative.groep9.user.model.User;
-import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.user.service.UserService;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+
 @RestController
 @RequestMapping("/users")
 public class UserController {
+
     private final UserService userService;
 
     public UserController(UserService userService) {
@@ -51,8 +50,8 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public User getUserById(@PathVariable UUID id) {
-        return userService.getUserById(new UserId(id));
+    public User getUserById(@PathVariable String id) {
+        return userService.getUserById(id);
     }
 
     @GetMapping("/search/name")
@@ -71,21 +70,19 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    public UserResponse deleteUser(@PathVariable UUID id) {
-        return userService.delete(new UserId(id));
+    public UserResponse deleteUser(@PathVariable String id) {
+        return userService.delete(id);
     }
 
     @GetMapping("/me/wallets")
-    public ResponseEntity<List<Wallet>> getMyWallets(@AuthenticationPrincipal Jwt jwt) {
-        String email = jwt.getSubject();
-        List<Wallet> wallets = userService.getWalletsByUserEmail(email);
-        return ResponseEntity.ok(wallets);
+    public List<Wallet> getMyWallets(@AuthenticationPrincipal Jwt jwt) {
+        final var email = jwt.getSubject();
+        return userService.getWalletsByUserEmail(email);
     }
 
     @GetMapping("/me/transactions")
-    public ResponseEntity<List<Transaction>> getMyTransactions(@AuthenticationPrincipal Jwt jwt) {
-        String email = jwt.getSubject();
-        List<Transaction> transactions = userService.getTransactionsByUserEmail(email);
-        return ResponseEntity.ok(transactions);
+    public List<Transaction> getMyTransactions(@AuthenticationPrincipal Jwt jwt) {
+        final var email = jwt.getSubject();
+        return userService.getTransactionsByUserEmail(email);
     }
 }
