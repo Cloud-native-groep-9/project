@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import com.azure.cosmos.models.PartitionKey;
+
 import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
 import be.ucll.cloudnative.groep9.user.dto.AuthenticationResponse;
@@ -137,7 +139,7 @@ public class UserService {
             throw new NotFoundException("User not found");
 
         final var wallets = walletService.getWalletsByUserId(id);
-        userRepository.deleteById(id);
+        userRepository.deleteById(id, new PartitionKey(id));
         walletService.removeUserFromWallets(id, wallets);
 
         return new UserResponse(
