@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import com.azure.cosmos.models.PartitionKey;
+
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionInput;
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionResponse;
 import be.ucll.cloudnative.groep9.transactions.model.Transaction;
@@ -86,7 +88,7 @@ public class TransactionService {
             throw new NotFoundException("Transaction not found");
 
         final var wallets = walletService.getWalletsByTransactionId(id);
-        transactionRepository.deleteById(id);
+        transactionRepository.deleteById(id, new PartitionKey(id));
         walletService.removeTransactionFromWallets(id, wallets);
 
         return new TransactionResponse(
