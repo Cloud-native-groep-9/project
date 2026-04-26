@@ -195,7 +195,7 @@ class UserControllerTest {
         .andExpect(status().isNotFound());
     }
 
-    @Test  //HELP MIJ ROEL
+    @Test
     @WithMockUser(username = "raf@cloudnative.com")
     void given_existing_user_when_deleteUser_then_user_is_removed() throws Exception {
         // given + when

@@ -19,6 +19,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import com.azure.cosmos.models.PartitionKey;
+
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import be.ucll.cloudnative.groep9.user.dto.UserInput;
@@ -189,13 +192,13 @@ public class UserServiceTest {
         // given
         when(userRepository.existsById(userId.toString())).thenReturn(true);
         when(walletService.getWalletsByUserId(userId.toString())).thenReturn(List.of());
-
+    
         // when
         userService.delete(userId.toString());
-
+    
         // then
         verify(userRepository).existsById(userId.toString());
-        verify(userRepository).deleteById(userId.toString());
+        verify(userRepository).deleteById(eq(userId.toString()), any(PartitionKey.class));
         verify(walletService).getWalletsByUserId(userId.toString());
         verify(walletService).removeUserFromWallets(eq(userId.toString()), any());
     }
