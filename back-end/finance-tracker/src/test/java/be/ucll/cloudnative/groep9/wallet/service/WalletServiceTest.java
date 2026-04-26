@@ -21,6 +21,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.Authentication;
 
+import com.azure.cosmos.models.PartitionKey;
+
 import be.ucll.cloudnative.groep9.transactions.service.TransactionService;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
@@ -92,7 +94,7 @@ public class WalletServiceTest {
         // then
         assertThat(response.message()).isEqualTo("Wallet deleted successfully");
         verify(walletRepository).existsById(walletId);
-        verify(walletRepository).deleteById(walletId);
+        verify(walletRepository).deleteById(walletId, new PartitionKey(walletId));
         verify(userService).removeWalletFromUsers(eq(walletId), any());
         verify(transactionService).removeWalletFromTransactions(eq(walletId), any());
     }
