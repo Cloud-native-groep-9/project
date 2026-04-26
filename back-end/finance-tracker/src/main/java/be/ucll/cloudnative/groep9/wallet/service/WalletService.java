@@ -4,10 +4,12 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.context.annotation.Lazy;
-import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
+
+import com.azure.cosmos.models.PartitionKey;
 
 import be.ucll.cloudnative.groep9.transactions.service.TransactionService;
 import be.ucll.cloudnative.groep9.user.model.User;
@@ -38,8 +40,8 @@ public class WalletService {
     }
 
     @Transactional
-    public Wallet createWallet(CreateWalletDto dto, Jwt jwt) {
-        String email = jwt.getSubject();
+    public Wallet createWallet(CreateWalletDto dto, Authentication authentication) {
+        final var email = authentication.getName();
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("User not found for email: " + email));
@@ -82,7 +84,7 @@ public class WalletService {
 
         final var wallets = userService.getUsersByWalletId(id);
         final var transactions = transactionService.getTransactionsByWalletId(id);
-        walletRepository.deleteById(id);
+        walletRepository.deleteById(id, new PartitionKey(id));
 
         userService.removeWalletFromUsers(id, wallets);
         transactionService.removeWalletFromTransactions(id, transactions);
