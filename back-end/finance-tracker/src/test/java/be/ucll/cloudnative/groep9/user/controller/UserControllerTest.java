@@ -27,6 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -35,9 +36,8 @@ import be.ucll.cloudnative.groep9.user.dto.UserInput;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("test")
-@AutoConfigureMockMvc(addFilters = false)
+@SpringBootTest
+@AutoConfigureMockMvc
 class UserControllerTest {
     @Autowired
     private MockMvc mockMvc;
@@ -90,6 +90,7 @@ class UserControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "raf@cloudnative.com")
     void given_multiple_users_when_getAllUsers_then_all_users_are_returned() throws Exception {
         // given
 
@@ -104,6 +105,7 @@ class UserControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "raf@cloudnative.com")
     void given_existing_userId_when_getUserById_then_user_is_returned() throws Exception {
         // given
 
@@ -115,6 +117,7 @@ class UserControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "raf@cloudnative.com")
     void given_non_existing_userId_when_getUserById_then_404_is_returned() throws Exception {
         // given
 
@@ -123,6 +126,7 @@ class UserControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "raf@cloudnative.com")
     void given_existing_name_when_searchByName_then_users_are_returned() throws Exception {
         // given
 
@@ -135,6 +139,7 @@ class UserControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "raf@cloudnative.com")
     void given_existing_email_when_searchByEmail_then_user_is_returned() throws Exception {
         // given
 
@@ -147,6 +152,7 @@ class UserControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "raf@cloudnative.com")
     void given_non_existing_email_when_searchByEmail_then_404_is_returned()throws Exception {
         // given
         String nonExistingEmail = "unknown@example.com";
@@ -156,6 +162,7 @@ class UserControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "raf@cloudnative.com")
     void given_existing_user_when_updateUser_then_user_is_updated() throws Exception {
         // given
         UserInput update = new UserInput("Raf Updated","raf.updated@cloudnative.com", "@Raf1234567", List.of(),userId1.toString());
@@ -175,6 +182,7 @@ class UserControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "raf@cloudnative.com")
     void given_non_existing_user_when_updateUser_then_404_is_returned() throws Exception {
         // given
         UserInput updatedUser = new UserInput("New", "new@example.com",
@@ -187,7 +195,8 @@ class UserControllerTest {
         .andExpect(status().isNotFound());
     }
 
-    @Test
+    @Test  //HELP MIJ ROEL
+    @WithMockUser(username = "raf@cloudnative.com")
     void given_existing_user_when_deleteUser_then_user_is_removed() throws Exception {
         // given + when
         mockMvc.perform(delete("/users/" + userId1)).andExpect(status().isOk()).andExpect(content().string(containsString("deleted")));
