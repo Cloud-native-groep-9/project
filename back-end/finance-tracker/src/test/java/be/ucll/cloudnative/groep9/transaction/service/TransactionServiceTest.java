@@ -23,6 +23,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.azure.cosmos.models.PartitionKey;
+
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionInput;
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionResponse;
 import be.ucll.cloudnative.groep9.transactions.model.Category;
@@ -212,20 +214,20 @@ public class TransactionServiceTest {
     }
 
     @Test
-    void given_existing_transactionId_when_delete_then_transaction_is_deleted_and_response_is_returned(){
+    void given_existing_transactionId_when_delete_then_transaction_is_deleted_and_response_is_returned() {
         // given
         when(transactionRepository.existsById(transactionId.toString())).thenReturn(true);
         when(walletService.getWalletsByTransactionId(transactionId.toString())).thenReturn(List.of());
-
+    
         // when
         TransactionResponse response = transactionService.delete(transactionId.toString());
-
+    
         // then
         assertThat(response.message()).isEqualTo("Transaction deleted successfully");
         assertThat(response.transactionId()).isEqualTo(transactionId.toString());
-
+    
         verify(transactionRepository).existsById(transactionId.toString());
-        verify(transactionRepository).deleteById(transactionId.toString());
+        verify(transactionRepository).deleteById(eq(transactionId.toString()), any(PartitionKey.class));
         verify(walletService).removeTransactionFromWallets(eq(transactionId.toString()), any());
     }
 
