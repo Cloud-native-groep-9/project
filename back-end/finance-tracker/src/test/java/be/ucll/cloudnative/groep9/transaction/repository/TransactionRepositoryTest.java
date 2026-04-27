@@ -1,20 +1,22 @@
 package be.ucll.cloudnative.groep9.transaction.repository;
 
-import be.ucll.cloudnative.groep9.transactions.model.Category;
-import be.ucll.cloudnative.groep9.transactions.model.Transaction;
-import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
-import
-be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
-import be.ucll.cloudnative.groep9.wallet.model.WalletId;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
+import be.ucll.cloudnative.groep9.transactions.model.Category;
+import be.ucll.cloudnative.groep9.transactions.model.Transaction;
+import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
+import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
+import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 
 @SpringBootTest
 class TransactionRepositoryTest {
@@ -30,24 +32,22 @@ class TransactionRepositoryTest {
     @BeforeEach
     void setup() {
         transactionRepository.deleteAll();
-        
+
         walletId1 = new WalletId(UUID.randomUUID());
         walletId2 = new WalletId(UUID.randomUUID());
-        
+
         transaction1 = new Transaction(
-        new BigDecimal("100.00"),
-        "Groceries at Lidl",
-        Category.GROCERIES,
-        List.of(walletId1.toString())
-        );
-    
+                new BigDecimal("100.00"),
+                "Groceries at Lidl",
+                Category.GROCERIES,
+                List.of(walletId1.toString()));
+
         transaction2 = new Transaction(
-        new BigDecimal("1200.00"),
-        "Monthly rent",
-        Category.RENT,
-        List.of(walletId2.toString())
-        );
-    
+                new BigDecimal("1200.00"),
+                "Monthly rent",
+                Category.RENT,
+                List.of(walletId2.toString()));
+
         transaction1 = transactionRepository.save(transaction1);
         transaction2 = transactionRepository.save(transaction2);
         transactionId1 = transaction1.getId();
@@ -60,15 +60,15 @@ class TransactionRepositoryTest {
 
         // then
         assertThat(transactions).hasSize(2);
-        assertThat(transactions).extracting(Transaction::getDescription).containsExactlyInAnyOrder("Groceries at Lidl", "Monthly rent");
+        assertThat(transactions).extracting(Transaction::getDescription).containsExactlyInAnyOrder("Groceries at Lidl",
+                "Monthly rent");
     }
 
     @Test
     void given_transactionId_when_findById_then_transaction_is_returned() {
         // given + when
-        Optional<Transaction> foundTransaction =
-        transactionRepository.findById(transactionId1.toString());
-        
+        Optional<Transaction> foundTransaction = transactionRepository.findById(transactionId1.toString());
+
         // then
         assertThat(foundTransaction).isPresent();
         assertThat(foundTransaction.get().getDescription()).isEqualTo("Groceries at Lidl");
@@ -82,11 +82,10 @@ class TransactionRepositoryTest {
         WalletId newWalletId = new WalletId(UUID.randomUUID());
 
         Transaction newTransaction = new Transaction(
-            new BigDecimal("250.00"),
-            "Shopping",
-            Category.SHOPPING,
-            List.of(newWalletId.toString())
-        );
+                new BigDecimal("250.00"),
+                "Shopping",
+                Category.SHOPPING,
+                List.of(newWalletId.toString()));
 
         // when
         Transaction savedTransaction = transactionRepository.save(newTransaction);
@@ -111,9 +110,10 @@ class TransactionRepositoryTest {
     }
 
     @Test
-    void given_non_existing_transactionId_when_findById_then_empty_optional_is_returned(){
+    void given_non_existing_transactionId_when_findById_then_empty_optional_is_returned() {
         // given + when
-        Optional<Transaction> foundTransaction = transactionRepository.findById(new TransactionId(UUID.randomUUID()).toString());
+        Optional<Transaction> foundTransaction = transactionRepository
+                .findById(new TransactionId(UUID.randomUUID()).toString());
 
         // then
         assertThat(foundTransaction).isEmpty();

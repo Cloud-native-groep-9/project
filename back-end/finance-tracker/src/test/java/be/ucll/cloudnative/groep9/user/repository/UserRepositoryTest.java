@@ -1,7 +1,10 @@
 package be.ucll.cloudnative.groep9.user.repository;
 
-import be.ucll.cloudnative.groep9.user.model.User;
-import be.ucll.cloudnative.groep9.wallet.model.WalletId;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import java.util.UUID;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,9 +12,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import com.azure.cosmos.models.PartitionKey;
 
-import java.util.List;
-import java.util.UUID;
-import static org.assertj.core.api.Assertions.assertThat;
+import be.ucll.cloudnative.groep9.user.model.User;
+import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 
 @SpringBootTest
 class UserRepositoryTest {
@@ -43,20 +45,20 @@ class UserRepositoryTest {
 
     @Test
     void given_users_when_findAll_then_all_users_are_returned() {
-        //given + when
+        // given + when
         List<User> users = userRepository.findAll();
 
-        //then
+        // then
         assertThat(users).hasSize(2);
         assertThat(users).extracting(User::getName).containsExactlyInAnyOrder("Raf", "Robin");
     }
 
     @Test
     void given_userId_when_findById_then_user_is_returned() {
-        //given + when
+        // given + when
         java.util.Optional<User> foundUser = userRepository.findById(userId1.toString());
 
-        //then
+        // then
         assertThat(foundUser).isPresent();
         assertThat(foundUser.get().getName()).isEqualTo("Raf");
         assertThat(foundUser.get().getEmail()).isEqualTo("raf@cloudnative.com");
@@ -64,54 +66,53 @@ class UserRepositoryTest {
 
     @Test
     void given_name_when_findByName_then_matching_users_are_returned() {
-        //given + when
+        // given + when
         List<User> users = userRepository.findByName("Raf");
 
-        //then
+        // then
         assertThat(users).hasSize(1);
     }
 
     @Test
     void given_email_when_findByEmail_then_user_is_returned() {
-        //given + when
-        java.util.Optional<User> foundUser =
-        userRepository.findByEmail("robin@cloudnative.com");
+        // given + when
+        java.util.Optional<User> foundUser = userRepository.findByEmail("robin@cloudnative.com");
 
-        //then
+        // then
         assertThat(foundUser).isPresent();
         assertThat(foundUser.get().getName()).isEqualTo("Robin");
     }
 
     @Test
     void given_new_user_when_save_then_user_is_persisted() {
-        //given
-        User newUser = new User("Alice", "alice@cloudnative.com", "@Alice1234567", List.of(w1.toString(), w2.toString()));
+        // given
+        User newUser = new User("Alice", "alice@cloudnative.com", "@Alice1234567",
+                List.of(w1.toString(), w2.toString()));
 
-        //when
+        // when
         User savedUser = userRepository.save(newUser);
 
-        //then
+        // then
         assertThat(savedUser.getId()).isNotNull();
         assertThat(userRepository.findById(savedUser.getId())).isPresent();
         assertThat(userRepository.findAll()).hasSize(3);
     }
 
     @Test
-        void given_existing_user_when_deleteById_then_user_is_removed() {
-        //given + when
+    void given_existing_user_when_deleteById_then_user_is_removed() {
+        // given + when
         userRepository.deleteById(user1.getId(), new PartitionKey(user1.getId()));
-        //then
+        // then
         assertThat(userRepository.findById(userId1.toString())).isEmpty();
         assertThat(userRepository.findAll()).hasSize(1);
     }
 
     @Test
-    void
-        given_non_existing_email_when_findByEmail_then_empty_optional_is_returned() {
-        //given + when
+    void given_non_existing_email_when_findByEmail_then_empty_optional_is_returned() {
+        // given + when
         java.util.Optional<User> foundUser = userRepository.findByEmail("missing@cloudnative.com");
-        
-        //then
+
+        // then
         assertThat(foundUser).isEmpty();
     }
 }
