@@ -2,8 +2,7 @@ package be.ucll.cloudnative.groep9.user.controller;
 
 import java.util.List;
 
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -75,14 +74,14 @@ public class UserController {
     }
 
     @GetMapping("/me/wallets")
-    public List<Wallet> getMyWallets(@AuthenticationPrincipal Jwt jwt) {
-        final var email = jwt.getSubject();
+    public List<Wallet> getMyWallets(Authentication authentication) {
+        final var email = authentication.getName();
         return userService.getWalletsByUserEmail(email);
     }
 
     @GetMapping("/me/transactions")
-    public List<Transaction> getMyTransactions(@AuthenticationPrincipal Jwt jwt) {
-        final var email = jwt.getSubject();
+    public List<Transaction> getMyTransactions(Authentication authentication) {
+        final var email = authentication.getName();
         return userService.getTransactionsByUserEmail(email);
     }
 }

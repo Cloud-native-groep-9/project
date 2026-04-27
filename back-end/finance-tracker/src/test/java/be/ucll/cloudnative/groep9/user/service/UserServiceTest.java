@@ -1,6 +1,8 @@
 package be.ucll.cloudnative.groep9.user.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -22,8 +24,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.azure.cosmos.models.PartitionKey;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import be.ucll.cloudnative.groep9.user.dto.UserInput;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
@@ -53,13 +53,14 @@ public class UserServiceTest {
 
     @BeforeEach
     void init() {
-    user = new User("Raf", "raf@cloudnative.com", "@Raf1234567");
-    userId = user.getId();
-    email = "non.existing@cloudnative.com";;
+        user = new User("Raf", "raf@cloudnative.com", "@Raf1234567");
+        userId = user.getId();
+        email = "non.existing@cloudnative.com";
+        ;
     }
 
     @Test
-    void given_users_in_repository_when_getAllUsers_then_all_users_are_returned(){
+    void given_users_in_repository_when_getAllUsers_then_all_users_are_returned() {
         // given
         User user2 = new User("Robin", "robin@cloudnative.com", "@Robin1234567");
 
@@ -84,26 +85,25 @@ public class UserServiceTest {
     }
 
     @Test
-    void given_non_existing_userId_when_getUserById_then_NotFoundException_is_thrown(){
+    void given_non_existing_userId_when_getUserById_then_NotFoundException_is_thrown() {
         // given
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
         // when + then
-        assertThatThrownBy(() ->
-        userService.getUserById(userId)).isInstanceOf(NotFoundException.class).hasMessage("User not found: " + userId);
+        assertThatThrownBy(() -> userService.getUserById(userId)).isInstanceOf(NotFoundException.class)
+                .hasMessage("User not found: " + userId);
         verify(userRepository).findById(userId);
     }
 
     @Test
-    void
-    given_existing_name_when_getUserByName_then_matching_users_are_returned() {
+    void given_existing_name_when_getUserByName_then_matching_users_are_returned() {
         // given
         User user2 = new User("Raf", "raf2@cloudnative.com", "@Raf7654321");
-        
+
         // when
         when(userRepository.findByName("Raf")).thenReturn(List.of(user, user2));
         List<User> users = userService.getUserByName("Raf");
-        
+
         // then
         assertThat(users).containsExactly(user, user2);
         verify(userRepository).findByName("Raf");
@@ -121,13 +121,13 @@ public class UserServiceTest {
     }
 
     @Test
-    void given_non_existing_email_when_getUserByEmail_then_NotFoundException_is_thrown(){
+    void given_non_existing_email_when_getUserByEmail_then_NotFoundException_is_thrown() {
         // given
         when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
 
         // when + then
-        assertThatThrownBy(() ->
-        userService.getUserByEmail(email)).isInstanceOf(NotFoundException.class).hasMessage("User not found: " + email);
+        assertThatThrownBy(() -> userService.getUserByEmail(email)).isInstanceOf(NotFoundException.class)
+                .hasMessage("User not found: " + email);
         verify(userRepository).findByEmail(email);
     }
 
@@ -136,16 +136,15 @@ public class UserServiceTest {
         // given
         // We mappen de data naar het verwachte UserInput record
         UserInput input = new UserInput(
-        "Robin",
-        "robin@cloudnative.com",
-        "@Robin1234567",
-        null,
-        userId.toString());
+                "Robin",
+                "robin@cloudnative.com",
+                "@Robin1234567",
+                null,
+                userId.toString());
 
         when(userRepository.findById(userId.toString())).thenReturn(Optional.of(user));
         when(passwordEncoder.encode("@Robin1234567")).thenReturn("encodedUpdatedPassword");
-        when(userRepository.save(any(User.class))).thenAnswer(invocation ->
-        invocation.getArgument(0));
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // when
         User result = userService.updateUser(input);
@@ -166,21 +165,22 @@ public class UserServiceTest {
     }
 
     @Test
-    void
-    given_non_existing_user_when_updateUser_then_NotFoundException_is_thrown() {
+    void given_non_existing_user_when_updateUser_then_NotFoundException_is_thrown() {
         // given
         UserInput input = new UserInput(
-        "Robin",
-        "robin@cloudnative.com",
-        "@Robin1234567",
-        null,
-        userId.toString());
+                "Robin",
+                "robin@cloudnative.com",
+                "@Robin1234567",
+                null,
+                userId.toString());
 
         when(userRepository.findById(userId.toString())).thenReturn(Optional.empty());
 
         // when + then
         // Omdat de service een NotFoundException gooit, moeten we dit asserten
-        assertThrows(NotFoundException.class, () -> {userService.updateUser(input);});
+        assertThrows(NotFoundException.class, () -> {
+            userService.updateUser(input);
+        });
 
         verify(userRepository).findById(userId.toString());
         verify(passwordEncoder, never()).encode(any());
@@ -192,10 +192,10 @@ public class UserServiceTest {
         // given
         when(userRepository.existsById(userId.toString())).thenReturn(true);
         when(walletService.getWalletsByUserId(userId.toString())).thenReturn(List.of());
-    
+
         // when
         userService.delete(userId.toString());
-    
+
         // then
         verify(userRepository).existsById(userId.toString());
         verify(userRepository).deleteById(eq(userId.toString()), any(PartitionKey.class));

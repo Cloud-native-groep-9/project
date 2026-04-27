@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -29,9 +28,7 @@ import be.ucll.cloudnative.groep9.transactions.dto.TransactionInput;
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionResponse;
 import be.ucll.cloudnative.groep9.transactions.model.Category;
 import be.ucll.cloudnative.groep9.transactions.model.Transaction;
-import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
-import
-be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
+import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
 import be.ucll.cloudnative.groep9.transactions.service.TransactionService;
 import be.ucll.cloudnative.groep9.validation.BusinessException;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
@@ -70,36 +67,36 @@ public class TransactionServiceTest {
         w2 = new WalletId(UUID.randomUUID());
 
         transaction = new Transaction(
-        new BigDecimal("25.50"),
-        "Lunch",
-        Category.EATING_OUT,
-        List.of(w1.toString(), w2.toString()));
+                new BigDecimal("25.50"),
+                "Lunch",
+                Category.EATING_OUT,
+                List.of(w1.toString(), w2.toString()));
 
         transactionId = transaction.getId();
 
         createInput = new TransactionInput(
-        new BigDecimal("25.50"),
-        "Lunch",
-        Category.EATING_OUT,
-        List.of(w1.toString(), w2.toString()),
-        null);
+                new BigDecimal("25.50"),
+                "Lunch",
+                Category.EATING_OUT,
+                List.of(w1.toString(), w2.toString()),
+                null);
 
         updateInput = new TransactionInput(
-        new BigDecimal("99.99"),
-        "Updated lunch",
-        Category.GROCERIES,
-        List.of(w1.toString()),
-        transactionId.toString());
+                new BigDecimal("99.99"),
+                "Updated lunch",
+                Category.GROCERIES,
+                List.of(w1.toString()),
+                transactionId.toString());
     }
 
     @Test
-    void given_transactions_in_repository_when_getAll_then_all_transactions_are_returned(){
+    void given_transactions_in_repository_when_getAll_then_all_transactions_are_returned() {
         // given
         Transaction transaction2 = new Transaction(
-        new BigDecimal("10.00"),
-        "Bus",
-        Category.TRANSPORT,
-        List.of(w1.toString()));
+                new BigDecimal("10.00"),
+                "Bus",
+                Category.TRANSPORT,
+                List.of(w1.toString()));
 
         // when
         when(transactionRepository.findAll()).thenReturn(List.of(transaction, transaction2));
@@ -111,7 +108,7 @@ public class TransactionServiceTest {
     }
 
     @Test
-    void given_existing_transactionId_when_getById_then_transaction_is_returned(){
+    void given_existing_transactionId_when_getById_then_transaction_is_returned() {
         // given + when
         when(transactionRepository.findById(transactionId.toString())).thenReturn(Optional.of(transaction));
         Transaction result = transactionService.getById(transactionId.toString());
@@ -122,13 +119,13 @@ public class TransactionServiceTest {
     }
 
     @Test
-    void given_non_existing_transactionId_when_getById_then_not_found_exception_is_thrown(){
+    void given_non_existing_transactionId_when_getById_then_not_found_exception_is_thrown() {
         // given + when
         when(transactionRepository.findById(transactionId.toString())).thenReturn(Optional.empty());
 
         // then
-        assertThatThrownBy(() ->
-        transactionService.getById(transactionId.toString())).isInstanceOf(NotFoundException.class).hasMessage("Transaction not found");
+        assertThatThrownBy(() -> transactionService.getById(transactionId.toString()))
+                .isInstanceOf(NotFoundException.class).hasMessage("Transaction not found");
         verify(transactionRepository).findById(transactionId.toString());
     }
 
@@ -161,42 +158,39 @@ public class TransactionServiceTest {
     }
 
     @Test
-    void given_update_input_without_id_when_update_then_business_exception_is_thrown(){
+    void given_update_input_without_id_when_update_then_business_exception_is_thrown() {
         // givem + when
         TransactionInput invalidInput = new TransactionInput(
-        new BigDecimal("50.00"),
-        "Updated",
-        Category.GROCERIES,
-        List.of(w1.toString()),
-        null);
+                new BigDecimal("50.00"),
+                "Updated",
+                Category.GROCERIES,
+                List.of(w1.toString()),
+                null);
 
         // then
-        assertThatThrownBy(() ->
-        transactionService.update(invalidInput)).isInstanceOf(BusinessException.class)
-        .hasMessage("Transaction ID is required for update");
+        assertThatThrownBy(() -> transactionService.update(invalidInput)).isInstanceOf(BusinessException.class)
+                .hasMessage("Transaction ID is required for update");
         verify(transactionRepository, never()).findById(any());
         verify(transactionRepository, never()).save(any());
     }
 
     @Test
-    void given_non_existing_transaction_when_update_then_not_found_exception_is_thrown(){
+    void given_non_existing_transaction_when_update_then_not_found_exception_is_thrown() {
         // given + when
         when(transactionRepository.findById(transactionId.toString())).thenReturn(Optional.empty());
 
         // then
-        assertThatThrownBy(() ->
-        transactionService.update(updateInput)).isInstanceOf(NotFoundException.class)
-        .hasMessage("Transaction not found");
+        assertThatThrownBy(() -> transactionService.update(updateInput)).isInstanceOf(NotFoundException.class)
+                .hasMessage("Transaction not found");
         verify(transactionRepository).findById(transactionId.toString());
         verify(transactionRepository, never()).save(any());
     }
 
     @Test
-    void given_existing_transaction_when_update_then_transaction_is_updated_and_saved(){
+    void given_existing_transaction_when_update_then_transaction_is_updated_and_saved() {
         // given + when
         when(transactionRepository.findById(transactionId.toString())).thenReturn(Optional.of(transaction));
-        when(transactionRepository.save(any(Transaction.class))).thenAnswer(invocation
-        -> invocation.getArgument(0));
+        when(transactionRepository.save(any(Transaction.class))).thenAnswer(invocation -> invocation.getArgument(0));
         Transaction result = transactionService.update(updateInput);
 
         // then
@@ -218,26 +212,27 @@ public class TransactionServiceTest {
         // given
         when(transactionRepository.existsById(transactionId.toString())).thenReturn(true);
         when(walletService.getWalletsByTransactionId(transactionId.toString())).thenReturn(List.of());
-    
+
         // when
         TransactionResponse response = transactionService.delete(transactionId.toString());
-    
+
         // then
         assertThat(response.message()).isEqualTo("Transaction deleted successfully");
         assertThat(response.transactionId()).isEqualTo(transactionId.toString());
-    
+
         verify(transactionRepository).existsById(transactionId.toString());
         verify(transactionRepository).deleteById(eq(transactionId.toString()), any(PartitionKey.class));
         verify(walletService).removeTransactionFromWallets(eq(transactionId.toString()), any());
     }
 
     @Test
-    void given_non_existing_transactionId_when_delete_then_not_found_exception_is_thrown(){
+    void given_non_existing_transactionId_when_delete_then_not_found_exception_is_thrown() {
         // given = when
         when(transactionRepository.existsById(transactionId.toString())).thenReturn(false);
 
         // then
-        assertThatThrownBy(() -> transactionService.delete(transactionId.toString())).isInstanceOf(NotFoundException.class).hasMessage("Transaction not found");
+        assertThatThrownBy(() -> transactionService.delete(transactionId.toString()))
+                .isInstanceOf(NotFoundException.class).hasMessage("Transaction not found");
         verify(transactionRepository).existsById(transactionId.toString());
         verify(transactionRepository, never()).deleteById(any());
     }

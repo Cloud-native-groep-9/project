@@ -2,18 +2,12 @@ package be.ucll.cloudnative.groep9.transaction.controller;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static
-org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static
-org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static
-org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static
-org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static
-org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static
-org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -22,12 +16,10 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import
-org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -36,8 +28,7 @@ import be.ucll.cloudnative.groep9.transactions.dto.TransactionInput;
 import be.ucll.cloudnative.groep9.transactions.model.Category;
 import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
-import
-be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
+import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
@@ -67,19 +58,19 @@ class TransactionControllerTest {
     void setup() {
         transactionRepository.deleteAll();
         walletRepository.deleteAll();
-        
+
         t1 = transactionRepository.save(new Transaction(
-        new BigDecimal("100.00"),
-        "Rent payment",
-        Category.RENT,
-        List.of(new WalletId(UUID.randomUUID()).toString())));
-        
+                new BigDecimal("100.00"),
+                "Rent payment",
+                Category.RENT,
+                List.of(new WalletId(UUID.randomUUID()).toString())));
+
         t2 = transactionRepository.save(new Transaction(
-        new BigDecimal("25.50"),
-        "Groceries",
-        Category.GROCERIES,
-        List.of(new WalletId(UUID.randomUUID()).toString())));
-        
+                new BigDecimal("25.50"),
+                "Groceries",
+                Category.GROCERIES,
+                List.of(new WalletId(UUID.randomUUID()).toString())));
+
         id1 = t1.getId();
         randomId = UUID.randomUUID();
     }
@@ -92,8 +83,8 @@ class TransactionControllerTest {
 
         // when
         mockMvc.perform(get("/transactions")).andExpect(status().isOk())
-        .andExpect(content().string(containsString("RENT")))
-        .andExpect(content().string(containsString("GROCERIES")));
+                .andExpect(content().string(containsString("RENT")))
+                .andExpect(content().string(containsString("GROCERIES")));
 
         // then
         assertEquals(2, transactionRepository.count());
@@ -107,9 +98,9 @@ class TransactionControllerTest {
 
         // when + then
         mockMvc.perform(get("/transactions/" + id1.toString()))
-        .andExpect(status().isOk())
-        .andExpect(content().string(containsString("Rent payment")))
-        .andExpect(content().string(containsString("RENT")));
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Rent payment")))
+                .andExpect(content().string(containsString("RENT")));
     }
 
     @Test
@@ -120,7 +111,7 @@ class TransactionControllerTest {
 
         // when + then
         mockMvc.perform(get("/transactions/" +
-        nonExistingId)).andExpect(status().isNotFound());
+                nonExistingId)).andExpect(status().isNotFound());
     }
 
     @Test
@@ -130,19 +121,19 @@ class TransactionControllerTest {
         Wallet wallet = walletRepository.save(new Wallet("main"));
 
         TransactionInput input = new TransactionInput(
-        new BigDecimal("49.99"),
-        "Lunch",
-        Category.EATING_OUT,
-        List.of(wallet.getId()),
-        null);
+                new BigDecimal("49.99"),
+                "Lunch",
+                Category.EATING_OUT,
+                List.of(wallet.getId()),
+                null);
 
         // when
         mockMvc.perform(post("/transactions").contentType(MediaType.APPLICATION_JSON)
-        .content(objectMapper.writeValueAsString(input)))
-        .andExpect(status().isOk())
-        .andExpect(content().string(containsString("Lunch")))
-        .andExpect(content().string(containsString("EATING_OUT")))
-        .andExpect(content().string(containsString("49.99")));
+                .content(objectMapper.writeValueAsString(input)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Lunch")))
+                .andExpect(content().string(containsString("EATING_OUT")))
+                .andExpect(content().string(containsString("49.99")));
 
         // then
         assertEquals(3, transactionRepository.count());
@@ -150,25 +141,25 @@ class TransactionControllerTest {
 
     @Test
     @WithMockUser(username = "raf@cloudnative.com")
-    void given_negative_amount_when_createTransaction_then_transaction_amount_and_wallet_balance_is_lowered() throws Exception {
+    void given_negative_amount_when_createTransaction_then_transaction_amount_and_wallet_balance_is_lowered()
+            throws Exception {
         // given
         Wallet wallet = walletRepository.save(new Wallet("main"));
 
         TransactionInput input = new TransactionInput(
-        new BigDecimal("-10.00"),
-        "Invalid transaction",
-        Category.OTHER,
-        List.of(wallet.getId()),
-        null);
+                new BigDecimal("-10.00"),
+                "Invalid transaction",
+                Category.OTHER,
+                List.of(wallet.getId()),
+                null);
 
         // when
         mockMvc.perform(post("/transactions").contentType(MediaType.APPLICATION_JSON)
-        .content(objectMapper.writeValueAsString(input)))
-        .andExpect(status().isOk());
+                .content(objectMapper.writeValueAsString(input)))
+                .andExpect(status().isOk());
 
         // then
-        Wallet updatedWallet =
-        walletRepository.findById(wallet.getId()).orElseThrow();
+        Wallet updatedWallet = walletRepository.findById(wallet.getId()).orElseThrow();
         assertEquals(new BigDecimal("-10.00"), input.amount());
         assertEquals(new BigDecimal("-10"), updatedWallet.getBalance());
     }
@@ -178,14 +169,14 @@ class TransactionControllerTest {
     void given_missing_amount_when_createTransaction_then_bad_request_is_returned() throws Exception {
         // given
         TransactionInput input = new TransactionInput(
-        null,
-        "Missing amount",
-        Category.OTHER,
-        List.of(new WalletId(UUID.randomUUID()).toString()),null);
+                null,
+                "Missing amount",
+                Category.OTHER,
+                List.of(new WalletId(UUID.randomUUID()).toString()), null);
 
         // when + then
         mockMvc.perform(post("/transactions").contentType(MediaType.APPLICATION_JSON)
-        .content(objectMapper.writeValueAsString(input))).andExpect(status().isBadRequest());
+                .content(objectMapper.writeValueAsString(input))).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -193,17 +184,17 @@ class TransactionControllerTest {
     void given_existing_transaction_when_update_then_transaction_is_updated() throws Exception {
         // given
         TransactionInput input = new TransactionInput(
-        new BigDecimal("150.00"),
-        "Updated rent",
-        Category.RENT,
-        List.of(new WalletId(UUID.randomUUID()).toString()),id1.toString());
+                new BigDecimal("150.00"),
+                "Updated rent",
+                Category.RENT,
+                List.of(new WalletId(UUID.randomUUID()).toString()), id1.toString());
 
         // when + then
         mockMvc.perform(put("/transactions").contentType(MediaType.APPLICATION_JSON)
-        .content(objectMapper.writeValueAsString(input)))
-        .andExpect(status().isOk())
-        .andExpect(content().string(containsString("Updated rent")))
-        .andExpect(content().string(containsString("RENT")));
+                .content(objectMapper.writeValueAsString(input)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Updated rent")))
+                .andExpect(content().string(containsString("RENT")));
     }
 
     @Test
@@ -211,14 +202,14 @@ class TransactionControllerTest {
     void given_missing_transactionId_when_update_then_not_found_is_returned() throws Exception {
         // given
         TransactionInput input = new TransactionInput(
-        new BigDecimal("150.00"),
-        "Updated rent",
-        Category.RENT,
-        List.of(new WalletId(UUID.randomUUID()).toString()),null);
+                new BigDecimal("150.00"),
+                "Updated rent",
+                Category.RENT,
+                List.of(new WalletId(UUID.randomUUID()).toString()), null);
 
         // when + then
         mockMvc.perform(put("/transactions").contentType(MediaType.APPLICATION_JSON)
-        .content(objectMapper.writeValueAsString(input))).andExpect(status().isNotFound());
+                .content(objectMapper.writeValueAsString(input))).andExpect(status().isNotFound());
     }
 
     @Test
@@ -226,14 +217,14 @@ class TransactionControllerTest {
     void given_non_existing_transactionId_when_update_then_404_is_returned() throws Exception {
         // given
         TransactionInput input = new TransactionInput(
-        new BigDecimal("150.00"),
-        "Non-existing update",
-        Category.RENT,
-        List.of(new WalletId(UUID.randomUUID()).toString()), new TransactionId(randomId).toString());
+                new BigDecimal("150.00"),
+                "Non-existing update",
+                Category.RENT,
+                List.of(new WalletId(UUID.randomUUID()).toString()), new TransactionId(randomId).toString());
 
         // when + then
         mockMvc.perform(put("/transactions").contentType(MediaType.APPLICATION_JSON)
-        .content(objectMapper.writeValueAsString(input))).andExpect(status().isNotFound());
+                .content(objectMapper.writeValueAsString(input))).andExpect(status().isNotFound());
     }
 
     @Test
@@ -244,7 +235,7 @@ class TransactionControllerTest {
 
         // when
         mockMvc.perform(delete("/transactions/" + id1.toString())).andExpect(status().isOk())
-        .andExpect(content().string(containsString("Transaction deleted successfully")));
+                .andExpect(content().string(containsString("Transaction deleted successfully")));
 
         // then
         assertEquals(1, transactionRepository.count());
@@ -258,6 +249,6 @@ class TransactionControllerTest {
 
         // when + then
         mockMvc.perform(delete("/transactions/" +
-        nonExistingId)).andExpect(status().isNotFound());
+                nonExistingId)).andExpect(status().isNotFound());
     }
 }

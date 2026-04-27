@@ -1,16 +1,19 @@
 package be.ucll.cloudnative.groep9.transaction.model;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import be.ucll.cloudnative.groep9.transactions.model.Category;
 import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.validation.DomainValidationException;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.UUID;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class TransactionTest {
     private Transaction t;
@@ -21,7 +24,8 @@ public class TransactionTest {
     void init() {
         w1 = new WalletId(UUID.randomUUID());
         w2 = new WalletId(UUID.randomUUID());
-        t = new Transaction(new BigDecimal("25.50"), "Lunch", Category.EATING_OUT, List.of(w1.toString(), w2.toString()));
+        t = new Transaction(new BigDecimal("25.50"), "Lunch", Category.EATING_OUT,
+                List.of(w1.toString(), w2.toString()));
     }
 
     @Test
@@ -52,24 +56,25 @@ public class TransactionTest {
     void given_null_amount_when_created_or_updated_then_exception_is_thrown() {
         // then
         assertThatThrownBy(() -> new Transaction(null, "Lunch", Category.EATING_OUT, List.of(w1.toString())))
-        .isInstanceOf(DomainValidationException.class).hasMessage("Amount cannot be null");
-        assertThatThrownBy(() -> t.setAmount(null)).isInstanceOf(DomainValidationException.class).hasMessage("Amount cannot be null");
+                .isInstanceOf(DomainValidationException.class).hasMessage("Amount cannot be null");
+        assertThatThrownBy(() -> t.setAmount(null)).isInstanceOf(DomainValidationException.class)
+                .hasMessage("Amount cannot be null");
     }
 
     @Test
     void given_blank_description_when_created_or_updated_then_allowed() {
-        //given
+        // given
         Transaction created = new Transaction(
-        new BigDecimal("10"),
-        " ",
-        Category.EATING_OUT,
-        List.of(w1.toString()));
+                new BigDecimal("10"),
+                " ",
+                Category.EATING_OUT,
+                List.of(w1.toString()));
 
-        //when
+        // when
         assertThat(created.getDescription()).isEqualTo(" ");
         t.setDescription(" ");
 
-        //then
+        // then
         assertThat(t.getDescription()).isEqualTo(" ");
     }
 
@@ -85,8 +90,10 @@ public class TransactionTest {
     @Test
     void given_null_category_when_created_or_updated_then_exception_is_thrown() {
         // then
-        assertThatThrownBy(() -> new Transaction(new BigDecimal("10"), "Lunch", null, List.of(w1.toString()))).isInstanceOf(DomainValidationException.class).hasMessage("Category is required");
-        assertThatThrownBy(() -> t.setCategory(null)).isInstanceOf(DomainValidationException.class).hasMessage("Category is required");
+        assertThatThrownBy(() -> new Transaction(new BigDecimal("10"), "Lunch", null, List.of(w1.toString())))
+                .isInstanceOf(DomainValidationException.class).hasMessage("Category is required");
+        assertThatThrownBy(() -> t.setCategory(null)).isInstanceOf(DomainValidationException.class)
+                .hasMessage("Category is required");
     }
 
     @Test
@@ -98,17 +105,18 @@ public class TransactionTest {
     @Test
     void given_walletIds_list_is_null_when_set_then_exception_is_thrown() {
         // then
-        assertThatThrownBy(() -> t.setWalletIds(null)).isInstanceOf(DomainValidationException.class).hasMessage("WalletIds list cannot be null");
+        assertThatThrownBy(() -> t.setWalletIds(null)).isInstanceOf(DomainValidationException.class)
+                .hasMessage("WalletIds list cannot be null");
     }
 
     @Test
     void given_walletId_when_added_then_transaction_contains_it() {
         // given
         WalletId walletId = new WalletId(UUID.randomUUID());
-        
+
         // when
         t.addWalletId(walletId.toString());
-        
+
         // then
         assertThat(t.getWalletIds()).contains(walletId.toString());
     }
@@ -116,11 +124,12 @@ public class TransactionTest {
     @Test
     void given_null_walletId_when_added_then_exception_is_thrown() {
         // then
-        assertThatThrownBy(() -> t.addWalletId(null)).isInstanceOf(DomainValidationException.class).hasMessage("WalletId cannot be null");
+        assertThatThrownBy(() -> t.addWalletId(null)).isInstanceOf(DomainValidationException.class)
+                .hasMessage("WalletId cannot be null");
     }
 
     @Test
-    void given_existing_walletId_when_removed_then_transaction_no_longer_contains_it(){
+    void given_existing_walletId_when_removed_then_transaction_no_longer_contains_it() {
         // given + when
         t.removeWalletId(w1.toString());
 
@@ -130,23 +139,25 @@ public class TransactionTest {
 
     @Test
     void given_non_existing_walletId_when_removed_then_exception_is_thrown() {
-    // given
-    WalletId walletId = new WalletId(UUID.randomUUID());
+        // given
+        WalletId walletId = new WalletId(UUID.randomUUID());
 
-    // when + then
-    assertThatThrownBy(() ->
-        t.removeWalletId(walletId.toString())).isInstanceOf(DomainValidationException.class).hasMessage("WalletId is not associated with this transaction");
+        // when + then
+        assertThatThrownBy(() -> t.removeWalletId(walletId.toString())).isInstanceOf(DomainValidationException.class)
+                .hasMessage("WalletId is not associated with this transaction");
     }
 
     @Test
     void given_null_walletId_when_removed_then_exception_is_thrown() {
         // then
-        assertThatThrownBy(() -> t.removeWalletId(null)).isInstanceOf(DomainValidationException.class).hasMessage("WalletId cannot be null");
+        assertThatThrownBy(() -> t.removeWalletId(null)).isInstanceOf(DomainValidationException.class)
+                .hasMessage("WalletId cannot be null");
     }
 
     @Test
     void given_get_walletIds_when_modified_then_original_list_is_immutable() {
         // then
-        assertThatThrownBy(() -> t.getWalletIds().add(new WalletId(UUID.randomUUID()).toString())).isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> t.getWalletIds().add(new WalletId(UUID.randomUUID()).toString()))
+                .isInstanceOf(UnsupportedOperationException.class);
     }
 }
