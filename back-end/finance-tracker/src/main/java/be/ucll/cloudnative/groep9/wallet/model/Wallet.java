@@ -51,6 +51,7 @@ public final class Wallet {
      */
     public Wallet(String name) {
         this.id = new WalletId().toString();
+
         setName(name);
         setBalance(BigDecimal.ZERO);
         setBudget(BigDecimal.ZERO);

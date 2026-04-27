@@ -1,126 +1,121 @@
-// package be.ucll.cloudnative.groep9.transaction.repository;
+package be.ucll.cloudnative.groep9.transaction.repository;
 
-// import be.ucll.cloudnative.groep9.transactions.model.Category;
-// import be.ucll.cloudnative.groep9.transactions.model.Transaction;
-// import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
-// import
-// be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
-// import be.ucll.cloudnative.groep9.wallet.model.WalletId;
-// import org.junit.jupiter.api.BeforeEach;
-// import org.junit.jupiter.api.Test;
-// import org.springframework.beans.factory.annotation.Autowired;
-// import org.springframework.boot.test.context.SpringBootTest;
-// import java.math.BigDecimal;
-// import java.util.List;
-// import java.util.Optional;
-// import java.util.UUID;
-// import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
 
-// @SpringBootTest
-// class TransactionRepositoryTest {
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
-// @Autowired
-// private TransactionRepository transactionRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
-// private Transaction transaction1;
-// private Transaction transaction2;
-// private TransactionId transactionId1;
-// private WalletId walletId1;
-// private WalletId walletId2;
+import be.ucll.cloudnative.groep9.transactions.model.Category;
+import be.ucll.cloudnative.groep9.transactions.model.Transaction;
+import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
+import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
+import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 
-// @BeforeEach
-// void setup() {
-// transactionRepository.deleteAll();
+@SpringBootTest
+class TransactionRepositoryTest {
+    @Autowired
+    private TransactionRepository transactionRepository;
 
-// walletId1 = new WalletId(UUID.randomUUID());
-// walletId2 = new WalletId(UUID.randomUUID());
+    private Transaction transaction1;
+    private Transaction transaction2;
+    private String transactionId1;
+    private WalletId walletId1;
+    private WalletId walletId2;
 
-// transaction1 = new Transaction(
-// new BigDecimal("100.00"),
-// "Groceries at Lidl",
-// Category.GROCERIES,
-// List.of(walletId1)
-// );
+    @BeforeEach
+    void setup() {
+        transactionRepository.deleteAll();
 
-// transaction2 = new Transaction(
-// new BigDecimal("1200.00"),
-// "Monthly rent",
-// Category.RENT,
-// List.of(walletId2)
-// );
+        walletId1 = new WalletId(UUID.randomUUID());
+        walletId2 = new WalletId(UUID.randomUUID());
 
-// transaction1 = transactionRepository.save(transaction1);
-// transaction2 = transactionRepository.save(transaction2);
-// transactionId1 = transaction1.getId();
-// }
+        transaction1 = new Transaction(
+                new BigDecimal("100.00"),
+                "Groceries at Lidl",
+                Category.GROCERIES,
+                List.of(walletId1.toString()));
 
-// @Test
-// void given_transactions_when_findAll_then_all_transactions_are_returned() {
-// // given + when
-// List<Transaction> transactions = transactionRepository.findAll();
+        transaction2 = new Transaction(
+                new BigDecimal("1200.00"),
+                "Monthly rent",
+                Category.RENT,
+                List.of(walletId2.toString()));
 
-// // then
-// assertThat(transactions).hasSize(2);
-// assertThat(transactions)
-// .extracting(Transaction::getDescription)
-// .containsExactlyInAnyOrder("Groceries at Lidl", "Monthly rent");
-// }
+        transaction1 = transactionRepository.save(transaction1);
+        transaction2 = transactionRepository.save(transaction2);
+        transactionId1 = transaction1.getId();
+    }
 
-// @Test
-// void given_transactionId_when_findById_then_transaction_is_returned() {
-// // given + when
-// Optional<Transaction> foundTransaction =
-// transactionRepository.findById(transactionId1);
+    @Test
+    void given_transactions_when_findAll_then_all_transactions_are_returned() {
+        // given + when
+        List<Transaction> transactions = transactionRepository.findAll();
 
-// // then
-// assertThat(foundTransaction).isPresent();
-// assertThat(foundTransaction.get().getDescription()).isEqualTo("Groceries at
-// Lidl");
-// assertThat(foundTransaction.get().getAmount()).isEqualByComparingTo("100.00");
-// assertThat(foundTransaction.get().getCategory()).isEqualTo(Category.GROCERIES);
-// }
+        // then
+        assertThat(transactions).hasSize(2);
+        assertThat(transactions).extracting(Transaction::getDescription).containsExactlyInAnyOrder("Groceries at Lidl",
+                "Monthly rent");
+    }
 
-// @Test
-// void given_new_transaction_when_save_then_transaction_is_persisted() {
-// // given
-// WalletId newWalletId = new WalletId(UUID.randomUUID());
+    @Test
+    void given_transactionId_when_findById_then_transaction_is_returned() {
+        // given + when
+        Optional<Transaction> foundTransaction = transactionRepository.findById(transactionId1.toString());
 
-// Transaction newTransaction = new Transaction(
-// new BigDecimal("250.00"),
-// "Shopping",
-// Category.SHOPPING,
-// List.of(newWalletId)
-// );
+        // then
+        assertThat(foundTransaction).isPresent();
+        assertThat(foundTransaction.get().getDescription()).isEqualTo("Groceries at Lidl");
+        assertThat(foundTransaction.get().getAmount()).isEqualByComparingTo("100.00");
+        assertThat(foundTransaction.get().getCategory()).isEqualTo(Category.GROCERIES);
+    }
 
-// // when
-// Transaction savedTransaction = transactionRepository.save(newTransaction);
+    @Test
+    void given_new_transaction_when_save_then_transaction_is_persisted() {
+        // given
+        WalletId newWalletId = new WalletId(UUID.randomUUID());
 
-// // then
-// assertThat(savedTransaction.getId()).isNotNull();
-// assertThat(transactionRepository.findById(savedTransaction.getId())).isPresent();
-// assertThat(transactionRepository.findAll()).hasSize(3);
-// }
+        Transaction newTransaction = new Transaction(
+                new BigDecimal("250.00"),
+                "Shopping",
+                Category.SHOPPING,
+                List.of(newWalletId.toString()));
 
-// @Test
-// void given_existing_transaction_when_deleteById_then_transaction_is_removed()
-// {
-// // given + when
-// transactionRepository.deleteById(transactionId1);
+        // when
+        Transaction savedTransaction = transactionRepository.save(newTransaction);
 
-// // then
-// assertThat(transactionRepository.findById(transactionId1)).isEmpty();
-// assertThat(transactionRepository.findAll()).hasSize(1);
-// }
+        // then
+        assertThat(savedTransaction.getId()).isNotNull();
+        assertThat(transactionRepository.findById(savedTransaction.getId())).isPresent();
+        assertThat(transactionRepository.findAll()).hasSize(3);
+    }
 
-// @Test
-// void
-// given_non_existing_transactionId_when_findById_then_empty_optional_is_returned()
-// {
-// // given + when
-// Optional<Transaction> foundTransaction =
-// transactionRepository.findById(new TransactionId(UUID.randomUUID()));
+    @Test
+    void given_existing_transaction_when_delete_then_transaction_is_removed() {
+        // given
+        Transaction savedTransaction = transactionRepository.findById(transactionId1).orElseThrow();
 
-// // then
-// assertThat(foundTransaction).isEmpty();
-// }
-// }
+        // when
+        transactionRepository.delete(savedTransaction);
+
+        // then
+        assertThat(transactionRepository.findById(transactionId1)).isEmpty();
+        assertThat(transactionRepository.findAll()).hasSize(1);
+    }
+
+    @Test
+    void given_non_existing_transactionId_when_findById_then_empty_optional_is_returned() {
+        // given + when
+        Optional<Transaction> foundTransaction = transactionRepository
+                .findById(new TransactionId(UUID.randomUUID()).toString());
+
+        // then
+        assertThat(foundTransaction).isEmpty();
+    }
+}
