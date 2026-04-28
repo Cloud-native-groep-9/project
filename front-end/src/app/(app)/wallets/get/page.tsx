@@ -142,9 +142,15 @@ function WalletDetailsContent() {
   return (
     <div className="min-h-screen bg-background p-4 sm:p-8">
       <div className="max-w-4xl mx-auto">
-        <Link href="/wallets">
-          <Button className="mb-6">Back to Wallets</Button>
-        </Link>
+        <div className="space-x-2">
+          <Link href="/wallets">
+            <Button className="mb-6">Back to Wallets</Button>
+          </Link>
+
+          <Link href={`/transactions/create?id=${walletId}`}>
+            <Button>Add Transaction</Button>
+          </Link>
+        </div>
 
         <div className="grid gap-6">
           <Card>
