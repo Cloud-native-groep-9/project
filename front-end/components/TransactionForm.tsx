@@ -29,6 +29,7 @@ interface TransactionFormProps {
   isLoading?: boolean;
   submitLabel?: string;
   walletId?: string;
+  startWalletId?: string;
 }
 
 const categoryOptions = Object.values(Category);
@@ -40,6 +41,7 @@ export function TransactionForm({
   isLoading = false,
   submitLabel = transaction ? "Update Transaction" : "Add Transaction",
   walletId,
+  startWalletId,
 }: TransactionFormProps) {
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
@@ -60,10 +62,14 @@ export function TransactionForm({
   }, [transaction]);
 
   useEffect(() => {
-    if (!selectedWallet && wallets.length > 0 && !walletId) {
+    if (startWalletId && wallets.some((w) => w.id === startWalletId)) {
+      setSelectedWallet(startWalletId);
+    } else if (walletId) {
+      setSelectedWallet(walletId);
+    } else if (!selectedWallet && wallets.length > 0) {
       setSelectedWallet(wallets[0].id);
     }
-  }, [wallets, selectedWallet, walletId]);
+  }, [wallets, startWalletId, walletId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
