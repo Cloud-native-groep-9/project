@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { TransactionForm } from "@/components/TransactionForm";
 import { useApiMutation } from "@/hooks/useApi";
@@ -40,6 +40,9 @@ export default function CreateTransactionPage() {
 }
 
 function CreateTransactionContent() {
+  const params = useSearchParams();
+  const walletId = params.get("id");
+
   const router = useRouter();
   const [wallets, setWallets] = useState<Wallet[]>([]);
   const [walletsLoading, setWalletsLoading] = useState(true);
@@ -132,6 +135,7 @@ function CreateTransactionContent() {
             wallets={wallets}
             onSubmit={handleSubmit}
             isLoading={createLoading}
+            startWalletId={walletId || ""}
           />
         )}
       </div>
