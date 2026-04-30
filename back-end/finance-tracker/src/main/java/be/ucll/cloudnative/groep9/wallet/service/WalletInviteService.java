@@ -13,18 +13,22 @@ import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletInviteDto;
 import be.ucll.cloudnative.groep9.wallet.dto.GetWalletInviteDto;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.model.WalletInvite;
+import be.ucll.cloudnative.groep9.wallet.model.WalletInvite.Status;
 import be.ucll.cloudnative.groep9.wallet.repository.WalletInviteRepository;
 
 @Service
 @Validated
 public class WalletInviteService {
 
+    private final WalletService walletService;
     private final UserService userService;
     private final WalletInviteRepository walletInviteRepository;
 
-    public WalletInviteService(WalletInviteRepository walletInviteRepository, UserService userService) {
+    public WalletInviteService(WalletInviteRepository walletInviteRepository, UserService userService,
+            WalletService walletService) {
         this.walletInviteRepository = walletInviteRepository;
         this.userService = userService;
+        this.walletService = walletService;
     }
 
     public WalletInvite createWalletInvite(CreateWalletInviteDto walletInviteDto, String fromUserEmail) {
@@ -50,6 +54,21 @@ public class WalletInviteService {
                         userService.getUserById(invite.getFromUserId().toString()).getEmail(),
                         userService.getUserById(invite.getToUserId().toString()).getEmail()))
                 .toList();
+    }
+
+    public void acceptWalletInvite(String inviteId, String toUserEmail) {
+        WalletInvite walletInvite = walletInviteRepository.findFirstById(inviteId);
+        User toUser = userService.getUserByEmail(toUserEmail);
+        if (walletInvite.getToUserId().toString() != toUser.getId().toString()) {
+            throw new RuntimeException("User doesn't match invite user");
+        }
+        walletInvite.setStatus(Status.ACCEPTED);
+        walletService.addUserToWallet(walletInvite.getWalletId(), toUser.getEmail());
+        return;
+    }
+
+    public void denyWalletInvite(String inviteId, String toUserEmail) {
+
     }
 
 }
