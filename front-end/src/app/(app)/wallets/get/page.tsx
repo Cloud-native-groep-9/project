@@ -25,6 +25,7 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { toast } from "sonner";
 
 type WalletApiResponse = WalletWithBalance & {
   transactionIds?: string[];
@@ -155,18 +156,17 @@ function WalletDetailsContent() {
     }
   };
 
+  useEffect(() => {
+    if (error) {
+      toast.error(error);
+      setError(null);
+    }
+  }, [error]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background p-4 sm:p-8 flex items-center justify-center">
         <div className="text-muted-foreground">Loading wallet...</div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-background p-4 sm:p-8 flex items-center justify-center">
-        <div className="text-red-500">{error}</div>
       </div>
     );
   }
