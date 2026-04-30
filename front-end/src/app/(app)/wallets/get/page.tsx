@@ -15,6 +15,16 @@ import {
 import { api } from "@/lib/api";
 import { WalletWithBalance, TransactionWithDetails } from "@/lib/types";
 import { formatCurrency, formatDateShort } from "@/lib/formatting";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 type WalletApiResponse = WalletWithBalance & {
   transactionIds?: string[];
@@ -41,6 +51,10 @@ export default function WalletDetailsPage() {
 function WalletDetailsContent() {
   const params = useSearchParams();
   const walletId = params.get("id");
+
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviting, setInviting] = useState(false);
 
   const [wallet, setWallet] = useState<WalletWithBalance | null>(null);
   const [transactions, setTransactions] = useState<TransactionWithDetails[]>(
@@ -115,6 +129,32 @@ function WalletDetailsContent() {
     }
   }, [walletId]);
 
+  const handleInviteUser = async () => {
+    if (!walletId) return;
+
+    if (!inviteEmail.trim()) {
+      setError("Email is required");
+      return;
+    }
+
+    try {
+      setInviting(true);
+      setError(null);
+
+      await api.createWalletInvite({
+        walletId,
+        toUserEmail: inviteEmail.trim(),
+      });
+
+      setInviteEmail("");
+      setInviteOpen(false);
+    } catch (err: any) {
+      setError(err?.message || "Failed to send invite");
+    } finally {
+      setInviting(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background p-4 sm:p-8 flex items-center justify-center">
@@ -148,8 +188,46 @@ function WalletDetailsContent() {
           </Link>
 
           <Link href={`/transactions/create?id=${walletId}`}>
-            <Button>Add Transaction</Button>
+            <Button variant="outline">Add Transaction</Button>
           </Link>
+
+          <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline">Invite User</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Invite user to wallet</DialogTitle>
+                <DialogDescription>
+                  Enter the email address of the user you want to invite.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Email</label>
+                <Input
+                  type="email"
+                  placeholder="user@example.com"
+                  value={inviteEmail}
+                  onChange={(e) => setInviteEmail(e.target.value)}
+                  disabled={inviting}
+                />
+              </div>
+
+              <DialogFooter>
+                <Button
+                  variant="outline"
+                  onClick={() => setInviteOpen(false)}
+                  disabled={inviting}
+                >
+                  Cancel
+                </Button>
+                <Button onClick={handleInviteUser} disabled={inviting}>
+                  {inviting ? "Sending..." : "Send invite"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
 
         <div className="grid gap-6">

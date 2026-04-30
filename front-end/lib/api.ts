@@ -176,6 +176,25 @@ class ApiClient {
   async getCategories() {
     return this.request("/categories", { method: "GET" });
   }
+
+  async getMyWalletInvites() {
+    return this.request("/wallet/invites", { method: "GET" });
+  }
+
+  async createWalletInvite(data: { walletId: string; toUserEmail: string }) {
+    return this.request("/wallet/invites", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  }
+
+  async acceptWalletInvite(inviteId: string) {
+    return this.request(`/wallet/invites/${inviteId}/accept`, { method: "POST" });
+  }
+
+  async declineWalletInvite(inviteId: string) {
+    return this.request(`/wallet/invites/${inviteId}/decline`, { method: "POST" });
+  }
 }
 
 export const api = new ApiClient();
