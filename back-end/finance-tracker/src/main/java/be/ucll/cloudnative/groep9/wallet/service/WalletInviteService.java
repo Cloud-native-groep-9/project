@@ -12,6 +12,7 @@ import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletInviteDto;
 import be.ucll.cloudnative.groep9.wallet.dto.GetWalletInviteDto;
+import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.model.WalletInvite;
 import be.ucll.cloudnative.groep9.wallet.model.WalletInvite.Status;
@@ -35,6 +36,11 @@ public class WalletInviteService {
     public WalletInvite createWalletInvite(CreateWalletInviteDto walletInviteDto, String fromUserEmail) {
         User fromUser = userService.getUserByEmail(fromUserEmail);
         User toUser = userService.getUserByEmail(walletInviteDto.toUserEmail());
+        Wallet wallet = walletService.getWalletById(walletInviteDto.walletId());
+
+        if (wallet.getUserIds().contains(toUser.getId())) {
+            throw new RuntimeException("This user has already been added to this wallet.");
+        }
 
         WalletInvite walletInvite = new WalletInvite(
                 new WalletId(UUID.fromString(walletInviteDto.walletId())),
@@ -80,6 +86,12 @@ public class WalletInviteService {
     public void acceptWalletInvite(String inviteId, String toUserEmail) {
         WalletInvite walletInvite = walletInviteRepository.findFirstById(inviteId);
         User toUser = userService.getUserByEmail(toUserEmail);
+        Wallet wallet = walletService.getWalletById(walletInvite.getWalletId().toString());
+
+        if (wallet.getUserIds().contains(toUser.getId())) {
+            throw new RuntimeException("You are already added to this wallet.");
+        }
+
         if (!walletInvite.getToUserId().toString().equals(toUser.getId().toString())) {
             throw new RuntimeException("User doesn't match invite user");
         }
