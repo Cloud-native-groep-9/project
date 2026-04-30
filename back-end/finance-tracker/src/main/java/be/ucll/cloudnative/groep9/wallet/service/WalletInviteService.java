@@ -12,6 +12,7 @@ import com.azure.cosmos.implementation.NotFoundException;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletInviteDto;
+import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.model.WalletInvite;
 import be.ucll.cloudnative.groep9.wallet.repository.WalletInviteRepository;
 
@@ -29,10 +30,13 @@ public class WalletInviteService {
 
     public WalletInvite createWalletInvite(CreateWalletInviteDto walletInviteDto, String fromUserEmail) {
         User fromUser = userService.getUserByEmail(fromUserEmail);
+        User toUser = userService.getUserByEmail(walletInviteDto.toUserEmail());
 
-        WalletInvite walletInvite = new WalletInvite(walletInviteDto.walletId(),
+        WalletInvite walletInvite = new WalletInvite(
+                new WalletId(UUID.fromString(walletInviteDto.walletId())),
                 new UserId(UUID.fromString(fromUser.getId())),
-                walletInviteDto.toUserId());
+                new UserId(UUID.fromString(toUser.getId())));
+
         return walletInviteRepository.save(walletInvite);
     }
 
