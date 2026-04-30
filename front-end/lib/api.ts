@@ -176,6 +176,10 @@ class ApiClient {
   async getCategories() {
     return this.request("/categories", { method: "GET" });
   }
+
+  async getMyWalletInvites() {
+    return this.request("/wallet/invites", { method: "GET" });
+  }
 }
 
 export const api = new ApiClient();
