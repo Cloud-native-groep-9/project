@@ -116,8 +116,10 @@ export default function WalletInvitesPage() {
               </div>
 
               <div className="flex gap-3">
-                <Button className="flex-1">Accept</Button>
-                <Button variant="outline" className="flex-1">
+                <Button variant="secondary" className="flex-1">
+                  Accept
+                </Button>
+                <Button variant="destructive" className="flex-1">
                   Decline
                 </Button>
               </div>
