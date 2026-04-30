@@ -33,6 +33,12 @@ export default function WalletInvitesPage() {
     };
 
     loadInvites();
+
+    const interval = setInterval(loadInvites, 10000);
+
+    return () => {
+      clearInterval(interval);
+    };
   }, []);
 
   if (loading) {
