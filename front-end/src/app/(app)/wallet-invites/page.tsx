@@ -18,9 +18,10 @@ export default function WalletInvitesPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    setLoading(true);
+
     const loadInvites = async () => {
       try {
-        setLoading(true);
         setError(null);
 
         const result = await api.getMyWalletInvites();
