@@ -91,20 +91,17 @@ public class WalletService {
                 .map(userService::getUserById)
                 .toList();
 
-        List<Transaction> transactions = wallet.getTransactionIds().stream()
-                .map(transactionId -> {
-                    try {
-                        return transactionService.getTransactionById(transactionId);
-                    } catch (Exception e) {
-                        throw new RuntimeException(e.getMessage());
-                    }
-                })
-                .toList();
-
+        List<Transaction> transactions = new java.util.ArrayList<>();
+        for (String transactionId : wallet.getTransactionIds()) {
+            try {
+                transactions.add(transactionService.getTransactionById(transactionId));
+            } catch (NotFoundException e) {
+                // skip
+            }
+        }
         transactions.forEach(transaction -> transactionService.delete(transaction.getId()));
 
         userService.removeWalletFromUsers(id, users);
-        transactionService.removeWalletFromTransactions(id, transactions);
 
         walletRepository.deleteById(id, new PartitionKey(id));
 
