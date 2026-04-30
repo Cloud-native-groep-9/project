@@ -60,6 +60,23 @@ public class WalletInviteService {
                 .toList();
     }
 
+    public List<GetWalletInviteDto> getPendingWalletInvites(String userEmail) {
+        User user = userService.getUserByEmail(userEmail);
+
+        List<WalletInvite> walletInvites = walletInviteRepository.findAllByToUserIdAndStatus(user.getId(),
+                WalletInvite.Status.PENDING);
+
+        return walletInvites.stream()
+                .map(invite -> new GetWalletInviteDto(
+                        invite.getWalletId().toString(),
+                        userService.getUserById(invite.getFromUserId().toString()).getEmail(),
+                        userService.getUserById(invite.getToUserId().toString()).getEmail(),
+                        invite.getId().toString())
+
+                )
+                .toList();
+    }
+
     public void acceptWalletInvite(String inviteId, String toUserEmail) {
         WalletInvite walletInvite = walletInviteRepository.findFirstById(inviteId);
         User toUser = userService.getUserByEmail(toUserEmail);

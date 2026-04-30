@@ -58,8 +58,8 @@ public class WalletController {
     }
 
     @GetMapping("/invites")
-    public List<GetWalletInviteDto> getWalletInvites(Authentication authentication) {
-        return walletInviteService.getWalletInvites(authentication.getName());
+    public List<GetWalletInviteDto> getPendingWalletInvites(Authentication authentication) {
+        return walletInviteService.getPendingWalletInvites(authentication.getName());
     }
 
     @PostMapping("/invites")

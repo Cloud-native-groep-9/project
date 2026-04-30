@@ -13,5 +13,7 @@ public interface WalletInviteRepository extends CosmosRepository<WalletInvite, S
 
     public List<WalletInvite> findAllByToUserId(String toUserId);
 
+    public List<WalletInvite> findAllByToUserIdAndStatus(String toUserId, WalletInvite.Status status);
+
     public WalletInvite findFirstById(String WalletInviteId);
 }
