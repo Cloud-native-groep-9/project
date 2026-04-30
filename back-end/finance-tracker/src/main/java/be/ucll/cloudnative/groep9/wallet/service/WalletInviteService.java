@@ -2,6 +2,7 @@ package be.ucll.cloudnative.groep9.wallet.service;
 
 import be.ucll.cloudnative.groep9.user.service.UserService;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -9,6 +10,7 @@ import org.springframework.validation.annotation.Validated;
 import com.azure.cosmos.implementation.NotFoundException;
 
 import be.ucll.cloudnative.groep9.user.model.User;
+import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletInviteDto;
 import be.ucll.cloudnative.groep9.wallet.model.WalletInvite;
 import be.ucll.cloudnative.groep9.wallet.repository.WalletInviteRepository;
@@ -25,8 +27,11 @@ public class WalletInviteService {
         this.userService = userService;
     }
 
-    public WalletInvite createWalletInvite(CreateWalletInviteDto walletInviteDto) {
-        WalletInvite walletInvite = new WalletInvite(walletInviteDto.walletId(), walletInviteDto.fromUserId(),
+    public WalletInvite createWalletInvite(CreateWalletInviteDto walletInviteDto, String fromUserEmail) {
+        User fromUser = userService.getUserByEmail(fromUserEmail);
+
+        WalletInvite walletInvite = new WalletInvite(walletInviteDto.walletId(),
+                new UserId(UUID.fromString(fromUser.getId())),
                 walletInviteDto.toUserId());
         return walletInviteRepository.save(walletInvite);
     }
