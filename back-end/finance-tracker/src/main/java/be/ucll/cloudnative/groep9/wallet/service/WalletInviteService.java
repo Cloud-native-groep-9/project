@@ -7,11 +7,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import com.azure.cosmos.implementation.NotFoundException;
-
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletInviteDto;
+import be.ucll.cloudnative.groep9.wallet.dto.GetWalletInviteDto;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.model.WalletInvite;
 import be.ucll.cloudnative.groep9.wallet.repository.WalletInviteRepository;
@@ -40,13 +39,17 @@ public class WalletInviteService {
         return walletInviteRepository.save(walletInvite);
     }
 
-    public List<WalletInvite> getWalletInvites(String userEmail) {
+    public List<GetWalletInviteDto> getWalletInvites(String userEmail) {
         User user = userService.getUserByEmail(userEmail);
-        if (user == null) {
-            throw new NotFoundException("User does not exist.");
-        }
+
         List<WalletInvite> walletInvites = walletInviteRepository.findAllByToUserId(user.getId());
-        return walletInvites;
+
+        return walletInvites.stream()
+                .map(invite -> new GetWalletInviteDto(
+                        invite.getWalletId().toString(),
+                        userService.getUserById(invite.getFromUserId().toString()).getEmail(),
+                        userService.getUserById(invite.getToUserId().toString()).getEmail()))
+                .toList();
     }
 
 }
