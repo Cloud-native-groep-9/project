@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import be.ucll.cloudnative.groep9.user.dto.UserInput;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletInviteDto;
@@ -62,12 +63,22 @@ public class WalletInviteService {
     public void acceptWalletInvite(String inviteId, String toUserEmail) {
         WalletInvite walletInvite = walletInviteRepository.findFirstById(inviteId);
         User toUser = userService.getUserByEmail(toUserEmail);
-        if (walletInvite.getToUserId().toString() != toUser.getId().toString()) {
+        if (!walletInvite.getToUserId().toString().equals(toUser.getId().toString())) {
             throw new RuntimeException("User doesn't match invite user");
         }
+
         walletInvite.setStatus(Status.ACCEPTED);
         walletInviteRepository.save(walletInvite);
+
         walletService.addUserToWallet(walletInvite.getWalletId(), toUser.getEmail());
+
+        toUser.addWalletId(walletInvite.getWalletId().toString());
+        userService.updateUser(new UserInput(
+                toUser.getName(),
+                toUser.getEmail(),
+                toUser.getPassword(),
+                toUser.getWalletIds(),
+                toUser.getId()));
         return;
     }
 
