@@ -197,7 +197,7 @@ public class DbInitializer {
 
             // koppel transactions (optioneel maar correct design)
             primaryWallet.setTransactionIds(
-                    List.of(transaction1.getId(), transaction2.getId(), transaction3.getId(), transaction4.getId(),
+                    List.of(transaction1.getId(), transaction3.getId(), transaction4.getId(),
                             transaction5.getId(), transaction6.getId(), transaction7.getId(), transaction8.getId(),
                             transaction9.getId(), transaction11.getId(), transaction12.getId(), transaction13.getId(),
                             transaction14.getId()));
