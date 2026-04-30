@@ -26,6 +26,17 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 type WalletApiResponse = WalletWithBalance & {
   transactionIds?: string[];
@@ -157,6 +168,22 @@ function WalletDetailsContent() {
     }
   };
 
+  const handleDeleteWallet = async () => {
+    try {
+      if (!walletId) return;
+      setInviting(true);
+      await api.deleteWallet(walletId);
+      toast.success("Wallet deleted successfully");
+      setTimeout(() => {
+        window.location.href = "/wallets";
+      }, 500);
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to delete wallet");
+    } finally {
+      setInviting(false);
+    }
+  };
+
   useEffect(() => {
     if (error) {
       toast.error(error);
@@ -191,6 +218,30 @@ function WalletDetailsContent() {
           <Link href={`/transactions/create?id=${walletId}`}>
             <Button variant="outline">Add Transaction</Button>
           </Link>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive">Delete Wallet</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete wallet?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This action cannot be undone. The wallet will be permanently
+                  deleted.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleDeleteWallet}
+                  disabled={inviting}
+                >
+                  {inviting ? "Deleting..." : "Delete"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
 
           <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
             <DialogTrigger asChild>
