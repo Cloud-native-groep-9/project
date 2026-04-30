@@ -63,12 +63,20 @@ public class WalletInviteService {
             throw new RuntimeException("User doesn't match invite user");
         }
         walletInvite.setStatus(Status.ACCEPTED);
+        walletInviteRepository.save(walletInvite);
         walletService.addUserToWallet(walletInvite.getWalletId(), toUser.getEmail());
         return;
     }
 
-    public void denyWalletInvite(String inviteId, String toUserEmail) {
-
+    public void declineWalletInvite(String inviteId, String toUserEmail) {
+        WalletInvite walletInvite = walletInviteRepository.findFirstById(inviteId);
+        User toUser = userService.getUserByEmail(toUserEmail);
+        if (walletInvite.getToUserId().toString() != toUser.getId().toString()) {
+            throw new RuntimeException("User doesn't match invite user");
+        }
+        walletInvite.setStatus(Status.DECLINED);
+        walletInviteRepository.save(walletInvite);
+        return;
     }
 
 }
