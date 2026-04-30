@@ -188,12 +188,22 @@ class ApiClient {
     });
   }
 
-  async acceptWalletInvite(inviteId: string) {
-    return this.request(`/wallet/invites/${inviteId}/accept`, { method: "POST" });
+  async acceptWalletInvite(inviteId: string): Promise<{ message: string }> {
+    return this.request<{ message: string }>(
+      `/wallet/invites/${inviteId}/accept`,
+      {
+        method: "POST",
+      },
+    );
   }
 
-  async declineWalletInvite(inviteId: string) {
-    return this.request(`/wallet/invites/${inviteId}/decline`, { method: "POST" });
+  async declineWalletInvite(inviteId: string): Promise<{ message: string }> {
+    return this.request<{ message: string }>(
+      `/wallet/invites/${inviteId}/decline`,
+      {
+        method: "POST",
+      },
+    );
   }
 }
 
