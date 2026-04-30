@@ -189,11 +189,11 @@ class ApiClient {
   }
 
   async acceptWalletInvite(inviteId: string) {
-    return this.request(`/wallet/${inviteId}/accept`, { method: "POST" });
+    return this.request(`/wallet/invites/${inviteId}/accept`, { method: "POST" });
   }
 
   async declineWalletInvite(inviteId: string) {
-    return this.request(`/wallet/${inviteId}/decline`, { method: "POST" });
+    return this.request(`/wallet/invites/${inviteId}/decline`, { method: "POST" });
   }
 }
 
