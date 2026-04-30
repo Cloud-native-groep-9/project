@@ -111,20 +111,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const response: any = await api.register(name, email, password);
         const payload = response?.data ?? response;
 
-        if (payload?.token) {
-          const user = {
-            id: payload.userId ?? payload.user?.id,
-            name: payload.name ?? payload.user?.name,
-            email: payload.email ?? payload.user?.email,
-          };
+        if (!payload?.token) throw { message: "Invalid response from backend" };
 
-          localStorage.setItem("auth_token", payload.token);
-          localStorage.setItem("user", JSON.stringify(user));
-          setToken(payload.token);
-          setUser(user);
-        } else {
-          throw { message: "Invalid response from server" };
-        }
+        const user = {
+          id: payload.userId,
+          name: payload.name,
+          email: payload.email,
+        };
+
+        localStorage.setItem("auth_token", payload.token);
+        localStorage.setItem("user", JSON.stringify(user));
+        
+        setToken(payload.token);
+        setUser(user);
+
       } catch (err) {
         const apiError = err as ApiError;
         setError(apiError);
