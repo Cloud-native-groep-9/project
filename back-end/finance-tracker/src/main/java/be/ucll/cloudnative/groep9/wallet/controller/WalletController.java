@@ -74,7 +74,7 @@ public class WalletController {
         return ResponseEntity.ok("Successfully accepted wallet invite.");
     }
 
-    @PostMapping("/invites/{inviteId}/deny")
+    @PostMapping("/invites/{inviteId}/decline")
     public ResponseEntity<String> declineWalletInvite(@PathVariable String inviteId, Authentication authentication) {
         walletInviteService.declineWalletInvite(inviteId, authentication.getName());
         return ResponseEntity.ok("Successfully denied wallet invite.");
