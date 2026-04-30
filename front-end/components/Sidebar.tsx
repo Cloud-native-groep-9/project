@@ -9,6 +9,7 @@ const navigation = [
   { href: '/dashboard', label: 'Dashboard', icon: '📊' },
   { href: '/wallets', label: 'Wallets', icon: '💳' },
   { href: '/transactions', label: 'Transactions', icon: '💰' },
+  { href: '/wallet-invites', label: 'Pending invites', icon: '📩' },
 ];
 
 export function Sidebar() {
