@@ -75,13 +75,12 @@ export default function WalletInvitesPage() {
     try {
       setActionLoading(true);
 
-      if (actionType === "accept") {
-        await api.acceptWalletInvite(selectedInvite.walletInviteId);
-        toast.success("Wallet invite accepted");
-      } else {
-        await api.declineWalletInvite(selectedInvite.walletInviteId);
-        toast.success("Wallet invite declined");
-      }
+      const result =
+        actionType === "accept"
+          ? await api.acceptWalletInvite(selectedInvite.walletInviteId)
+          : await api.declineWalletInvite(selectedInvite.walletInviteId);
+
+      toast.success(result.message);
 
       setInvites((prev) =>
         prev.filter((x) => x.walletInviteId !== selectedInvite.walletInviteId),
