@@ -58,6 +58,10 @@ public class WalletInvite {
 
     }
 
+    public String getId() {
+        return id;
+    }
+
     public WalletId getWalletId() {
         return walletId;
     }
