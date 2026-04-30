@@ -208,6 +208,10 @@ class ApiClient {
       },
     );
   }
+
+  async deleteWallet(walletId: string) {
+    return this.request(`/wallet/delete?id=${walletId}`, { method: "DELETE" });
+  }
 }
 
 export const api = new ApiClient();
