@@ -83,12 +83,18 @@ public class WalletService {
         if (!walletRepository.existsById(id))
             throw new NotFoundException("Wallet not found");
 
-        final var wallets = userService.getUsersByWalletId(id);
-        final var transactions = transactionService.getTransactionsByWalletId(id);
-        walletRepository.deleteById(id, new PartitionKey(id));
+        Wallet wallet = walletRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Wallet not found"));
 
-        userService.removeWalletFromUsers(id, wallets);
+        List<User> users = wallet.getUserIds().stream()
+                .map(userService::getUserById)
+                .toList();
+
+        final var transactions = transactionService.getTransactionsByWalletId(id);
+        userService.removeWalletFromUsers(id, users);
         transactionService.removeWalletFromTransactions(id, transactions);
+
+        walletRepository.deleteById(id, new PartitionKey(id));
 
         return new WalletResponse(
                 "Wallet deleted successfully",
