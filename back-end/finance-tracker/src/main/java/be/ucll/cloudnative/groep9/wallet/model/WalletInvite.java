@@ -9,6 +9,7 @@ import com.azure.spring.data.cosmos.core.mapping.Container;
 import com.azure.spring.data.cosmos.core.mapping.PartitionKey;
 
 import be.ucll.cloudnative.groep9.user.model.UserId;
+import be.ucll.cloudnative.groep9.validation.DomainValidationException;
 import jakarta.validation.constraints.NotNull;
 
 @Container(containerName = "wallet_invites")
@@ -24,16 +25,16 @@ public class WalletInvite {
     @PartitionKey
     private String id;
 
-    @NotNull
+    @NotNull(message = "WalletId is required.")
     private WalletId walletId;
 
-    @NotNull
+    @NotNull(message = "From user id is required.")
     private UserId fromUserId;
 
-    @NotNull
+    @NotNull(message = "To user id is required.")
     private UserId toUserId;
 
-    @NotNull
+    @NotNull(message = "Status is required.")
     private Status status;
 
     public WalletInvite(WalletId walletId, UserId fromUserId, UserId toUserId) {
@@ -67,6 +68,8 @@ public class WalletInvite {
     }
 
     public void setWalletId(WalletId walletId) {
+        if (walletId == null)
+            throw new DomainValidationException("WalletId cannot be null");
         this.walletId = walletId;
     }
 
@@ -75,6 +78,10 @@ public class WalletInvite {
     }
 
     public void setFromUserId(UserId fromUserId) {
+        if (fromUserId == null)
+            throw new DomainValidationException("FromUserId cannot be null");
+        if (Objects.equals(fromUserId, this.toUserId))
+            throw new DomainValidationException("FromUserId cannot be the same as ToUserId");
         this.fromUserId = fromUserId;
     }
 
@@ -83,6 +90,10 @@ public class WalletInvite {
     }
 
     public void setToUserId(UserId toUserId) {
+        if (toUserId == null)
+            throw new DomainValidationException("ToUserId cannot be null");
+        if (Objects.equals(toUserId, this.fromUserId))
+            throw new DomainValidationException("ToUserId cannot be the same as FromUserId");
         this.toUserId = toUserId;
     }
 
@@ -91,6 +102,8 @@ public class WalletInvite {
     }
 
     public void setStatus(Status status) {
+        if (status == null)
+            throw new DomainValidationException("Status cannot be null");
         this.status = status;
     }
 
