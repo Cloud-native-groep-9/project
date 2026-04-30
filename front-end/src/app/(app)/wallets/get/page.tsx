@@ -188,7 +188,7 @@ function WalletDetailsContent() {
           </Link>
 
           <Link href={`/transactions/create?id=${walletId}`}>
-            <Button>Add Transaction</Button>
+            <Button variant="outline">Add Transaction</Button>
           </Link>
 
           <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
