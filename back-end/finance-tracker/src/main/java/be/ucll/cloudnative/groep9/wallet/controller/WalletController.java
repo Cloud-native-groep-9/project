@@ -2,6 +2,7 @@ package be.ucll.cloudnative.groep9.wallet.controller;
 
 import be.ucll.cloudnative.groep9.wallet.service.WalletInviteService;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -69,15 +70,17 @@ public class WalletController {
     }
 
     @PostMapping("/invites/{inviteId}/accept")
-    public ResponseEntity<String> acceptWalletInvite(@PathVariable String inviteId, Authentication authentication) {
+    public ResponseEntity<Map<String, String>> acceptWalletInvite(@PathVariable String inviteId,
+            Authentication authentication) {
         walletInviteService.acceptWalletInvite(inviteId, authentication.getName());
-        return ResponseEntity.ok("Successfully accepted wallet invite.");
+        return ResponseEntity.ok(Map.of("message", "Successfully accepted wallet invite."));
     }
 
-    @PostMapping("/invites/{inviteId}/deny")
-    public ResponseEntity<String> declineWalletInvite(@PathVariable String inviteId, Authentication authentication) {
+    @PostMapping("/invites/{inviteId}/decline")
+    public ResponseEntity<Map<String, String>> declineWalletInvite(@PathVariable String inviteId,
+            Authentication authentication) {
         walletInviteService.declineWalletInvite(inviteId, authentication.getName());
-        return ResponseEntity.ok("Successfully denied wallet invite.");
+        return ResponseEntity.ok(Map.of("message", "Successfully denied wallet invite."));
     }
 
 }

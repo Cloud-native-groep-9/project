@@ -15,6 +15,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { api } from "@/lib/api";
+import { toast } from "sonner";
 
 type WalletInvite = {
   walletInviteId: string;
@@ -29,7 +30,6 @@ type ActionType = "accept" | "decline" | null;
 export default function WalletInvitesPage() {
   const [invites, setInvites] = useState<WalletInvite[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const [selectedInvite, setSelectedInvite] = useState<WalletInvite | null>(
     null,
@@ -41,11 +41,9 @@ export default function WalletInvitesPage() {
     const loadInvites = async () => {
       try {
         const result = await api.getMyWalletInvites();
-        console.log(result);
         setInvites((result ?? []) as WalletInvite[]);
-        setError(null);
       } catch (err: any) {
-        setError(err?.message || "Failed to load wallet invites");
+        toast.error(err?.message || "Failed to load wallet invites");
       } finally {
         setLoading(false);
       }
@@ -76,20 +74,20 @@ export default function WalletInvitesPage() {
 
     try {
       setActionLoading(true);
-      setError(null);
 
-      if (actionType === "accept") {
-        await api.acceptWalletInvite(selectedInvite.walletInviteId);
-      } else {
-        await api.declineWalletInvite(selectedInvite.walletInviteId);
-      }
+      const result =
+        actionType === "accept"
+          ? await api.acceptWalletInvite(selectedInvite.walletInviteId)
+          : await api.declineWalletInvite(selectedInvite.walletInviteId);
+
+      toast.success(result.message);
 
       setInvites((prev) =>
         prev.filter((x) => x.walletInviteId !== selectedInvite.walletInviteId),
       );
       closeConfirm();
     } catch (err: any) {
-      setError(err?.message || "Failed to process invite action");
+      toast.error(err?.message || "Failed to process invite action");
     } finally {
       setActionLoading(false);
     }
@@ -122,19 +120,6 @@ export default function WalletInvitesPage() {
             Wallet Invites
           </h1>
           <p className="text-muted-foreground">Loading invites...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="p-6 bg-background min-h-screen">
-        <div className="max-w-6xl mx-auto">
-          <h1 className="text-3xl font-bold text-foreground mb-4">
-            Wallet Invites
-          </h1>
-          <p className="text-red-500">{error}</p>
         </div>
       </div>
     );
