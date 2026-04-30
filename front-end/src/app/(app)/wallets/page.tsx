@@ -40,7 +40,7 @@ export default function WalletsPage() {
   if (loading) {
     return (
       <div className="p-6 bg-background min-h-screen">
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           <h1 className="text-3xl font-bold text-foreground mb-4">
             My Wallets
           </h1>
@@ -53,7 +53,7 @@ export default function WalletsPage() {
   if (error) {
     return (
       <div className="p-6 bg-background min-h-screen">
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           <h1 className="text-3xl font-bold text-foreground mb-4">
             My Wallets
           </h1>
@@ -65,7 +65,7 @@ export default function WalletsPage() {
 
   return (
     <div className="p-6 bg-background min-h-screen">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold text-foreground">My Wallets</h1>
