@@ -39,8 +39,9 @@ public class UserController {
     }
 
     @PostMapping("/signup")
-    public User signup(@Valid @RequestBody UserInput userDto) {
-        return userService.signup(userDto);
+    public AuthenticationResponse signup(@Valid @RequestBody UserInput userDto) {
+        userService.signup(userDto);
+        return userService.authenticate(userDto.email(), userDto.password());
     }
 
     @GetMapping
