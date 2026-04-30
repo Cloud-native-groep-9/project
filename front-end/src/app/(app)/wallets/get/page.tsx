@@ -25,6 +25,7 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { toast } from "sonner";
 
 type WalletApiResponse = WalletWithBalance & {
   transactionIds?: string[];
@@ -129,7 +130,8 @@ function WalletDetailsContent() {
     }
   }, [walletId]);
 
-  const handleInviteUser = async () => {
+  const handleInviteUser = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (!walletId) return;
 
     if (!inviteEmail.trim()) {
@@ -155,18 +157,17 @@ function WalletDetailsContent() {
     }
   };
 
+  useEffect(() => {
+    if (error) {
+      toast.error(error);
+      setError(null);
+    }
+  }, [error]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background p-4 sm:p-8 flex items-center justify-center">
         <div className="text-muted-foreground">Loading wallet...</div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-background p-4 sm:p-8 flex items-center justify-center">
-        <div className="text-red-500">{error}</div>
       </div>
     );
   }
@@ -202,30 +203,35 @@ function WalletDetailsContent() {
                   Enter the email address of the user you want to invite.
                 </DialogDescription>
               </DialogHeader>
+              <form onSubmit={handleInviteUser} className="space-y-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Email</label>
+                  <Input
+                    type="email"
+                    placeholder="user@example.com"
+                    value={inviteEmail}
+                    onChange={(e) => setInviteEmail(e.target.value)}
+                    disabled={inviting}
+                  />
+                </div>
 
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Email</label>
-                <Input
-                  type="email"
-                  placeholder="user@example.com"
-                  value={inviteEmail}
-                  onChange={(e) => setInviteEmail(e.target.value)}
-                  disabled={inviting}
-                />
-              </div>
-
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onClick={() => setInviteOpen(false)}
-                  disabled={inviting}
-                >
-                  Cancel
-                </Button>
-                <Button onClick={handleInviteUser} disabled={inviting}>
-                  {inviting ? "Sending..." : "Send invite"}
-                </Button>
-              </DialogFooter>
+                <DialogFooter>
+                  <Button
+                    variant="outline"
+                    onClick={() => setInviteOpen(false)}
+                    disabled={inviting}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleInviteUser}
+                    disabled={inviting}
+                    type="submit"
+                  >
+                    {inviting ? "Sending..." : "Send invite"}
+                  </Button>
+                </DialogFooter>
+              </form>
             </DialogContent>
           </Dialog>
         </div>
