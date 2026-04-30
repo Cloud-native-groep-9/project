@@ -102,7 +102,7 @@ public class WalletInviteService {
     public void declineWalletInvite(String inviteId, String toUserEmail) {
         WalletInvite walletInvite = walletInviteRepository.findFirstById(inviteId);
         User toUser = userService.getUserByEmail(toUserEmail);
-        if (walletInvite.getToUserId().toString() != toUser.getId().toString()) {
+        if (!walletInvite.getToUserId().toString().equals(toUser.getId().toString())) {
             throw new RuntimeException("User doesn't match invite user");
         }
         walletInvite.setStatus(Status.DECLINED);
