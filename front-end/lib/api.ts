@@ -180,6 +180,13 @@ class ApiClient {
   async getMyWalletInvites() {
     return this.request("/wallet/invites", { method: "GET" });
   }
+
+  async createWalletInvite(data: { walletId: string; toUserEmail: string }) {
+    return this.request("/wallet/invites", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  }
 }
 
 export const api = new ApiClient();
