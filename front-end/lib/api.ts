@@ -187,6 +187,14 @@ class ApiClient {
       body: JSON.stringify(data),
     });
   }
+
+  async acceptWalletInvite(inviteId: string) {
+    return this.request(`/wallet/${inviteId}/accept`, { method: "POST" });
+  }
+
+  async declineWalletInvite(inviteId: string) {
+    return this.request(`/wallet/${inviteId}/decline`, { method: "POST" });
+  }
 }
 
 export const api = new ApiClient();
