@@ -4,9 +4,7 @@ import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 
 public record CreateWalletInviteDto(
-    WalletId walletId,
-    UserId fromUserId,
-    UserId toUserId
-) {
-    
+        WalletId walletId,
+        UserId toUserId) {
+
 }
