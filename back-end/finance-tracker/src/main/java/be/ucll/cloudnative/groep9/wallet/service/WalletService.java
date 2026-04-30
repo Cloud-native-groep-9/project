@@ -19,6 +19,7 @@ import be.ucll.cloudnative.groep9.validation.NotFoundException;
 import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletDto;
 import be.ucll.cloudnative.groep9.wallet.dto.WalletResponse;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
+import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
 
 @Service
@@ -122,5 +123,17 @@ public class WalletService {
         return new WalletResponse(
                 "Removed [" + amount + "] wallet(s) successfully.",
                 userId.toString());
+    }
+
+    public Wallet addUserToWallet(WalletId walletId, String userEmail) {
+        User user = userService.getUserByEmail(userEmail);
+        if (user == null) {
+            throw new NotFoundException("User does not exist");
+        }
+        Wallet wallet = walletRepository.findById(walletId.toString())
+                .orElseThrow(() -> new NotFoundException("Wallet does not exist"));
+
+        wallet.addUserId(user.getId());
+        return walletRepository.save(wallet);
     }
 }
