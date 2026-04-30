@@ -78,7 +78,10 @@ class ApiClient {
 
       const data = await response.json();
       return data;
-    } catch (error) {
+    } catch (error: any) {
+      if (error && typeof error === "object" && "message" in error) {
+        throw error;
+      }
       if (error instanceof Error) {
         throw {
           message: error.message,
