@@ -52,7 +52,10 @@ public class WalletInviteService {
                 .map(invite -> new GetWalletInviteDto(
                         invite.getWalletId().toString(),
                         userService.getUserById(invite.getFromUserId().toString()).getEmail(),
-                        userService.getUserById(invite.getToUserId().toString()).getEmail()))
+                        userService.getUserById(invite.getToUserId().toString()).getEmail(),
+                        invite.getId().toString())
+
+                )
                 .toList();
     }
 
