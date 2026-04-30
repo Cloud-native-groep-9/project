@@ -42,6 +42,15 @@ public class WalletInviteService {
             throw new RuntimeException("This user has already been added to this wallet.");
         }
 
+        List<GetWalletInviteDto> pendingInvites = getPendingWalletInvites(walletInviteDto.toUserEmail());
+
+        boolean inviteAlreadyExistsForWallet = pendingInvites.stream()
+                .anyMatch(invite -> invite.walletId().equals(walletInviteDto.walletId()));
+
+        if (inviteAlreadyExistsForWallet) {
+            throw new RuntimeException("This user already has a pending invite for this wallet.");
+        }
+
         WalletInvite walletInvite = new WalletInvite(
                 new WalletId(UUID.fromString(walletInviteDto.walletId())),
                 new UserId(UUID.fromString(fromUser.getId())),
