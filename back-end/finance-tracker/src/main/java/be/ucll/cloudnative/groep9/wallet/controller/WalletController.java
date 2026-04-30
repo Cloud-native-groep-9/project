@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import be.ucll.cloudnative.groep9.wallet.dto.ChangeBudgetDto;
 import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletDto;
 import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletInviteDto;
+import be.ucll.cloudnative.groep9.wallet.dto.GetWalletInviteDto;
 import be.ucll.cloudnative.groep9.wallet.dto.WalletResponse;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.model.WalletInvite;
@@ -55,7 +56,7 @@ public class WalletController {
     }
 
     @GetMapping("/invites")
-    public List<WalletInvite> getWalletInvites(Authentication authentication) {
+    public List<GetWalletInviteDto> getWalletInvites(Authentication authentication) {
         return walletInviteService.getWalletInvites(authentication.getName());
     }
 
