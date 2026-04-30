@@ -11,6 +11,7 @@ import org.springframework.validation.annotation.Validated;
 
 import com.azure.cosmos.models.PartitionKey;
 
+import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.transactions.service.TransactionService;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
@@ -90,7 +91,18 @@ public class WalletService {
                 .map(userService::getUserById)
                 .toList();
 
-        final var transactions = transactionService.getTransactionsByWalletId(id);
+        List<Transaction> transactions = wallet.getTransactionIds().stream()
+                .map(transactionId -> {
+                    try {
+                        return transactionService.getTransactionById(transactionId);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e.getMessage());
+                    }
+                })
+                .toList();
+
+        transactions.forEach(transaction -> transactionService.delete(transaction.getId()));
+
         userService.removeWalletFromUsers(id, users);
         transactionService.removeWalletFromTransactions(id, transactions);
 
