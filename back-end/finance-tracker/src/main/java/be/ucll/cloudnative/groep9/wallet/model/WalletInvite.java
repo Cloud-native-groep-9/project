@@ -22,7 +22,7 @@ public class WalletInvite {
 
     @Id
     @PartitionKey
-    private WalletInviteId id;
+    private String id;
 
     @NotNull
     private WalletId walletId;
@@ -37,7 +37,7 @@ public class WalletInvite {
     private Status status;
 
     public WalletInvite(WalletId walletId, UserId fromUserId, UserId toUserId) {
-        this.id = new WalletInviteId();
+        this.id = new WalletInviteId().toString();
         setWalletId(walletId);
         setFromUserId(fromUserId);
         setToUserId(toUserId);
@@ -46,7 +46,7 @@ public class WalletInvite {
 
     @PersistenceCreator
     WalletInvite(WalletInviteId id, WalletId walletId, UserId fromUserId, UserId toUserId, Status status) {
-        this.id = id;
+        this.id = id.toString();
 
         setWalletId(walletId);
         setFromUserId(fromUserId);
