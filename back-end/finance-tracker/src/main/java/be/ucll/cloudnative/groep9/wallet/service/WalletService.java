@@ -78,6 +78,10 @@ public class WalletService {
         return wallet;
     }
 
+    public void deleteById(String id) {
+        walletRepository.deleteById(id, new PartitionKey(id));
+    }
+
     @Transactional
     public WalletResponse delete(String id) {
         final var wallet = getWalletById(id);
@@ -89,11 +93,23 @@ public class WalletService {
         userService.removeWalletFromUsers(walletId, users);
         transactionService.removeTransactions(transactions);
 
-        walletRepository.deleteById(walletId, new PartitionKey(walletId));
+        deleteById(walletId);
 
         return new WalletResponse(
                 "Wallet deleted successfully",
                 walletId);
+    }
+
+    public void handleWalletOnUserDelete(Wallet wallet, String userId) {
+        wallet.removeUserId(userId);
+
+        if (wallet.getUserIds().isEmpty()) {
+            final var transactions = transactionService.getTransactionsByWalletId(wallet.getId());
+            transactionService.removeTransactions(transactions);
+            deleteById(wallet.getId());
+        } else {
+            removeUserFromWallets(userId, List.of(wallet));
+        }
     }
 
     public List<Wallet> getWalletsByTransactionId(String transactionId) {

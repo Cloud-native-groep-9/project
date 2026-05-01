@@ -15,6 +15,7 @@ import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
 import be.ucll.cloudnative.groep9.validation.BusinessException;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
+import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
 import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import jakarta.validation.Valid;
@@ -82,6 +83,10 @@ public class TransactionService {
         return transactionRepository.save(transaction);
     }
 
+    public void deleteById(String id) {
+        transactionRepository.deleteById(id, new PartitionKey(id));
+    }
+
     @Transactional
     public TransactionResponse delete(String id) {
         final var transaction = getById(id);
@@ -91,15 +96,19 @@ public class TransactionService {
 
         walletService.removeTransactionFromWallets(transactionId, wallets);
 
-        transactionRepository.deleteById(transactionId, new PartitionKey(transactionId));
+        deleteById(transactionId);
 
         return new TransactionResponse(
                 "Transaction deleted successfully",
-                transactionId.toString());
+                transactionId);
     }
 
     public List<Transaction> getTransactionsByWalletId(String walletId) {
         return transactionRepository.findByWalletIdsContaining(walletId);
+    }
+
+    public List<Transaction> getTransactionsByWallets(List<Wallet> wallets) {
+        return transactionRepository.findByWalletIdsContainingAny(wallets);
     }
 
     public TransactionResponse removeWalletFromTransactions(String walletId, List<Transaction> transactions) {
@@ -110,7 +119,7 @@ public class TransactionService {
 
         return new TransactionResponse(
                 "Removed [" + amount + "] transaction(s) successfully.",
-                walletId.toString());
+                walletId);
     }
 
     public TransactionResponse removeTransactions(List<Transaction> transactions) {
