@@ -110,4 +110,9 @@ public class TransactionService {
                 "Removed [" + amount + "] transaction(s) successfully.",
                 walletId.toString());
     }
+
+    public Transaction getTransactionById(String id) {
+        return transactionRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Transaction not found"));
+    }
 }

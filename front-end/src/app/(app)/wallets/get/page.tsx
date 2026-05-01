@@ -26,6 +26,17 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 type WalletApiResponse = WalletWithBalance & {
   transactionIds?: string[];
@@ -157,6 +168,22 @@ function WalletDetailsContent() {
     }
   };
 
+  const handleDeleteWallet = async () => {
+    try {
+      if (!walletId) return;
+      setInviting(true);
+      await api.deleteWallet(walletId);
+      toast.success("Wallet deleted successfully");
+      setTimeout(() => {
+        window.location.href = "/wallets";
+      }, 500);
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to delete wallet");
+    } finally {
+      setInviting(false);
+    }
+  };
+
   useEffect(() => {
     if (error) {
       toast.error(error);
@@ -181,59 +208,85 @@ function WalletDetailsContent() {
   }
 
   return (
-    <div className="min-h-screen bg-background p-4 sm:p-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="space-x-2">
-          <Link href="/wallets">
-            <Button className="mb-6">Back to Wallets</Button>
-          </Link>
+    <div className="min-h-screen bg-background p-6 sm:p-8">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex justify-between">
+          <div className="space-x-2 ">
+            <Link href="/wallets">
+              <Button className="mb-6">Back to Wallets</Button>
+            </Link>
 
-          <Link href={`/transactions/create?id=${walletId}`}>
-            <Button variant="outline">Add Transaction</Button>
-          </Link>
+            <Link href={`/transactions/create?id=${walletId}`}>
+              <Button variant="outline">Add Transaction</Button>
+            </Link>
 
-          <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline">Invite User</Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Invite user to wallet</DialogTitle>
-                <DialogDescription>
-                  Enter the email address of the user you want to invite.
-                </DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleInviteUser} className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Email</label>
-                  <Input
-                    type="email"
-                    placeholder="user@example.com"
-                    value={inviteEmail}
-                    onChange={(e) => setInviteEmail(e.target.value)}
-                    disabled={inviting}
-                  />
-                </div>
+            <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline">Invite User</Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Invite user to wallet</DialogTitle>
+                  <DialogDescription>
+                    Enter the email address of the user you want to invite.
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleInviteUser} className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Email</label>
+                    <Input
+                      type="email"
+                      placeholder="user@example.com"
+                      value={inviteEmail}
+                      onChange={(e) => setInviteEmail(e.target.value)}
+                      disabled={inviting}
+                    />
+                  </div>
 
-                <DialogFooter>
-                  <Button
-                    variant="outline"
-                    onClick={() => setInviteOpen(false)}
-                    disabled={inviting}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={handleInviteUser}
-                    disabled={inviting}
-                    type="submit"
-                  >
-                    {inviting ? "Sending..." : "Send invite"}
-                  </Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
+                  <DialogFooter>
+                    <Button
+                      variant="outline"
+                      onClick={() => setInviteOpen(false)}
+                      disabled={inviting}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={handleInviteUser}
+                      disabled={inviting}
+                      type="submit"
+                    >
+                      {inviting ? "Sending..." : "Send invite"}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive">Delete Wallet</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete wallet?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This action cannot be undone. The wallet will be permanently
+                  deleted.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleDeleteWallet}
+                  disabled={inviting}
+                >
+                  {inviting ? "Deleting..." : "Delete"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
 
         <div className="grid gap-6">

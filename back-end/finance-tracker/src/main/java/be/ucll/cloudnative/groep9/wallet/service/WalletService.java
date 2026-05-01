@@ -11,6 +11,7 @@ import org.springframework.validation.annotation.Validated;
 
 import com.azure.cosmos.models.PartitionKey;
 
+import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.transactions.service.TransactionService;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
@@ -83,12 +84,26 @@ public class WalletService {
         if (!walletRepository.existsById(id))
             throw new NotFoundException("Wallet not found");
 
-        final var wallets = userService.getUsersByWalletId(id);
-        final var transactions = transactionService.getTransactionsByWalletId(id);
-        walletRepository.deleteById(id, new PartitionKey(id));
+        Wallet wallet = walletRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Wallet not found"));
 
-        userService.removeWalletFromUsers(id, wallets);
-        transactionService.removeWalletFromTransactions(id, transactions);
+        List<User> users = wallet.getUserIds().stream()
+                .map(userService::getUserById)
+                .toList();
+
+        List<Transaction> transactions = new java.util.ArrayList<>();
+        for (String transactionId : wallet.getTransactionIds()) {
+            try {
+                transactions.add(transactionService.getTransactionById(transactionId));
+            } catch (NotFoundException e) {
+                // skip
+            }
+        }
+        transactions.forEach(transaction -> transactionService.delete(transaction.getId()));
+
+        userService.removeWalletFromUsers(id, users);
+
+        walletRepository.deleteById(id, new PartitionKey(id));
 
         return new WalletResponse(
                 "Wallet deleted successfully",
