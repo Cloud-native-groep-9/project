@@ -23,8 +23,10 @@ import org.springframework.security.core.Authentication;
 
 import com.azure.cosmos.models.PartitionKey;
 
+import be.ucll.cloudnative.groep9.transactions.model.TransactionId;
 import be.ucll.cloudnative.groep9.transactions.service.TransactionService;
 import be.ucll.cloudnative.groep9.user.model.User;
+import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
 import be.ucll.cloudnative.groep9.user.service.UserService;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
@@ -54,6 +56,7 @@ public class WalletServiceTest {
 
     @BeforeEach
     void init() {
+        walletRepository.deleteAll();
         wallet = new Wallet("Main wallet");
         walletRepository.save(wallet);
     }
@@ -80,11 +83,18 @@ public class WalletServiceTest {
     }
 
     @Test
-    void given_existing_walletId_when_deleteWalletById_then_wallet_is_deleted() {
+    void given_existing_walletId_when_deleteWalletById_then_wallet_and_links_are_deleted() {
         // given
         final var walletId = wallet.getId();
+        final var userId = new UserId().toString();
+        final var transactionId = new TransactionId().toString();
 
+        wallet.setUserIds(List.of(userId));
+        wallet.setTransactionIds(List.of(transactionId));
+
+        when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
         when(walletRepository.existsById(walletId)).thenReturn(true);
+
         when(userService.getUsersByWalletId(walletId)).thenReturn(List.of());
         when(transactionService.getTransactionsByWalletId(walletId)).thenReturn(List.of());
 
@@ -93,10 +103,14 @@ public class WalletServiceTest {
 
         // then
         assertThat(response.message()).isEqualTo("Wallet deleted successfully");
-        verify(walletRepository).existsById(walletId);
-        verify(walletRepository).deleteById(walletId, new PartitionKey(walletId));
-        verify(userService).removeWalletFromUsers(eq(walletId), any());
-        verify(transactionService).removeWalletFromTransactions(eq(walletId), any());
+        verify(walletRepository).deleteById(eq(walletId), any(PartitionKey.class));
+
+        verify(userService).deleteUsers(userId);
+        verify(transactionService).deleteTransactions(transactionId);
+
+        when(walletRepository.findById(walletId)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> walletService.getWalletById(walletId))
+                .isInstanceOf(NotFoundException.class);
     }
 
     @Test
