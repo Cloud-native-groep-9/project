@@ -40,7 +40,7 @@ public class WalletController {
 
     @GetMapping("/id")
     public Wallet getWalletById(@RequestParam String id) {
-        return walletService.getById(id);
+        return walletService.getWalletById(id);
     }
 
     @DeleteMapping("/delete")

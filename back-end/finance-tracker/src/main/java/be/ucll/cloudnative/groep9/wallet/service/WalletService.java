@@ -35,27 +35,27 @@ public class WalletService {
         this.transactionService = transactionService;
     }
 
-    public Wallet getById(String id) {
+    public Wallet getWalletById(String id) {
         return walletRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Wallet not found: " + id));
     }
 
-    public Wallet getByName(String name) {
+    public Wallet getWalletByName(String name) {
         return walletRepository.findByName(name)
                 .orElseThrow(() -> new NotFoundException("Wallet not found: " + name));
     }
 
     @Transactional
     public Wallet changeBudget(String id, BigDecimal budget) {
-        final var wallet = getById(id);
+        final var wallet = getWalletById(id);
         wallet.setBudget(budget);
         return walletRepository.save(wallet);
     }
 
     @Transactional
     public Wallet addUserToWallet(String walletId, String userEmail) {
-        final var user = userService.getByEmail(userEmail);
-        final var wallet = getById(walletId);
+        final var user = userService.getUserByEmail(userEmail);
+        final var wallet = getWalletById(walletId);
         wallet.addUserId(user.getId());
         return walletRepository.save(wallet);
     }
@@ -63,7 +63,7 @@ public class WalletService {
     @Transactional
     public Wallet createWallet(CreateWalletDto dto, Authentication authentication) {
         final var email = authentication.getName();
-        final var user = userService.getByEmail(email);
+        final var user = userService.getUserByEmail(email);
 
         final var wallet = new Wallet(dto.name());
 
@@ -83,7 +83,7 @@ public class WalletService {
 
     @Transactional
     public WalletResponse delete(String id) {
-        final var wallet = getById(id);
+        final var wallet = getWalletById(id);
         final var walletId = wallet.getId();
 
         final var users = userService.getUsersByWalletId(walletId);

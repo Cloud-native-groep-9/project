@@ -58,12 +58,12 @@ public class UserService {
         return userRepository.findByName(name);
     }
 
-    public User getById(String id) {
+    public User getUserById(String id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("User not found: " + id));
     }
 
-    public User getByEmail(String email) {
+    public User getUserByEmail(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("User not found: " + email));
     }
@@ -118,7 +118,7 @@ public class UserService {
     }
 
     public List<Wallet> getWalletsByUserEmail(String email) {
-        final var user = getByEmail(email);
+        final var user = getUserByEmail(email);
         return walletService.getWalletsByUserId(user.getId());
     }
 
@@ -133,7 +133,7 @@ public class UserService {
 
     @Transactional
     public UserResponse delete(String id) {
-        final var user = getById(id);
+        final var user = getUserById(id);
         final var userId = user.getId();
 
         final var wallets = walletService.getWalletsByUserId(userId);

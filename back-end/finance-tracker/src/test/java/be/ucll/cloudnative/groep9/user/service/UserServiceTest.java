@@ -77,7 +77,7 @@ public class UserServiceTest {
     void given_existing_userId_when_getUserById_then_user_is_returned() {
         // given + when
         when(userRepository.findById(userId.toString())).thenReturn(Optional.of(user));
-        User foundUser = userService.getById(userId.toString());
+        User foundUser = userService.getUserById(userId.toString());
 
         // then
         assertThat(foundUser).isEqualTo(user);
@@ -90,7 +90,7 @@ public class UserServiceTest {
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
         // when + then
-        assertThatThrownBy(() -> userService.getById(userId)).isInstanceOf(NotFoundException.class)
+        assertThatThrownBy(() -> userService.getUserById(userId)).isInstanceOf(NotFoundException.class)
                 .hasMessage("User not found: " + userId);
         verify(userRepository).findById(userId);
     }
@@ -113,7 +113,7 @@ public class UserServiceTest {
     void given_existing_email_when_getUserByEmail_then_user_is_returned() {
         // given + when
         when(userRepository.findByEmail("raf@cloudnative.com")).thenReturn(Optional.of(user));
-        User foundUser = userService.getByEmail("raf@cloudnative.com");
+        User foundUser = userService.getUserByEmail("raf@cloudnative.com");
 
         // then
         assertThat(foundUser).isEqualTo(user);
@@ -126,7 +126,7 @@ public class UserServiceTest {
         when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
 
         // when + then
-        assertThatThrownBy(() -> userService.getByEmail(email)).isInstanceOf(NotFoundException.class)
+        assertThatThrownBy(() -> userService.getUserByEmail(email)).isInstanceOf(NotFoundException.class)
                 .hasMessage("User not found: " + email);
         verify(userRepository).findByEmail(email);
     }
