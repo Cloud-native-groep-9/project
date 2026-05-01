@@ -25,7 +25,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.azure.cosmos.models.PartitionKey;
 
 import be.ucll.cloudnative.groep9.transactions.dto.TransactionInput;
-import be.ucll.cloudnative.groep9.transactions.dto.TransactionResponse;
 import be.ucll.cloudnative.groep9.transactions.model.Category;
 import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
@@ -208,32 +207,49 @@ public class TransactionServiceTest {
     }
 
     @Test
-    void given_existing_transactionId_when_delete_then_transaction_is_deleted_and_response_is_returned() {
+    void given_transaction_with_wallets_when_delete_then_all_relations_removed() {
         // given
-        when(transactionRepository.existsById(transactionId.toString())).thenReturn(true);
-        when(walletService.getWalletsByTransactionId(transactionId.toString())).thenReturn(List.of());
+        final var wallet1 = new Wallet("Wallet 1");
+        final var wallet2 = new Wallet("Wallet 2");
+
+        when(transactionRepository.findById(transactionId)).thenReturn(Optional.of(transaction));
+        when(walletService.getWalletsByTransactionId(transactionId)).thenReturn(List.of(wallet1, wallet2));
 
         // when
-        TransactionResponse response = transactionService.delete(transactionId.toString());
+        final var response = transactionService.delete(transactionId);
 
         // then
         assertThat(response.message()).isEqualTo("Transaction deleted successfully");
-        assertThat(response.transactionId()).isEqualTo(transactionId.toString());
-
-        verify(transactionRepository).existsById(transactionId.toString());
-        verify(transactionRepository).deleteById(eq(transactionId.toString()), any(PartitionKey.class));
-        verify(walletService).removeTransactionFromWallets(eq(transactionId.toString()), any());
+        verify(walletService).removeTransactionFromWallets(transactionId, List.of(wallet1, wallet2));
+        verify(transactionRepository).deleteById(eq(transactionId), any(PartitionKey.class));
     }
 
     @Test
-    void given_non_existing_transactionId_when_delete_then_not_found_exception_is_thrown() {
-        // given = when
-        when(transactionRepository.existsById(transactionId.toString())).thenReturn(false);
+    void given_transaction_with_no_wallets_when_delete_then_only_transaction_deleted() {
+        // given
+        transaction.setWalletIds(List.of());
+
+        when(transactionRepository.findById(transactionId)).thenReturn(Optional.of(transaction));
+        when(walletService.getWalletsByTransactionId(transactionId)).thenReturn(List.of());
+
+        // when
+        final var response = transactionService.delete(transactionId);
 
         // then
-        assertThatThrownBy(() -> transactionService.delete(transactionId.toString()))
-                .isInstanceOf(NotFoundException.class).hasMessage("Transaction not found");
-        verify(transactionRepository).existsById(transactionId.toString());
-        verify(transactionRepository, never()).deleteById(any());
+        assertThat(response.message()).isEqualTo("Transaction deleted successfully");
+        verify(walletService).removeTransactionFromWallets(transactionId, List.of());
+        verify(transactionRepository).deleteById(eq(transactionId), any(PartitionKey.class));
+    }
+
+    @Test
+    void given_non_existing_transactionId_when_delete_then_exception_is_thrown() {
+        // given
+        final var transactionId = "non-existing-id";
+        when(transactionRepository.findById(transactionId)).thenReturn(Optional.empty());
+
+        // then
+        assertThatThrownBy(() -> transactionService.delete(transactionId))
+                .isInstanceOf(NotFoundException.class);
+        verify(transactionRepository).findById(transactionId);
     }
 }
