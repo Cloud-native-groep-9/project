@@ -71,18 +71,15 @@ public class WalletInviteService {
 
     public List<GetWalletInviteDto> getWalletInvites(String userEmail) {
         final var user = userService.getUserByEmail(userEmail);
-        return walletInviteRepository.findAllByToUserId(user.getId())
-                .stream()
-                .map(this::toDto)
-                .toList();
+        final var invites = walletInviteRepository.findAllByToUserId(user.getId());
+        return invites.stream().map(invite -> toDto(invite)).toList();
     }
 
     public List<GetWalletInviteDto> getPendingWalletInvites(String userEmail) {
         final var user = userService.getUserByEmail(userEmail);
-        return walletInviteRepository.findAllByToUserIdAndStatus(user.getId(), WalletInvite.Status.PENDING)
-                .stream()
-                .map(this::toDto)
-                .toList();
+        final var invites = walletInviteRepository.findAllByToUserIdAndStatus(user.getId(),
+                WalletInvite.Status.PENDING);
+        return invites.stream().map(invite -> toDto(invite)).toList();
     }
 
     public void acceptWalletInvite(String inviteId, String toUserEmail) {
