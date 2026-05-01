@@ -127,7 +127,7 @@ public class UserService {
         return transactionService.getTransactionsByWallets(wallets);
     }
 
-    public void deleteById(String id) {
+    private void deleteById(String id) {
         userRepository.deleteById(id, new PartitionKey(id));
     }
 

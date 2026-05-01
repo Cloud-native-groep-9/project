@@ -84,7 +84,7 @@ public class TransactionService {
         return transactionRepository.save(transaction);
     }
 
-    public void deleteById(String id) {
+    private void deleteById(String id) {
         transactionRepository.deleteById(id, new PartitionKey(id));
     }
 
