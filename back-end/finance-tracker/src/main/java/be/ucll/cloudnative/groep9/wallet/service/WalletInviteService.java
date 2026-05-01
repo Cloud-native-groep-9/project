@@ -1,18 +1,17 @@
 package be.ucll.cloudnative.groep9.wallet.service;
 
-import be.ucll.cloudnative.groep9.user.service.UserService;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import be.ucll.cloudnative.groep9.user.dto.UserInput;
-import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.model.UserId;
+import be.ucll.cloudnative.groep9.user.service.UserService;
+import be.ucll.cloudnative.groep9.validation.BusinessException;
+import be.ucll.cloudnative.groep9.validation.NotFoundException;
 import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletInviteDto;
 import be.ucll.cloudnative.groep9.wallet.dto.GetWalletInviteDto;
-import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.model.WalletInvite;
 import be.ucll.cloudnative.groep9.wallet.model.WalletInvite.Status;
@@ -33,102 +32,82 @@ public class WalletInviteService {
         this.walletService = walletService;
     }
 
-    public WalletInvite createWalletInvite(CreateWalletInviteDto walletInviteDto, String fromUserEmail) {
-        User fromUser = userService.getUserByEmail(fromUserEmail);
-        User toUser = userService.getUserByEmail(walletInviteDto.toUserEmail());
-        Wallet wallet = walletService.getWalletById(walletInviteDto.walletId());
+    public WalletInvite getById(String id) {
+        return walletInviteRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("WalletInvite not found: " + id));
+    }
 
-        if (wallet.getUserIds().contains(toUser.getId())) {
-            throw new RuntimeException("This user has already been added to this wallet.");
-        }
+    public WalletInvite createWalletInvite(CreateWalletInviteDto dto, String fromUserEmail) {
+        final var fromUser = userService.getUserByEmail(fromUserEmail);
+        final var toUser = userService.getUserByEmail(dto.toUserEmail());
+        final var wallet = walletService.getWalletById(dto.walletId());
 
-        List<GetWalletInviteDto> pendingInvites = getPendingWalletInvites(walletInviteDto.toUserEmail());
+        if (wallet.getUserIds().contains(toUser.getId()))
+            throw new BusinessException("This user has already been added to this wallet.");
 
-        boolean inviteAlreadyExistsForWallet = pendingInvites.stream()
-                .anyMatch(invite -> invite.walletId().equals(walletInviteDto.walletId()));
+        final var alreadyInvited = walletInviteRepository
+                .findAllByToUserIdAndStatus(toUser.getId(), WalletInvite.Status.PENDING)
+                .stream()
+                .anyMatch(invite -> invite.getWalletId().toString().equals(dto.walletId()));
 
-        if (inviteAlreadyExistsForWallet) {
-            throw new RuntimeException("This user already has a pending invite for this wallet.");
-        }
+        if (alreadyInvited)
+            throw new BusinessException("This user already has a pending invite for this wallet.");
 
-        WalletInvite walletInvite = new WalletInvite(
-                new WalletId(UUID.fromString(walletInviteDto.walletId())),
+        return walletInviteRepository.save(new WalletInvite(
+                new WalletId(UUID.fromString(dto.walletId())),
                 new UserId(UUID.fromString(fromUser.getId())),
-                new UserId(UUID.fromString(toUser.getId())));
+                new UserId(UUID.fromString(toUser.getId()))));
+    }
 
-        return walletInviteRepository.save(walletInvite);
+    private GetWalletInviteDto toDto(WalletInvite invite) {
+        final var fromEmail = userService.getUserById(invite.getFromUserId().toString()).getEmail();
+        final var toEmail = userService.getUserById(invite.getToUserId().toString()).getEmail();
+        return new GetWalletInviteDto(
+                invite.getWalletId().toString(),
+                fromEmail,
+                toEmail,
+                invite.getId().toString());
     }
 
     public List<GetWalletInviteDto> getWalletInvites(String userEmail) {
-        User user = userService.getUserByEmail(userEmail);
-
-        List<WalletInvite> walletInvites = walletInviteRepository.findAllByToUserId(user.getId());
-
-        return walletInvites.stream()
-                .map(invite -> new GetWalletInviteDto(
-                        invite.getWalletId().toString(),
-                        userService.getUserById(invite.getFromUserId().toString()).getEmail(),
-                        userService.getUserById(invite.getToUserId().toString()).getEmail(),
-                        invite.getId().toString())
-
-                )
-                .toList();
+        final var user = userService.getUserByEmail(userEmail);
+        final var invites = walletInviteRepository.findAllByToUserId(user.getId());
+        return invites.stream().map(invite -> toDto(invite)).toList();
     }
 
     public List<GetWalletInviteDto> getPendingWalletInvites(String userEmail) {
-        User user = userService.getUserByEmail(userEmail);
-
-        List<WalletInvite> walletInvites = walletInviteRepository.findAllByToUserIdAndStatus(user.getId(),
+        final var user = userService.getUserByEmail(userEmail);
+        final var invites = walletInviteRepository.findAllByToUserIdAndStatus(user.getId(),
                 WalletInvite.Status.PENDING);
-
-        return walletInvites.stream()
-                .map(invite -> new GetWalletInviteDto(
-                        invite.getWalletId().toString(),
-                        userService.getUserById(invite.getFromUserId().toString()).getEmail(),
-                        userService.getUserById(invite.getToUserId().toString()).getEmail(),
-                        invite.getId().toString())
-
-                )
-                .toList();
+        return invites.stream().map(invite -> toDto(invite)).toList();
     }
 
     public void acceptWalletInvite(String inviteId, String toUserEmail) {
-        WalletInvite walletInvite = walletInviteRepository.findFirstById(inviteId);
-        User toUser = userService.getUserByEmail(toUserEmail);
-        Wallet wallet = walletService.getWalletById(walletInvite.getWalletId().toString());
+        final var walletInvite = getById(inviteId);
+        final var wallet = walletService.getWalletById(walletInvite.getWalletId().toString());
+        final var toUser = userService.getUserByEmail(toUserEmail);
 
-        if (wallet.getUserIds().contains(toUser.getId())) {
-            throw new RuntimeException("You are already added to this wallet.");
-        }
+        if (!walletInvite.getToUserId().toString().equals(toUser.getId()))
+            throw new BusinessException("User doesn't match invite user");
 
-        if (!walletInvite.getToUserId().toString().equals(toUser.getId().toString())) {
-            throw new RuntimeException("User doesn't match invite user");
-        }
+        if (wallet.getUserIds().contains(toUser.getId()))
+            throw new BusinessException("You are already added to this wallet.");
 
         walletInvite.setStatus(Status.ACCEPTED);
         walletInviteRepository.save(walletInvite);
-
-        walletService.addUserToWallet(walletInvite.getWalletId(), toUser.getEmail());
-
+        walletService.addUserToWallet(walletInvite.getWalletId().toString(), toUser.getEmail());
         toUser.addWalletId(walletInvite.getWalletId().toString());
-        userService.updateUser(new UserInput(
-                toUser.getName(),
-                toUser.getEmail(),
-                toUser.getPassword(),
-                toUser.getWalletIds(),
-                toUser.getId()));
-        return;
+        userService.save(toUser);
     }
 
     public void declineWalletInvite(String inviteId, String toUserEmail) {
-        WalletInvite walletInvite = walletInviteRepository.findFirstById(inviteId);
-        User toUser = userService.getUserByEmail(toUserEmail);
-        if (!walletInvite.getToUserId().toString().equals(toUser.getId().toString())) {
-            throw new RuntimeException("User doesn't match invite user");
-        }
+        final var walletInvite = getById(inviteId);
+        final var toUser = userService.getUserByEmail(toUserEmail);
+
+        if (!walletInvite.getToUserId().toString().equals(toUser.getId()))
+            throw new BusinessException("User doesn't match invite user");
+
         walletInvite.setStatus(Status.DECLINED);
         walletInviteRepository.save(walletInvite);
-        return;
     }
-
 }

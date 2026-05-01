@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -23,6 +22,8 @@ import org.springframework.security.core.Authentication;
 
 import com.azure.cosmos.models.PartitionKey;
 
+import be.ucll.cloudnative.groep9.transactions.model.Category;
+import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.transactions.service.TransactionService;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
@@ -55,36 +56,88 @@ public class WalletServiceTest {
     @BeforeEach
     void init() {
         wallet = new Wallet("Main wallet");
-        walletRepository.save(wallet);
     }
 
     @Test
-    void given_valid_wallet_when_createWallet_then_wallet_is_saved() {
-        // given
-        final var dto = new CreateWalletDto("Main wallet", new BigDecimal("500"), new BigDecimal("5000"));
-        final var authentication = mock(Authentication.class);
-        final var user = new User("Raf", "raf@cloudnative", "1234");
-
-        when(authentication.getName()).thenReturn("raf@cloudnative");
-        when(userRepository.findByEmail("raf@cloudnative")).thenReturn(Optional.of(user));
-        when(walletRepository.save(any(Wallet.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        // when
-        final var createdWallet = walletService.createWallet(dto, authentication);
-
-        // then
-        assertThat(createdWallet.getName()).isEqualTo("Main wallet");
-        assertThat(createdWallet.getBudget()).isEqualTo(new BigDecimal("500"));
-        assertThat(createdWallet.getBalance()).isEqualTo(new BigDecimal("5000"));
-    }
-
-    @Test
-    void given_existing_walletId_when_deleteWalletById_then_wallet_is_deleted() {
+    void given_wallet_with_users_and_transactions_when_delete_then_all_relations_removed() {
         // given
         final var walletId = wallet.getId();
+        final var user = new User("Raf", "raf@cloudnative.com", "@Raf1234567", List.of(walletId));
+        final var transaction = new Transaction(new BigDecimal("25.50"), "Lunch", Category.EATING_OUT,
+                List.of(walletId));
 
-        when(walletRepository.existsById(walletId)).thenReturn(true);
+        wallet.setUserIds(List.of(user.getId()));
+        wallet.setTransactionIds(List.of(transaction.getId()));
+
+        when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
+        when(userService.getUsersByWalletId(walletId)).thenReturn(List.of(user));
+        when(transactionService.getTransactionsByWalletId(walletId)).thenReturn(List.of(transaction));
+
+        // when
+        final var response = walletService.delete(walletId);
+
+        // then
+        assertThat(response.message()).isEqualTo("Wallet deleted successfully");
+        verify(userService).removeWalletFromUsers(walletId, List.of(user));
+        verify(transactionService).removeTransactions(List.of(transaction));
+        verify(walletRepository).deleteById(eq(walletId), any(PartitionKey.class));
+    }
+
+    @Test
+    void given_wallet_with_only_users_when_delete_then_only_user_relations_removed() {
+        // given
+        final var walletId = wallet.getId();
+        final var user = new User("Raf", "raf@cloudnative.com", "@Raf1234567", List.of(walletId));
+
+        wallet.setUserIds(List.of(user.getId()));
+        wallet.setTransactionIds(List.of());
+
+        when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
+        when(userService.getUsersByWalletId(walletId)).thenReturn(List.of(user));
+        when(transactionService.getTransactionsByWalletId(walletId)).thenReturn(List.of());
+
+        // when
+        final var response = walletService.delete(walletId);
+
+        // then
+        assertThat(response.message()).isEqualTo("Wallet deleted successfully");
+        verify(userService).removeWalletFromUsers(walletId, List.of(user));
+        verify(transactionService).removeTransactions(List.of());
+        verify(walletRepository).deleteById(eq(walletId), any(PartitionKey.class));
+    }
+
+    @Test
+    void given_wallet_with_only_transactions_when_delete_then_only_transaction_relations_removed() {
+        // given
+        final var walletId = wallet.getId();
+        final var transaction = new Transaction(new BigDecimal("25.50"), "Lunch", Category.EATING_OUT,
+                List.of(walletId));
+
+        wallet.setUserIds(List.of());
+        wallet.setTransactionIds(List.of(transaction.getId()));
+
+        when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
+        when(userService.getUsersByWalletId(walletId)).thenReturn(List.of());
+        when(transactionService.getTransactionsByWalletId(walletId)).thenReturn(List.of(transaction));
+
+        // when
+        final var response = walletService.delete(walletId);
+
+        // then
+        assertThat(response.message()).isEqualTo("Wallet deleted successfully");
+        verify(userService).removeWalletFromUsers(walletId, List.of());
+        verify(transactionService).removeTransactions(List.of(transaction));
+        verify(walletRepository).deleteById(eq(walletId), any(PartitionKey.class));
+    }
+
+    @Test
+    void given_wallet_with_no_relations_when_delete_then_only_wallet_deleted() {
+        // given
+        final var walletId = wallet.getId();
+        wallet.setUserIds(List.of());
+        wallet.setTransactionIds(List.of());
+
+        when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
         when(userService.getUsersByWalletId(walletId)).thenReturn(List.of());
         when(transactionService.getTransactionsByWalletId(walletId)).thenReturn(List.of());
 
@@ -93,23 +146,43 @@ public class WalletServiceTest {
 
         // then
         assertThat(response.message()).isEqualTo("Wallet deleted successfully");
-        verify(walletRepository).existsById(walletId);
-        verify(walletRepository).deleteById(walletId, new PartitionKey(walletId));
-        verify(userService).removeWalletFromUsers(eq(walletId), any());
-        verify(transactionService).removeWalletFromTransactions(eq(walletId), any());
+        verify(userService).removeWalletFromUsers(walletId, List.of());
+        verify(transactionService).removeTransactions(List.of());
+        verify(walletRepository).deleteById(eq(walletId), any(PartitionKey.class));
     }
 
     @Test
-    void given_non_existing_walletId_when_deleteWalletById_then_not_found_exception_is_thrown() {
-        // given + when
+    void given_non_existing_walletId_when_delete_then_exception_is_thrown() {
+        // given
         final var walletId = "non-existing-id";
-        when(walletRepository.existsById(walletId)).thenReturn(false);
+        when(walletRepository.findById(walletId)).thenReturn(Optional.empty());
 
         // then
-        assertThatThrownBy(() -> walletService.delete(walletId)).isInstanceOf(NotFoundException.class)
-                .hasMessage("Wallet not found");
-        verify(walletRepository).existsById(walletId);
-        verify(walletRepository, never()).deleteById(any());
+        assertThatThrownBy(() -> walletService.delete(walletId))
+                .isInstanceOf(NotFoundException.class);
+        verify(walletRepository).findById(walletId);
+    }
+
+    @Test
+    void given_valid_wallet_when_createWallet_then_wallet_is_saved() {
+        // given
+        final var dto = new CreateWalletDto("Main wallet", new BigDecimal("500"), new BigDecimal("5000"));
+        final var authentication = mock(Authentication.class);
+        final var user = new User("Raf", "raf@cloudnative.com", "@Raf1234567");
+
+        when(authentication.getName()).thenReturn("raf@cloudnative.com");
+        when(userService.getUserByEmail("raf@cloudnative.com")).thenReturn(user);
+        when(walletRepository.save(any(Wallet.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        // when
+        final var createdWallet = walletService.createWallet(dto, authentication);
+
+        // then
+        assertThat(createdWallet.getName()).isEqualTo("Main wallet");
+        assertThat(createdWallet.getBudget()).isEqualTo(new BigDecimal("500"));
+        assertThat(createdWallet.getBalance()).isEqualTo(new BigDecimal("5000"));
+        assertThat(user.getWalletIds()).contains(createdWallet.getId());
+        verify(userService).save(user);
     }
 
     @Test
@@ -169,6 +242,7 @@ public class WalletServiceTest {
         // then
         assertThat(updatedWallet.getBudget()).isEqualByComparingTo("250.75");
         verify(walletRepository).findById(walletId);
+        verify(walletRepository).save(any(Wallet.class));
     }
 
     @Test

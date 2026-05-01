@@ -1,6 +1,7 @@
 package be.ucll.cloudnative.groep9.transactions.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,7 @@ import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
 import be.ucll.cloudnative.groep9.validation.BusinessException;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
+import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
 import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import jakarta.validation.Valid;
@@ -82,22 +84,38 @@ public class TransactionService {
         return transactionRepository.save(transaction);
     }
 
+    private void deleteById(String id) {
+        transactionRepository.deleteById(id, new PartitionKey(id));
+    }
+
     @Transactional
     public TransactionResponse delete(String id) {
-        if (!transactionRepository.existsById(id))
-            throw new NotFoundException("Transaction not found");
+        final var transaction = getById(id);
+        final var transactionId = transaction.getId();
 
-        final var wallets = walletService.getWalletsByTransactionId(id);
-        transactionRepository.deleteById(id, new PartitionKey(id));
-        walletService.removeTransactionFromWallets(id, wallets);
+        final var wallets = walletService.getWalletsByTransactionId(transactionId);
+
+        walletService.removeTransactionFromWallets(transactionId, wallets);
+
+        deleteById(transactionId);
 
         return new TransactionResponse(
                 "Transaction deleted successfully",
-                id.toString());
+                transactionId);
     }
 
     public List<Transaction> getTransactionsByWalletId(String walletId) {
-        return transactionRepository.findByWalletIdsContaining(walletId);
+        return transactionRepository.findAll().stream()
+                .filter(transaction -> transaction.getWalletIds().contains(walletId))
+                .toList();
+    }
+
+    public List<Transaction> getTransactionsByWallets(List<Wallet> wallets) {
+        return wallets.stream()
+                .flatMap(wallet -> wallet.getTransactionIds().stream())
+                .map(transactionRepository::findById)
+                .flatMap(Optional::stream)
+                .toList();
     }
 
     public TransactionResponse removeWalletFromTransactions(String walletId, List<Transaction> transactions) {
@@ -108,11 +126,16 @@ public class TransactionService {
 
         return new TransactionResponse(
                 "Removed [" + amount + "] transaction(s) successfully.",
-                walletId.toString());
+                walletId);
     }
 
-    public Transaction getTransactionById(String id) {
-        return transactionRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Transaction not found"));
+    public TransactionResponse removeTransactions(List<Transaction> transactions) {
+        final var amount = transactions.size();
+
+        transactionRepository.deleteAll(transactions);
+
+        return new TransactionResponse(
+                "Removed [" + amount + "] transaction(s) successfully.",
+                null);
     }
 }

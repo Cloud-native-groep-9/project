@@ -1,6 +1,5 @@
 package be.ucll.cloudnative.groep9.wallet.controller;
 
-import be.ucll.cloudnative.groep9.wallet.service.WalletInviteService;
 import java.util.List;
 import java.util.Map;
 
@@ -23,6 +22,7 @@ import be.ucll.cloudnative.groep9.wallet.dto.GetWalletInviteDto;
 import be.ucll.cloudnative.groep9.wallet.dto.WalletResponse;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.model.WalletInvite;
+import be.ucll.cloudnative.groep9.wallet.service.WalletInviteService;
 import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import jakarta.validation.Valid;
 

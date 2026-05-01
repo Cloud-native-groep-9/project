@@ -56,7 +56,7 @@ public class UserController {
 
     @GetMapping("/search/name")
     public List<User> getUserByName(@RequestParam String name) {
-        return userService.getUserByName(name);
+        return userService.getUsersByName(name);
     }
 
     @GetMapping("/search/email")
