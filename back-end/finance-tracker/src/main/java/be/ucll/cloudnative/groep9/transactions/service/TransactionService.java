@@ -113,7 +113,6 @@ public class TransactionService {
     public List<Transaction> getTransactionsByWallets(List<Wallet> wallets) {
         return wallets.stream()
                 .flatMap(wallet -> wallet.getTransactionIds().stream())
-                .distinct()
                 .map(transactionRepository::findById)
                 .flatMap(Optional::stream)
                 .toList();
