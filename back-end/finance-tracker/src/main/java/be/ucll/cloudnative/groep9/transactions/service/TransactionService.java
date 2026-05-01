@@ -111,8 +111,13 @@ public class TransactionService {
                 walletId.toString());
     }
 
-    public Transaction getTransactionById(String id) {
-        return transactionRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Transaction not found"));
+    public TransactionResponse removeTransactions(List<Transaction> transactions) {
+        final var amount = transactions.size();
+
+        transactionRepository.deleteAll(transactions);
+
+        return new TransactionResponse(
+                "Removed [" + amount + "] transaction(s) successfully.",
+                null);
     }
 }
