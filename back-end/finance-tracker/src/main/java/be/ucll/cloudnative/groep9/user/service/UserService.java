@@ -13,7 +13,6 @@ import org.springframework.validation.annotation.Validated;
 import com.azure.cosmos.models.PartitionKey;
 
 import be.ucll.cloudnative.groep9.transactions.model.Transaction;
-import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
 import be.ucll.cloudnative.groep9.transactions.service.TransactionService;
 import be.ucll.cloudnative.groep9.user.dto.AuthenticationResponse;
 import be.ucll.cloudnative.groep9.user.dto.UserInput;
@@ -31,7 +30,6 @@ import jakarta.validation.Valid;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final TransactionRepository transactionRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
@@ -40,13 +38,11 @@ public class UserService {
 
     public UserService(
             UserRepository userRepository,
-            TransactionRepository transactionRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
             JwtService jwtService,
             @Lazy WalletService walletService, @Lazy TransactionService transactionService) {
         this.userRepository = userRepository;
-        this.transactionRepository = transactionRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
@@ -58,18 +54,22 @@ public class UserService {
         return userRepository.findAll();
     }
 
-    public User getUserById(String id) {
+    public List<User> getUsersByName(String name) {
+        return userRepository.findByName(name);
+    }
+
+    public User getById(String id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("User not found: " + id));
     }
 
-    public List<User> getUserByName(String name) {
-        return userRepository.findByName(name);
-    }
-
-    public User getUserByEmail(String email) {
+    public User getByEmail(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("User not found: " + email));
+    }
+
+    public User save(User user) {
+        return userRepository.save(user);
     }
 
     public User updateUser(@Valid UserInput input) {
@@ -118,22 +118,13 @@ public class UserService {
     }
 
     public List<Wallet> getWalletsByUserEmail(String email) {
-        final var user = getUserByEmail(email);
-
-        return user.getWalletIds().stream()
-                .map(walletService::getWalletById)
-                .toList();
+        final var user = getByEmail(email);
+        return walletService.getWalletsByUserId(user.getId());
     }
 
     public List<Transaction> getTransactionsByUserEmail(String email) {
-        List<Wallet> wallets = getWalletsByUserEmail(email);
-
-        return wallets.stream()
-                .flatMap(wallet -> wallet.getTransactionIds().stream())
-                .distinct()
-                .map(transactionId -> transactionRepository.findById(transactionId)
-                        .orElseThrow(() -> new IllegalArgumentException("Transaction not found: " + transactionId)))
-                .toList();
+        final var wallets = getWalletsByUserEmail(email);
+        return transactionService.getTransactionsByWallets(wallets);
     }
 
     public void deleteById(String id) {
@@ -142,7 +133,7 @@ public class UserService {
 
     @Transactional
     public UserResponse delete(String id) {
-        final var user = getUserById(id);
+        final var user = getById(id);
         final var userId = user.getId();
 
         final var wallets = walletService.getWalletsByUserId(userId);
