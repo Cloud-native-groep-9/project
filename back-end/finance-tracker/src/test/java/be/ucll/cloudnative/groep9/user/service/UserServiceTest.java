@@ -28,6 +28,7 @@ import be.ucll.cloudnative.groep9.user.dto.UserInput;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
+import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 
 @ExtendWith(MockitoExtension.class)
@@ -56,7 +57,6 @@ public class UserServiceTest {
         user = new User("Raf", "raf@cloudnative.com", "@Raf1234567");
         userId = user.getId();
         email = "non.existing@cloudnative.com";
-        ;
     }
 
     @Test
@@ -188,18 +188,65 @@ public class UserServiceTest {
     }
 
     @Test
-    void given_userId_when_deleteUser_then_repository_deletes_user() {
+    void given_user_with_wallets_with_multiple_users_when_delete_then_user_removed_from_wallets() {
         // given
-        when(userRepository.existsById(userId.toString())).thenReturn(true);
-        when(walletService.getWalletsByUserId(userId.toString())).thenReturn(List.of());
+        final var wallet = new Wallet("Main wallet");
+        wallet.addUserId(userId);
+        wallet.addUserId("other-user-id");
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(walletService.getWalletsByUserId(userId)).thenReturn(List.of(wallet));
 
         // when
-        userService.delete(userId.toString());
+        final var response = userService.delete(userId);
 
         // then
-        verify(userRepository).existsById(userId.toString());
-        verify(userRepository).deleteById(eq(userId.toString()), any(PartitionKey.class));
-        verify(walletService).getWalletsByUserId(userId.toString());
-        verify(walletService).removeUserFromWallets(eq(userId.toString()), any());
+        assertThat(response.message()).isEqualTo("User deleted successfully");
+        verify(walletService).handleWalletOnUserDelete(wallet, userId);
+        verify(userRepository).deleteById(eq(userId), any(PartitionKey.class));
+    }
+
+    @Test
+    void given_user_with_wallets_with_single_user_when_delete_then_wallet_and_transactions_deleted() {
+        // given
+        final var wallet = new Wallet("Main wallet");
+        wallet.addUserId(userId);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(walletService.getWalletsByUserId(userId)).thenReturn(List.of(wallet));
+
+        // when
+        final var response = userService.delete(userId);
+
+        // then
+        assertThat(response.message()).isEqualTo("User deleted successfully");
+        verify(walletService).handleWalletOnUserDelete(wallet, userId);
+        verify(userRepository).deleteById(eq(userId), any(PartitionKey.class));
+    }
+
+    @Test
+    void given_user_with_no_wallets_when_delete_then_only_user_deleted() {
+        // given
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(walletService.getWalletsByUserId(userId)).thenReturn(List.of());
+
+        // when
+        final var response = userService.delete(userId);
+
+        // then
+        assertThat(response.message()).isEqualTo("User deleted successfully");
+        verify(walletService, never()).handleWalletOnUserDelete(any(), any());
+        verify(userRepository).deleteById(eq(userId), any(PartitionKey.class));
+    }
+
+    @Test
+    void given_non_existing_userId_when_delete_then_exception_is_thrown() {
+        // given
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        // then
+        assertThatThrownBy(() -> userService.delete(userId))
+                .isInstanceOf(NotFoundException.class);
+        verify(userRepository).findById(userId);
     }
 }
