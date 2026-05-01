@@ -162,7 +162,7 @@ public class WalletControllerTest {
         // given
         final var reqBody = new ChangeBudgetDto(
                 w1.getId(),
-                new BigDecimal("750.00"));
+                new BigDecimal("750"));
 
         // when + then
         mockMvc.perform(put("/wallet/budget")
@@ -171,7 +171,7 @@ public class WalletControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(w1.getId())))
                 .andExpect(content().string(containsString(w1.getName())))
-                .andExpect(content().string(containsString("750.00")))
+                .andExpect(content().string(containsString("750")))
                 .andExpect(content().string(containsString(w1.getBalance().toString())));
     }
 
@@ -181,7 +181,7 @@ public class WalletControllerTest {
         // given
         final var reqBody = new ChangeBudgetDto(
                 randomId,
-                new BigDecimal("750.00"));
+                new BigDecimal("750"));
 
         // when + then
         mockMvc.perform(put("/wallet/budget")
@@ -197,7 +197,7 @@ public class WalletControllerTest {
         // given
         final var reqBody = new ChangeBudgetDto(
                 null,
-                new BigDecimal("750.00"));
+                new BigDecimal("750"));
 
         // when + then
         mockMvc.perform(put("/wallet/budget")
