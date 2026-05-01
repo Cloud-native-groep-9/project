@@ -11,6 +11,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class StatusController {
     @GetMapping
     public Map<String, String> status() {
-        return Map.of("message", "Finance app backend is running or is it?");
+        return Map.of("message", "Finance app backend is running or is it? v2");
     }
 }
