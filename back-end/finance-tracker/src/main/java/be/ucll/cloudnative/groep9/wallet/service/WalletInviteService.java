@@ -38,9 +38,9 @@ public class WalletInviteService {
     }
 
     public WalletInvite createWalletInvite(CreateWalletInviteDto dto, String fromUserEmail) {
-        final var fromUser = userService.getByEmail(fromUserEmail);
-        final var toUser = userService.getByEmail(dto.toUserEmail());
-        final var wallet = walletService.getById(dto.walletId());
+        final var fromUser = userService.getUserByEmail(fromUserEmail);
+        final var toUser = userService.getUserByEmail(dto.toUserEmail());
+        final var wallet = walletService.getWalletById(dto.walletId());
 
         if (wallet.getUserIds().contains(toUser.getId()))
             throw new BusinessException("This user has already been added to this wallet.");
@@ -60,8 +60,8 @@ public class WalletInviteService {
     }
 
     private GetWalletInviteDto toDto(WalletInvite invite) {
-        final var fromEmail = userService.getById(invite.getFromUserId().toString()).getEmail();
-        final var toEmail = userService.getById(invite.getToUserId().toString()).getEmail();
+        final var fromEmail = userService.getUserById(invite.getFromUserId().toString()).getEmail();
+        final var toEmail = userService.getUserById(invite.getToUserId().toString()).getEmail();
         return new GetWalletInviteDto(
                 invite.getWalletId().toString(),
                 fromEmail,
@@ -70,7 +70,7 @@ public class WalletInviteService {
     }
 
     public List<GetWalletInviteDto> getWalletInvites(String userEmail) {
-        final var user = userService.getByEmail(userEmail);
+        final var user = userService.getUserByEmail(userEmail);
         return walletInviteRepository.findAllByToUserId(user.getId())
                 .stream()
                 .map(this::toDto)
@@ -78,7 +78,7 @@ public class WalletInviteService {
     }
 
     public List<GetWalletInviteDto> getPendingWalletInvites(String userEmail) {
-        final var user = userService.getByEmail(userEmail);
+        final var user = userService.getUserByEmail(userEmail);
         return walletInviteRepository.findAllByToUserIdAndStatus(user.getId(), WalletInvite.Status.PENDING)
                 .stream()
                 .map(this::toDto)
@@ -87,8 +87,8 @@ public class WalletInviteService {
 
     public void acceptWalletInvite(String inviteId, String toUserEmail) {
         final var walletInvite = getById(inviteId);
-        final var wallet = walletService.getById(walletInvite.getWalletId().toString());
-        final var toUser = userService.getByEmail(toUserEmail);
+        final var wallet = walletService.getWalletById(walletInvite.getWalletId().toString());
+        final var toUser = userService.getUserByEmail(toUserEmail);
 
         if (!walletInvite.getToUserId().toString().equals(toUser.getId()))
             throw new BusinessException("User doesn't match invite user");
@@ -105,7 +105,7 @@ public class WalletInviteService {
 
     public void declineWalletInvite(String inviteId, String toUserEmail) {
         final var walletInvite = getById(inviteId);
-        final var toUser = userService.getByEmail(toUserEmail);
+        final var toUser = userService.getUserByEmail(toUserEmail);
 
         if (!walletInvite.getToUserId().toString().equals(toUser.getId()))
             throw new BusinessException("User doesn't match invite user");
