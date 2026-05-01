@@ -192,7 +192,8 @@ public final class Transaction {
         if (walletId == null)
             throw new DomainValidationException("WalletId cannot be null");
 
-        this.walletIds.remove(walletId);
+        if (!this.walletIds.remove(walletId))
+            throw new DomainValidationException("WalletId is not associated with this transaction");
     }
 
     @Override

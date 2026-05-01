@@ -51,17 +51,17 @@ public class UserController {
 
     @GetMapping("/{id}")
     public User getUserById(@PathVariable String id) {
-        return userService.getUserById(id);
+        return userService.getById(id);
     }
 
     @GetMapping("/search/name")
     public List<User> getUserByName(@RequestParam String name) {
-        return userService.getUserByName(name);
+        return userService.getUsersByName(name);
     }
 
     @GetMapping("/search/email")
     public User getUserByEmail(@RequestParam String email) {
-        return userService.getUserByEmail(email);
+        return userService.getByEmail(email);
     }
 
     @PutMapping("/{id}")

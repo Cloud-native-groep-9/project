@@ -181,7 +181,8 @@ public final class Wallet {
         if (userId == null)
             throw new DomainValidationException("UserId cannot be null");
 
-        this.userIds.remove(userId);
+        if (!this.userIds.remove(userId))
+            throw new DomainValidationException("UserId is not associated with this wallet");
     }
 
     /**

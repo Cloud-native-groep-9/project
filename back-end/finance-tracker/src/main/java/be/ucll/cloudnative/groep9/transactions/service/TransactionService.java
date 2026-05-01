@@ -1,6 +1,7 @@
 package be.ucll.cloudnative.groep9.transactions.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -108,7 +109,12 @@ public class TransactionService {
     }
 
     public List<Transaction> getTransactionsByWallets(List<Wallet> wallets) {
-        return transactionRepository.findByWalletIdsContainingAny(wallets);
+        return wallets.stream()
+                .flatMap(wallet -> wallet.getTransactionIds().stream())
+                .distinct()
+                .map(transactionRepository::findById)
+                .flatMap(Optional::stream)
+                .toList();
     }
 
     public TransactionResponse removeWalletFromTransactions(String walletId, List<Transaction> transactions) {
