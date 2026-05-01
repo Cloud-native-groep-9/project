@@ -105,7 +105,9 @@ public class TransactionService {
     }
 
     public List<Transaction> getTransactionsByWalletId(String walletId) {
-        return transactionRepository.findByWalletIdsContaining(walletId);
+        return transactionRepository.findAll().stream()
+                .filter(transaction -> transaction.getWalletIds().contains(walletId))
+                .toList();
     }
 
     public List<Transaction> getTransactionsByWallets(List<Wallet> wallets) {

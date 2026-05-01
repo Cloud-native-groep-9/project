@@ -147,7 +147,9 @@ public class UserService {
     }
 
     public List<User> getUsersByWalletId(String walletId) {
-        return userRepository.findByWalletIdsContaining(walletId);
+        return userRepository.findAll().stream()
+                .filter(user -> user.getWalletIds().contains(walletId))
+                .toList();
     }
 
     public UserResponse removeWalletFromUsers(String walletId, List<User> users) {

@@ -18,6 +18,4 @@ public interface UserRepository extends CosmosRepository<User, String> {
     Optional<User> findByEmail(String email);
 
     boolean existsByEmail(String email);
-
-    List<User> findByWalletIdsContaining(String walletId);
 }
