@@ -11,7 +11,6 @@ import org.springframework.validation.annotation.Validated;
 
 import com.azure.cosmos.models.PartitionKey;
 
-import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.transactions.service.TransactionService;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
@@ -81,33 +80,20 @@ public class WalletService {
 
     @Transactional
     public WalletResponse delete(String id) {
-        if (!walletRepository.existsById(id))
-            throw new NotFoundException("Wallet not found");
+        final var wallet = getWalletById(id);
+        final var walletId = wallet.getId();
 
-        Wallet wallet = walletRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Wallet not found"));
+        final var users = userService.getUsersByWalletId(walletId);
+        final var transactions = transactionService.getTransactionsByWalletId(walletId);
 
-        List<User> users = wallet.getUserIds().stream()
-                .map(userService::getUserById)
-                .toList();
+        userService.removeWalletFromUsers(walletId, users);
+        transactionService.removeTransactions(transactions);
 
-        List<Transaction> transactions = new java.util.ArrayList<>();
-        for (String transactionId : wallet.getTransactionIds()) {
-            try {
-                transactions.add(transactionService.getTransactionById(transactionId));
-            } catch (NotFoundException e) {
-                // skip
-            }
-        }
-        transactions.forEach(transaction -> transactionService.delete(transaction.getId()));
-
-        userService.removeWalletFromUsers(id, users);
-
-        walletRepository.deleteById(id, new PartitionKey(id));
+        walletRepository.deleteById(walletId, new PartitionKey(walletId));
 
         return new WalletResponse(
                 "Wallet deleted successfully",
-                id.toString());
+                walletId.toString());
     }
 
     public List<Wallet> getWalletsByTransactionId(String transactionId) {
