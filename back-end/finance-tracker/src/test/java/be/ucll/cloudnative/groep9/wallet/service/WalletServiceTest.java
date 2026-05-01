@@ -152,6 +152,18 @@ public class WalletServiceTest {
     }
 
     @Test
+    void given_non_existing_walletId_when_delete_then_exception_is_thrown() {
+        // given
+        final var walletId = "non-existing-id";
+        when(walletRepository.findById(walletId)).thenReturn(Optional.empty());
+
+        // then
+        assertThatThrownBy(() -> walletService.delete(walletId))
+                .isInstanceOf(NotFoundException.class);
+        verify(walletRepository).findById(walletId);
+    }
+
+    @Test
     void given_valid_wallet_when_createWallet_then_wallet_is_saved() {
         // given
         final var dto = new CreateWalletDto("Main wallet", new BigDecimal("500"), new BigDecimal("5000"));
