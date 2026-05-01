@@ -14,6 +14,7 @@ import com.azure.cosmos.models.PartitionKey;
 
 import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.transactions.repository.TransactionRepository;
+import be.ucll.cloudnative.groep9.transactions.service.TransactionService;
 import be.ucll.cloudnative.groep9.user.dto.AuthenticationResponse;
 import be.ucll.cloudnative.groep9.user.dto.UserInput;
 import be.ucll.cloudnative.groep9.user.dto.UserResponse;
@@ -35,6 +36,7 @@ public class UserService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final WalletService walletService;
+    private final TransactionService transactionService;
 
     public UserService(
             UserRepository userRepository,
@@ -42,13 +44,14 @@ public class UserService {
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
             JwtService jwtService,
-            @Lazy WalletService walletService) {
+            @Lazy WalletService walletService, @Lazy TransactionService transactionService) {
         this.userRepository = userRepository;
         this.transactionRepository = transactionRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.walletService = walletService;
+        this.transactionService = transactionService;
     }
 
     public List<User> getAllUsers() {
@@ -133,18 +136,23 @@ public class UserService {
                 .toList();
     }
 
+    public void deleteById(String id) {
+        userRepository.deleteById(id, new PartitionKey(id));
+    }
+
     @Transactional
     public UserResponse delete(String id) {
-        if (!userRepository.existsById(id))
-            throw new NotFoundException("User not found");
+        final var user = getUserById(id);
+        final var userId = user.getId();
 
-        final var wallets = walletService.getWalletsByUserId(id);
-        userRepository.deleteById(id, new PartitionKey(id));
-        walletService.removeUserFromWallets(id, wallets);
+        final var wallets = walletService.getWalletsByUserId(userId);
+        wallets.forEach(wallet -> walletService.handleWalletOnUserDelete(wallet, userId));
+
+        deleteById(userId);
 
         return new UserResponse(
                 "User deleted successfully",
-                id.toString());
+                userId);
     }
 
     public List<User> getUsersByWalletId(String walletId) {
@@ -159,6 +167,6 @@ public class UserService {
 
         return new UserResponse(
                 "Removed [" + amount + "] user(s) successfully.",
-                walletId.toString());
+                walletId);
     }
 }
