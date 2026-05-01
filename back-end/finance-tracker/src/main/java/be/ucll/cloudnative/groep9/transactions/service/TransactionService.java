@@ -84,16 +84,18 @@ public class TransactionService {
 
     @Transactional
     public TransactionResponse delete(String id) {
-        if (!transactionRepository.existsById(id))
-            throw new NotFoundException("Transaction not found");
+        final var transaction = getById(id);
+        final var transactionId = transaction.getId();
 
-        final var wallets = walletService.getWalletsByTransactionId(id);
-        transactionRepository.deleteById(id, new PartitionKey(id));
-        walletService.removeTransactionFromWallets(id, wallets);
+        final var wallets = walletService.getWalletsByTransactionId(transactionId);
+
+        walletService.removeTransactionFromWallets(transactionId, wallets);
+
+        transactionRepository.deleteById(transactionId, new PartitionKey(transactionId));
 
         return new TransactionResponse(
                 "Transaction deleted successfully",
-                id.toString());
+                transactionId.toString());
     }
 
     public List<Transaction> getTransactionsByWalletId(String walletId) {

@@ -93,7 +93,7 @@ public class WalletService {
 
         return new WalletResponse(
                 "Wallet deleted successfully",
-                walletId.toString());
+                walletId);
     }
 
     public List<Wallet> getWalletsByTransactionId(String transactionId) {
@@ -108,7 +108,7 @@ public class WalletService {
 
         return new WalletResponse(
                 "Removed [" + amount + "] wallet(s) successfully.",
-                transactionId.toString());
+                transactionId);
     }
 
     public List<Wallet> getWalletsByUserId(String userId) {
@@ -123,7 +123,7 @@ public class WalletService {
 
         return new WalletResponse(
                 "Removed [" + amount + "] wallet(s) successfully.",
-                userId.toString());
+                userId);
     }
 
     public Wallet addUserToWallet(WalletId walletId, String userEmail) {
