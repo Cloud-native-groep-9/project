@@ -14,8 +14,4 @@ public interface WalletRepository extends CosmosRepository<Wallet, String> {
     List<Wallet> findAll();
 
     Optional<Wallet> findByName(String name);
-
-    List<Wallet> findByTransactionIdsContaining(String transactionId);
-
-    List<Wallet> findByUserIdsContaining(String userId);
 }

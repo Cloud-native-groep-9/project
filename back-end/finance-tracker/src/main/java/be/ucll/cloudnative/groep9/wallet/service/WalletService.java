@@ -112,11 +112,15 @@ public class WalletService {
     }
 
     public List<Wallet> getWalletsByUserId(String userId) {
-        return walletRepository.findByUserIdsContaining(userId);
+        return walletRepository.findAll().stream()
+                .filter(wallet -> wallet.getUserIds().contains(userId))
+                .toList();
     }
 
     public List<Wallet> getWalletsByTransactionId(String transactionId) {
-        return walletRepository.findByTransactionIdsContaining(transactionId);
+        return walletRepository.findAll().stream()
+                .filter(wallet -> wallet.getTransactionIds().contains(transactionId))
+                .toList();
     }
 
     public WalletResponse removeTransactionFromWallets(String transactionId, List<Wallet> wallets) {

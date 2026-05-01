@@ -11,6 +11,4 @@ import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 @Repository
 public interface TransactionRepository extends CosmosRepository<Transaction, String> {
     List<Transaction> findAll();
-
-    List<Transaction> findByWalletIdsContaining(String walletId);
 }
