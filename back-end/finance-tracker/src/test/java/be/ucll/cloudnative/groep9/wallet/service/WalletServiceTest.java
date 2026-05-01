@@ -171,9 +171,8 @@ public class WalletServiceTest {
         final var user = new User("Raf", "raf@cloudnative.com", "@Raf1234567");
 
         when(authentication.getName()).thenReturn("raf@cloudnative.com");
-        when(userRepository.findByEmail("raf@cloudnative.com")).thenReturn(Optional.of(user));
+        when(userService.getByEmail("raf@cloudnative.com")).thenReturn(user);
         when(walletRepository.save(any(Wallet.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // when
         final var createdWallet = walletService.createWallet(dto, authentication);
@@ -183,7 +182,7 @@ public class WalletServiceTest {
         assertThat(createdWallet.getBudget()).isEqualTo(new BigDecimal("500"));
         assertThat(createdWallet.getBalance()).isEqualTo(new BigDecimal("5000"));
         assertThat(user.getWalletIds()).contains(createdWallet.getId());
-        verify(userRepository).save(user);
+        verify(userService).save(user);
     }
 
     @Test
@@ -191,7 +190,7 @@ public class WalletServiceTest {
         // given + when
         final var walletId = wallet.getId();
         when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
-        final var foundWallet = walletService.getWalletById(walletId);
+        final var foundWallet = walletService.getById(walletId);
 
         // then
         assertThat(foundWallet).isEqualTo(wallet);
@@ -205,7 +204,7 @@ public class WalletServiceTest {
         when(walletRepository.findById(walletId)).thenReturn(Optional.empty());
 
         // then
-        assertThatThrownBy(() -> walletService.getWalletById(walletId)).isInstanceOf(NotFoundException.class)
+        assertThatThrownBy(() -> walletService.getById(walletId)).isInstanceOf(NotFoundException.class)
                 .hasMessage("Wallet not found: " + walletId);
         verify(walletRepository).findById(walletId);
     }
@@ -214,7 +213,7 @@ public class WalletServiceTest {
     void given_existing_name_when_getWalletByName_then_wallet_is_returned() {
         // given + when
         when(walletRepository.findByName("Main wallet")).thenReturn(Optional.of(wallet));
-        final var foundWallet = walletService.getWalletByName("Main wallet");
+        final var foundWallet = walletService.getByName("Main wallet");
 
         // then
         assertThat(foundWallet).isEqualTo(wallet);
@@ -225,7 +224,7 @@ public class WalletServiceTest {
     void given_non_existing_name_when_getWalletByName_then_exception_is_thrown() {
         // given + when
         when(walletRepository.findByName("Main wallet")).thenReturn(Optional.empty());
-        assertThatThrownBy(() -> walletService.getWalletByName("Main wallet"))
+        assertThatThrownBy(() -> walletService.getByName("Main wallet"))
                 .isInstanceOf(NotFoundException.class).hasMessage("Wallet not found: Main wallet");
 
         // then

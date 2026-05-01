@@ -12,14 +12,11 @@ import org.springframework.validation.annotation.Validated;
 import com.azure.cosmos.models.PartitionKey;
 
 import be.ucll.cloudnative.groep9.transactions.service.TransactionService;
-import be.ucll.cloudnative.groep9.user.model.User;
-import be.ucll.cloudnative.groep9.user.repository.UserRepository;
 import be.ucll.cloudnative.groep9.user.service.UserService;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
 import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletDto;
 import be.ucll.cloudnative.groep9.wallet.dto.WalletResponse;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
-import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
 
 @Service
@@ -27,64 +24,66 @@ import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
 public class WalletService {
 
     private final WalletRepository walletRepository;
-    private final UserRepository userRepository;
     private final UserService userService;
     private final TransactionService transactionService;
 
-    public WalletService(WalletRepository walletRepository, UserRepository userRepository,
+    public WalletService(WalletRepository walletRepository,
             @Lazy UserService userService,
             @Lazy TransactionService transactionService) {
         this.walletRepository = walletRepository;
-        this.userRepository = userRepository;
         this.userService = userService;
         this.transactionService = transactionService;
+    }
+
+    public Wallet getById(String id) {
+        return walletRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Wallet not found: " + id));
+    }
+
+    public Wallet getByName(String name) {
+        return walletRepository.findByName(name)
+                .orElseThrow(() -> new NotFoundException("Wallet not found: " + name));
+    }
+
+    @Transactional
+    public Wallet changeBudget(String id, BigDecimal budget) {
+        final var wallet = getById(id);
+        wallet.setBudget(budget);
+        return walletRepository.save(wallet);
+    }
+
+    @Transactional
+    public Wallet addUserToWallet(String walletId, String userEmail) {
+        final var user = userService.getByEmail(userEmail);
+        final var wallet = getById(walletId);
+        wallet.addUserId(user.getId());
+        return walletRepository.save(wallet);
     }
 
     @Transactional
     public Wallet createWallet(CreateWalletDto dto, Authentication authentication) {
         final var email = authentication.getName();
+        final var user = userService.getByEmail(email);
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("User not found for email: " + email));
+        final var wallet = new Wallet(dto.name());
 
-        Wallet wallet = new Wallet(dto.name());
         wallet.setBudget(dto.budget());
         wallet.setBalance(dto.balance());
 
         wallet.addUserId(user.getId());
+        user.addWalletId(wallet.getId());
 
-        Wallet savedWallet = walletRepository.save(wallet);
-
-        user.addWalletId(savedWallet.getId());
-        userRepository.save(user);
-
-        return savedWallet;
+        userService.save(user);
+        return walletRepository.save(wallet);
     }
 
-    public Wallet getWalletById(String id) {
-        return walletRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Wallet not found: " + id));
-    }
-
-    public Wallet getWalletByName(String name) {
-        return walletRepository.findByName(name)
-                .orElseThrow(() -> new NotFoundException("Wallet not found: " + name));
-    }
-
-    public Wallet changeBudget(String id, BigDecimal budget) {
-        Wallet wallet = getWalletById(id);
-        wallet.setBudget(budget);
-        walletRepository.save(wallet);
-        return wallet;
-    }
-
-    public void deleteById(String id) {
+    private void deleteById(String id) {
         walletRepository.deleteById(id, new PartitionKey(id));
     }
 
     @Transactional
     public WalletResponse delete(String id) {
-        final var wallet = getWalletById(id);
+        final var wallet = getById(id);
         final var walletId = wallet.getId();
 
         final var users = userService.getUsersByWalletId(walletId);
@@ -112,6 +111,10 @@ public class WalletService {
         }
     }
 
+    public List<Wallet> getWalletsByUserId(String userId) {
+        return walletRepository.findByUserIdsContaining(userId);
+    }
+
     public List<Wallet> getWalletsByTransactionId(String transactionId) {
         return walletRepository.findByTransactionIdsContaining(transactionId);
     }
@@ -127,10 +130,6 @@ public class WalletService {
                 transactionId);
     }
 
-    public List<Wallet> getWalletsByUserId(String userId) {
-        return walletRepository.findByUserIdsContaining(userId);
-    }
-
     public WalletResponse removeUserFromWallets(String userId, List<Wallet> wallets) {
         final var amount = wallets.size();
 
@@ -140,17 +139,5 @@ public class WalletService {
         return new WalletResponse(
                 "Removed [" + amount + "] wallet(s) successfully.",
                 userId);
-    }
-
-    public Wallet addUserToWallet(WalletId walletId, String userEmail) {
-        User user = userService.getUserByEmail(userEmail);
-        if (user == null) {
-            throw new NotFoundException("User does not exist");
-        }
-        Wallet wallet = walletRepository.findById(walletId.toString())
-                .orElseThrow(() -> new NotFoundException("Wallet does not exist"));
-
-        wallet.addUserId(user.getId());
-        return walletRepository.save(wallet);
     }
 }
