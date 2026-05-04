@@ -37,6 +37,8 @@ public final class Wallet {
     private List<String> userIds = new ArrayList<>();
     private List<String> transactionIds = new ArrayList<>();
 
+    private String ownerUserId;
+
     public Wallet() {
     }
 
@@ -71,7 +73,7 @@ public final class Wallet {
      */
     @PersistenceCreator
     Wallet(String id, String name, BigDecimal budget, List<String> userIds, List<String> transactionIds,
-            BigDecimal balance) {
+            BigDecimal balance, String ownerUserId) {
         this.id = id;
 
         setName(name);
@@ -79,6 +81,7 @@ public final class Wallet {
         setUserIds(userIds);
         setTransactionIds(transactionIds);
         setBalance(balance);
+        setOwnerUserId(ownerUserId);
     }
 
     public String getId() {
@@ -166,7 +169,9 @@ public final class Wallet {
     public void addUserId(String userId) {
         if (userId == null)
             throw new DomainValidationException("UserId cannot be null");
-
+        if (this.ownerUserId == null) {
+            this.setOwnerUserId(userId);
+        }
         this.userIds.add(userId);
     }
 
@@ -241,6 +246,14 @@ public final class Wallet {
             throw new DomainValidationException("Balance cannot be null");
 
         this.balance = balance;
+    }
+
+    public String getOwnerUserId() {
+        return ownerUserId;
+    }
+
+    public void setOwnerUserId(String ownerUserId) {
+        this.ownerUserId = ownerUserId;
     }
 
     @Override
