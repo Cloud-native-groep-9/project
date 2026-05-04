@@ -131,6 +131,19 @@ public class WalletService {
                 walletId);
     }
 
+    @Transactional
+    public WalletResponse leave(String walletId, Authentication authentication) {
+        Wallet wallet = getWalletById(walletId);
+
+        User user = userService.getUserByEmail(authentication.getName());
+
+        wallet.removeUserId(user.getId());
+
+        return new WalletResponse(
+                "User left wallet successfully",
+                walletId);
+    }
+
     public void handleWalletOnUserDelete(Wallet wallet, String userId) {
         wallet.removeUserId(userId);
 
