@@ -77,9 +77,12 @@ function WalletDetailsContent() {
 
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [kickOpen, setKickOpen] = useState(false);
   const [inviting, setInviting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [kickTargetEmail, setKickTargetEmail] = useState<string | null>(null);
+  const [kickingEmail, setKickingEmail] = useState<string | null>(null);
 
   const [wallet, setWallet] = useState<WalletWithBalance | null>(null);
   const [transactions, setTransactions] = useState<TransactionWithDetails[]>(
@@ -375,11 +378,91 @@ function WalletDetailsContent() {
                               owner
                             </Badge>
                           )}
+                          {user?.email == wallet.ownerUserEmail &&
+                            email != wallet.ownerUserEmail && (
+                              <Badge
+                                asChild
+                                variant="destructive"
+                                className="h-5 px-2 text-[10px] uppercase"
+                              >
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setKickTargetEmail(email);
+                                    setKickOpen(true);
+                                  }}
+                                  disabled={kickingEmail === email}
+                                  className="flex items-center justify-center"
+                                >
+                                  {kickingEmail === email
+                                    ? "Removing…"
+                                    : "KICK"}
+                                </button>
+                              </Badge>
+                            )}
                         </DropdownMenuItem>
                       ))
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>
+
+                <AlertDialog
+                  open={kickOpen}
+                  onOpenChange={(open) => {
+                    setKickOpen(open);
+                    if (!open) setKickTargetEmail(null);
+                  }}
+                >
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Remove user?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Are you sure you want to remove{" "}
+                        <strong>{kickTargetEmail}</strong> from this wallet?
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+
+                    <AlertDialogFooter>
+                      <AlertDialogCancel
+                        onClick={() => {
+                          setKickTargetEmail(null);
+                          setKickOpen(false);
+                        }}
+                      >
+                        Cancel
+                      </AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={async () => {
+                          if (!kickTargetEmail || !walletId) return;
+                          setKickingEmail(kickTargetEmail);
+                          try {
+                            await api.kickUserFromWallet(
+                              walletId,
+                              kickTargetEmail,
+                            );
+                            const updated = (await api.getWalletById(
+                              walletId,
+                            )) as WalletApiResponse;
+                            setWallet(updated);
+                            toast.success(`${kickTargetEmail} removed`);
+                            setKickOpen(false);
+                          } catch (err: any) {
+                            toast.error(
+                              err?.message || "Failed to remove user",
+                            );
+                          } finally {
+                            setKickingEmail(null);
+                            setKickTargetEmail(null);
+                          }
+                        }}
+                        disabled={!!kickingEmail}
+                      >
+                        {kickingEmail ? "Removing..." : "Remove"}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
               <CardDescription>
                 Wallet details and current balance
