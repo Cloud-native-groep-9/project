@@ -11,7 +11,7 @@ Zorg dat je [Docker Desktop](https://www.docker.com/products/docker-desktop/) ge
 
 ### 2. Setup
 
-CosmosDB kunnen we bezoeken op de URL => 'https://localhost:8081/\_explorer/index.html'
+CosmosDB kunnen we bezoeken op de URL => https://localhost:8081/\_explorer/index.html
 Maar om dat te kunnen doen moeten we een SLL connectie hebben.
 Je kan dit bereiken met het volgende commando:
 
