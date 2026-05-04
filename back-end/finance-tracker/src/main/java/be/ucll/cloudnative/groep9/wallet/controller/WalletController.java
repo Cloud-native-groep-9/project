@@ -20,6 +20,7 @@ import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletDto;
 import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletInviteDto;
 import be.ucll.cloudnative.groep9.wallet.dto.GetWalletDto;
 import be.ucll.cloudnative.groep9.wallet.dto.GetWalletInviteDto;
+import be.ucll.cloudnative.groep9.wallet.dto.KickUserDto;
 import be.ucll.cloudnative.groep9.wallet.dto.WalletResponse;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.model.WalletInvite;
@@ -55,9 +56,9 @@ public class WalletController {
     }
 
     @PutMapping("/kick")
-    public WalletResponse kickUserFromWallet(@RequestBody String walletId, @RequestBody String userEmail,
+    public WalletResponse kickUserFromWallet(@RequestBody KickUserDto kickUserDto,
             Authentication authentication) {
-        return walletService.kickUserFromWallet(walletId, userEmail, authentication);
+        return walletService.kickUserFromWallet(kickUserDto.walletId(), kickUserDto.userEmail(), authentication);
     }
 
     @PutMapping("/budget")
