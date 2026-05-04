@@ -54,6 +54,12 @@ public class WalletController {
         return walletService.leave(id, authentication);
     }
 
+    @PutMapping("/kick")
+    public WalletResponse kickUserFromWallet(@RequestBody String walletId, @RequestBody String userEmail,
+            Authentication authentication) {
+        return walletService.kickUserFromWallet(walletId, userEmail, authentication);
+    }
+
     @PutMapping("/budget")
     public Wallet updateBudget(@RequestBody @Valid ChangeBudgetDto budget) {
         return walletService.changeBudget(budget.id(), budget.budget());
