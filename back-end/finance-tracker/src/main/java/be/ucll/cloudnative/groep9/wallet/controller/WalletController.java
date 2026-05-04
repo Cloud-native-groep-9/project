@@ -18,7 +18,9 @@ import org.springframework.web.bind.annotation.RestController;
 import be.ucll.cloudnative.groep9.wallet.dto.ChangeBudgetDto;
 import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletDto;
 import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletInviteDto;
+import be.ucll.cloudnative.groep9.wallet.dto.GetWalletDto;
 import be.ucll.cloudnative.groep9.wallet.dto.GetWalletInviteDto;
+import be.ucll.cloudnative.groep9.wallet.dto.KickUserDto;
 import be.ucll.cloudnative.groep9.wallet.dto.WalletResponse;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.model.WalletInvite;
@@ -39,13 +41,24 @@ public class WalletController {
     }
 
     @GetMapping("/id")
-    public Wallet getWalletById(@RequestParam String id) {
-        return walletService.getWalletById(id);
+    public GetWalletDto getWalletById(@RequestParam String id, Authentication authentication) {
+        return walletService.getWalletDtoById(id, authentication);
     }
 
     @DeleteMapping("/delete")
-    public WalletResponse deleteWalletById(@RequestParam String id) {
-        return walletService.delete(id);
+    public WalletResponse deleteWalletById(@RequestParam String id, Authentication authentication) {
+        return walletService.delete(id, authentication);
+    }
+
+    @PutMapping("/leave")
+    public WalletResponse leaveWallet(@RequestParam String id, Authentication authentication) {
+        return walletService.leave(id, authentication);
+    }
+
+    @PutMapping("/kick")
+    public WalletResponse kickUserFromWallet(@RequestBody KickUserDto kickUserDto,
+            Authentication authentication) {
+        return walletService.kickUserFromWallet(kickUserDto.walletId(), kickUserDto.userEmail(), authentication);
     }
 
     @PutMapping("/budget")

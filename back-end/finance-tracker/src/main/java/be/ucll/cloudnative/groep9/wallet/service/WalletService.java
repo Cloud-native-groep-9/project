@@ -2,6 +2,7 @@ package be.ucll.cloudnative.groep9.wallet.service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.Authentication;
@@ -12,9 +13,11 @@ import org.springframework.validation.annotation.Validated;
 import com.azure.cosmos.models.PartitionKey;
 
 import be.ucll.cloudnative.groep9.transactions.service.TransactionService;
+import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.service.UserService;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
 import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletDto;
+import be.ucll.cloudnative.groep9.wallet.dto.GetWalletDto;
 import be.ucll.cloudnative.groep9.wallet.dto.WalletResponse;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
@@ -35,9 +38,36 @@ public class WalletService {
         this.transactionService = transactionService;
     }
 
-    public Wallet getWalletById(String id) {
-        return walletRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Wallet not found: " + id));
+    public GetWalletDto getWalletDtoById(String walletId, Authentication authentication) {
+        Wallet wallet = getWalletById(walletId);
+
+        List<String> userEmails = wallet.getUserIds().stream()
+                .map(userService::getUserById)
+                .map(User::getEmail)
+                .toList();
+
+        if (!userEmails.contains(authentication.getName())) {
+            throw new RuntimeException("You do not have permission to access this wallet!");
+        }
+
+        String ownerUserEmail = Optional.ofNullable(wallet.getOwnerUserId())
+                .map(userService::getUserById)
+                .map(User::getEmail)
+                .orElse(null);
+
+        return new GetWalletDto(
+                wallet.getId(),
+                wallet.getName(),
+                wallet.getBudget(),
+                wallet.getBalance(),
+                userEmails,
+                wallet.getTransactionIds(),
+                ownerUserEmail);
+    }
+
+    public Wallet getWalletById(String walletId) {
+        return walletRepository.findById(walletId)
+                .orElseThrow(() -> new NotFoundException("Wallet not found: " + walletId));
     }
 
     public Wallet getWalletByName(String name) {
@@ -82,8 +112,14 @@ public class WalletService {
     }
 
     @Transactional
-    public WalletResponse delete(String id) {
+    public WalletResponse delete(String id, Authentication authentication) {
         final var wallet = getWalletById(id);
+        final User user = userService.getUserByEmail(authentication.getName());
+
+        if (!wallet.getOwnerUserId().equals(user.getId())) {
+            throw new RuntimeException("You have to be wallet owner to delete this wallet.");
+        }
+
         final var walletId = wallet.getId();
 
         final var users = userService.getUsersByWalletId(walletId);
@@ -96,6 +132,37 @@ public class WalletService {
 
         return new WalletResponse(
                 "Wallet deleted successfully",
+                walletId);
+    }
+
+    @Transactional
+    public WalletResponse leave(String walletId, Authentication authentication) {
+        Wallet wallet = getWalletById(walletId);
+
+        User user = userService.getUserByEmail(authentication.getName());
+
+        wallet.removeUserId(user.getId());
+        walletRepository.save(wallet);
+
+        return new WalletResponse(
+                "User left wallet successfully",
+                walletId);
+    }
+
+    @Transactional
+    public WalletResponse kickUserFromWallet(String walletId, String userEmail, Authentication authentication) {
+        User owner = userService.getUserByEmail(authentication.getName());
+        User kickUser = userService.getUserByEmail(userEmail);
+        Wallet wallet = getWalletById(walletId);
+        if (!owner.getId().equals(wallet.getOwnerUserId())) {
+            throw new RuntimeException("Only the wallet owner can kick other users from this wallet.");
+        }
+
+        wallet.removeUserId(kickUser.getId());
+
+        walletRepository.save(wallet);
+        return new WalletResponse(
+                "User successfully kicked from this wallet",
                 walletId);
     }
 

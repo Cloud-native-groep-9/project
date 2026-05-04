@@ -53,9 +53,17 @@ public class WalletServiceTest {
 
     private Wallet wallet;
 
+    private Authentication authentication;
+    private User owner;
+
     @BeforeEach
     void init() {
         wallet = new Wallet("Main wallet");
+        authentication = mock(Authentication.class);
+        owner = new User("Owner", "owner@cloudnative.com", "pw");
+
+        when(authentication.getName()).thenReturn("owner@cloudnative.com");
+        when(userService.getUserByEmail("owner@cloudnative.com")).thenReturn(owner);
     }
 
     @Test
@@ -68,13 +76,14 @@ public class WalletServiceTest {
 
         wallet.setUserIds(List.of(user.getId()));
         wallet.setTransactionIds(List.of(transaction.getId()));
+        wallet.setOwnerUserId(owner.getId());
 
         when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
         when(userService.getUsersByWalletId(walletId)).thenReturn(List.of(user));
         when(transactionService.getTransactionsByWalletId(walletId)).thenReturn(List.of(transaction));
 
         // when
-        final var response = walletService.delete(walletId);
+        final var response = walletService.delete(walletId, authentication);
 
         // then
         assertThat(response.message()).isEqualTo("Wallet deleted successfully");
@@ -91,13 +100,14 @@ public class WalletServiceTest {
 
         wallet.setUserIds(List.of(user.getId()));
         wallet.setTransactionIds(List.of());
+        wallet.setOwnerUserId(owner.getId());
 
         when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
         when(userService.getUsersByWalletId(walletId)).thenReturn(List.of(user));
         when(transactionService.getTransactionsByWalletId(walletId)).thenReturn(List.of());
 
         // when
-        final var response = walletService.delete(walletId);
+        final var response = walletService.delete(walletId, authentication);
 
         // then
         assertThat(response.message()).isEqualTo("Wallet deleted successfully");
@@ -115,13 +125,14 @@ public class WalletServiceTest {
 
         wallet.setUserIds(List.of());
         wallet.setTransactionIds(List.of(transaction.getId()));
+        wallet.setOwnerUserId(owner.getId());
 
         when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
         when(userService.getUsersByWalletId(walletId)).thenReturn(List.of());
         when(transactionService.getTransactionsByWalletId(walletId)).thenReturn(List.of(transaction));
 
         // when
-        final var response = walletService.delete(walletId);
+        final var response = walletService.delete(walletId, authentication);
 
         // then
         assertThat(response.message()).isEqualTo("Wallet deleted successfully");
@@ -136,13 +147,14 @@ public class WalletServiceTest {
         final var walletId = wallet.getId();
         wallet.setUserIds(List.of());
         wallet.setTransactionIds(List.of());
+        wallet.setOwnerUserId(owner.getId());
 
         when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
         when(userService.getUsersByWalletId(walletId)).thenReturn(List.of());
         when(transactionService.getTransactionsByWalletId(walletId)).thenReturn(List.of());
 
         // when
-        final var response = walletService.delete(walletId);
+        final var response = walletService.delete(walletId, authentication);
 
         // then
         assertThat(response.message()).isEqualTo("Wallet deleted successfully");
@@ -155,10 +167,11 @@ public class WalletServiceTest {
     void given_non_existing_walletId_when_delete_then_exception_is_thrown() {
         // given
         final var walletId = "non-existing-id";
+        wallet.setOwnerUserId(owner.getId());
         when(walletRepository.findById(walletId)).thenReturn(Optional.empty());
 
         // then
-        assertThatThrownBy(() -> walletService.delete(walletId))
+        assertThatThrownBy(() -> walletService.delete(walletId, authentication))
                 .isInstanceOf(NotFoundException.class);
         verify(walletRepository).findById(walletId);
     }
