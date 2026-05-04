@@ -138,6 +138,7 @@ public class WalletService {
         User user = userService.getUserByEmail(authentication.getName());
 
         wallet.removeUserId(user.getId());
+        walletRepository.save(wallet);
 
         return new WalletResponse(
                 "User left wallet successfully",
@@ -154,6 +155,8 @@ public class WalletService {
         }
 
         wallet.removeUserId(kickUser.getId());
+
+        walletRepository.save(wallet);
         return new WalletResponse(
                 "User successfully kicked from this wallet",
                 walletId);
