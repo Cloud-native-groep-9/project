@@ -27,6 +27,7 @@ export interface Wallet {
   name: string;
   budget: number;
   ownerUserEmail: string;
+  userEmails: string[];
 }
 
 export interface UserWallet {
