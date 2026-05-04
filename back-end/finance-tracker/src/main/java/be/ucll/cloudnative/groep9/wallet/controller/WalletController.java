@@ -45,8 +45,8 @@ public class WalletController {
     }
 
     @DeleteMapping("/delete")
-    public WalletResponse deleteWalletById(@RequestParam String id) {
-        return walletService.delete(id);
+    public WalletResponse deleteWalletById(@RequestParam String id, Authentication authentication) {
+        return walletService.delete(id, authentication);
     }
 
     @PutMapping("/budget")
