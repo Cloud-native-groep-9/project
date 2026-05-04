@@ -108,8 +108,14 @@ public class WalletService {
     }
 
     @Transactional
-    public WalletResponse delete(String id) {
+    public WalletResponse delete(String id, Authentication authentication) {
         final var wallet = getWalletById(id);
+        final User user = userService.getUserByEmail(authentication.getName());
+
+        if (!wallet.getOwnerUserId().equals(user.getId())) {
+            throw new RuntimeException("You have to be wallet owner to delete this wallet.");
+        }
+
         final var walletId = wallet.getId();
 
         final var users = userService.getUsersByWalletId(walletId);
