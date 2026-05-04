@@ -37,6 +37,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useAuth } from "@/context/AuthContext";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 type WalletApiResponse = WalletWithBalance & {
   transactionIds?: string[];
@@ -63,6 +72,7 @@ export default function WalletDetailsPage() {
 function WalletDetailsContent() {
   const params = useSearchParams();
   const walletId = params.get("id");
+  const { user } = useAuth();
 
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -184,6 +194,22 @@ function WalletDetailsContent() {
     }
   };
 
+  const handleLeaveWallet = async () => {
+    // try {
+    //   if (!walletId) return;
+    //   setInviting(true);
+    //   await api.deleteWallet(walletId);
+    //   toast.success("Wallet deleted successfully");
+    //   setTimeout(() => {
+    //     window.location.href = "/wallets";
+    //   }, 500);
+    // } catch (err: any) {
+    //   toast.error(err?.message || "Failed to delete wallet");
+    // } finally {
+    //   setInviting(false);
+    // }
+  };
+
   useEffect(() => {
     if (error) {
       toast.error(error);
@@ -264,35 +290,83 @@ function WalletDetailsContent() {
             </Dialog>
           </div>
 
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="destructive">Delete Wallet</Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete wallet?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This action cannot be undone. The wallet will be permanently
-                  deleted.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={handleDeleteWallet}
-                  disabled={inviting}
-                >
-                  {inviting ? "Deleting..." : "Delete"}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          {wallet.ownerUserEmail == user?.email ? (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive">Delete Wallet</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete wallet?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. The wallet will be permanently
+                    deleted.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleDeleteWallet}
+                    disabled={inviting}
+                  >
+                    {inviting ? "Deleting..." : "Delete"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          ) : (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive">Leave Wallet</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Leave wallet?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. You will lose access to this
+                    wallet.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleLeaveWallet}
+                    disabled={inviting}
+                  >
+                    {inviting ? "Leaving..." : "Leave"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
         </div>
 
         <div className="grid gap-6">
           <Card>
             <CardHeader>
-              <CardTitle>{wallet.name}</CardTitle>
+              <div className="flex justify-between">
+                <CardTitle>{wallet.name}</CardTitle>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline">Show wallet users</Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-72">
+                    <DropdownMenuLabel>Wallet users</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {(wallet.userEmails?.length ?? 0) === 0 ? (
+                      <DropdownMenuItem disabled>
+                        No users found
+                      </DropdownMenuItem>
+                    ) : (
+                      wallet.userEmails!.map((email) => (
+                        <DropdownMenuItem key={email} className="truncate">
+                          {email}
+                        </DropdownMenuItem>
+                      ))
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
               <CardDescription>
                 Wallet details and current balance
               </CardDescription>
