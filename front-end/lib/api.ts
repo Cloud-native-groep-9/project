@@ -216,6 +216,13 @@ class ApiClient {
   async leaveWallet(walletId: string) {
     return this.request(`/wallet/leave?id=${walletId}`, { method: "PUT" });
   }
+
+  async kickUserFromWallet(walletId: string, userEmail: string) {
+    return this.request(`/wallet/kick`, {
+      method: "PUT",
+      body: JSON.stringify({ walletId, userEmail }),
+    });
+  }
 }
 
 export const api = new ApiClient();
