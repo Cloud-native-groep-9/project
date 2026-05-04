@@ -38,13 +38,17 @@ public class WalletService {
         this.transactionService = transactionService;
     }
 
-    public GetWalletDto getWalletDtoById(String walletId) {
+    public GetWalletDto getWalletDtoById(String walletId, Authentication authentication) {
         Wallet wallet = getWalletById(walletId);
 
         List<String> userEmails = wallet.getUserIds().stream()
                 .map(userService::getUserById)
                 .map(User::getEmail)
                 .toList();
+
+        if (!userEmails.contains(authentication.getName())) {
+            throw new RuntimeException("You do not have permission to access this wallet!");
+        }
 
         String ownerUserEmail = Optional.ofNullable(wallet.getOwnerUserId())
                 .map(userService::getUserById)

@@ -41,8 +41,8 @@ public class WalletController {
     }
 
     @GetMapping("/id")
-    public GetWalletDto getWalletById(@RequestParam String id) {
-        return walletService.getWalletDtoById(id);
+    public GetWalletDto getWalletById(@RequestParam String id, Authentication authentication) {
+        return walletService.getWalletDtoById(id, authentication);
     }
 
     @DeleteMapping("/delete")
