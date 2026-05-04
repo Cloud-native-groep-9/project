@@ -49,6 +49,11 @@ public class WalletController {
         return walletService.delete(id, authentication);
     }
 
+    @PutMapping("/leave")
+    public WalletResponse leaveWallet(@RequestParam String id, Authentication authentication) {
+        return walletService.leave(id, authentication);
+    }
+
     @PutMapping("/budget")
     public Wallet updateBudget(@RequestBody @Valid ChangeBudgetDto budget) {
         return walletService.changeBudget(budget.id(), budget.budget());
