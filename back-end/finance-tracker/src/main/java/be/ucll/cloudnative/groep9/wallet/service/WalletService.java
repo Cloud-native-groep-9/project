@@ -144,6 +144,19 @@ public class WalletService {
                 walletId);
     }
 
+    @Transactional
+    public WalletResponse kickUserFromWallet(String walletId, String userId, Authentication authentication) {
+        User owner = userService.getUserByEmail(authentication.getName());
+        Wallet wallet = getWalletById(walletId);
+        if (!owner.getId().equals(wallet.getOwnerUserId())) {
+            throw new RuntimeException("Only the wallet owner can kick other users from this wallet.");
+        }
+        wallet.removeUserId(userId);
+        return new WalletResponse(
+                "User successfully kicked from this wallet",
+                walletId);
+    }
+
     public void handleWalletOnUserDelete(Wallet wallet, String userId) {
         wallet.removeUserId(userId);
 
