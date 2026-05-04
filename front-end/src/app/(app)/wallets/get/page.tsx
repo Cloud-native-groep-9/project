@@ -78,6 +78,8 @@ function WalletDetailsContent() {
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviting, setInviting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
   const [wallet, setWallet] = useState<WalletWithBalance | null>(null);
   const [transactions, setTransactions] = useState<TransactionWithDetails[]>(
@@ -182,7 +184,7 @@ function WalletDetailsContent() {
   const handleDeleteWallet = async () => {
     try {
       if (!walletId) return;
-      setInviting(true);
+      setDeleting(true);
       await api.deleteWallet(walletId);
       toast.success("Wallet deleted successfully");
       setTimeout(() => {
@@ -191,24 +193,24 @@ function WalletDetailsContent() {
     } catch (err: any) {
       toast.error(err?.message || "Failed to delete wallet");
     } finally {
-      setInviting(false);
+      setDeleting(false);
     }
   };
 
   const handleLeaveWallet = async () => {
-    // try {
-    //   if (!walletId) return;
-    //   setInviting(true);
-    //   await api.deleteWallet(walletId);
-    //   toast.success("Wallet deleted successfully");
-    //   setTimeout(() => {
-    //     window.location.href = "/wallets";
-    //   }, 500);
-    // } catch (err: any) {
-    //   toast.error(err?.message || "Failed to delete wallet");
-    // } finally {
-    //   setInviting(false);
-    // }
+    try {
+      if (!walletId) return;
+      setLeaving(true);
+      await api.leaveWallet(walletId);
+      toast.success("Left wallet successfully");
+      setTimeout(() => {
+        window.location.href = "/wallets";
+      }, 500);
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to leave wallet");
+    } finally {
+      setLeaving(false);
+    }
   };
 
   useEffect(() => {
@@ -308,9 +310,9 @@ function WalletDetailsContent() {
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleDeleteWallet}
-                    disabled={inviting}
+                    disabled={deleting}
                   >
-                    {inviting ? "Deleting..." : "Delete"}
+                    {deleting ? "Deleting..." : "Delete"}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -332,9 +334,9 @@ function WalletDetailsContent() {
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleLeaveWallet}
-                    disabled={inviting}
+                    disabled={leaving}
                   >
-                    {inviting ? "Leaving..." : "Leave"}
+                    {leaving ? "Leaving..." : "Leave"}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
