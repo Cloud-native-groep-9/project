@@ -46,6 +46,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
 
 type WalletApiResponse = WalletWithBalance & {
   transactionIds?: string[];
@@ -359,8 +360,19 @@ function WalletDetailsContent() {
                       </DropdownMenuItem>
                     ) : (
                       wallet.userEmails!.map((email) => (
-                        <DropdownMenuItem key={email} className="truncate">
-                          {email}
+                        <DropdownMenuItem
+                          key={email}
+                          className="flex items-center justify-between gap-2"
+                        >
+                          <span className="truncate">{email}</span>
+                          {email === wallet.ownerUserEmail && (
+                            <Badge
+                              variant="secondary"
+                              className="h-5 px-2 text-[10px] bg-black text-white uppercase tracking-wide"
+                            >
+                              owner
+                            </Badge>
+                          )}
                         </DropdownMenuItem>
                       ))
                     )}
