@@ -250,7 +250,8 @@ public class WalletServiceTest {
         final var walletId = wallet.getId();
         when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
         when(walletRepository.save(any(Wallet.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        final var updatedWallet = walletService.changeBudget(walletId, new BigDecimal("250.75"));
+        final var authentication = mock(Authentication.class);
+        final var updatedWallet = walletService.changeBudget(walletId, new BigDecimal("250.75"), authentication);
 
         // then
         assertThat(updatedWallet.getBudget()).isEqualByComparingTo("250.75");
@@ -262,8 +263,10 @@ public class WalletServiceTest {
     void given_non_existing_wallet_when_changeBudget_then_exception_is_thrown() {
         // given + when
         final var walletId = "non-existing-id";
+        final var authentication = mock(Authentication.class);
+
         when(walletRepository.findById(walletId)).thenReturn(Optional.empty());
-        assertThatThrownBy(() -> walletService.changeBudget(walletId, new BigDecimal("250.75")))
+        assertThatThrownBy(() -> walletService.changeBudget(walletId, new BigDecimal("250.75"), authentication))
                 .isInstanceOf(NotFoundException.class).hasMessage("Wallet not found: " +
                         walletId);
 
