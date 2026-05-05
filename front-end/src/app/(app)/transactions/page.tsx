@@ -136,7 +136,7 @@ export default function TransactionsPage() {
                     <th className="text-left p-4 font-semibold">Description</th>
                     <th className="text-left p-4 font-semibold">Category</th>
                     <th className="text-left p-4 font-semibold">Date</th>
-                    <th className="text-right p-4 font-semibold">Amount</th>
+                    <th className="text-left p-4 font-semibold">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -155,7 +155,7 @@ export default function TransactionsPage() {
                           : "-"}
                       </td>
                       <td
-                        className={`font-bold ${tx.amount > 0 ? "text-green-600" : "text-red-600"}`}
+                        className={`p-4 font-bold whitespace-nowrap ${tx.amount > 0 ? "text-green-600" : "text-red-600"}`}
                       >
                         {tx.amount < 0 ? "-" : ""}
                         {formatCurrency(Math.abs(tx.amount))}
