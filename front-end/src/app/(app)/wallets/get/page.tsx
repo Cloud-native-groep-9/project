@@ -216,6 +216,25 @@ function WalletDetailsContent() {
     }
   }, [error]);
 
+  const monthlySpent = transactions
+    .filter((tx) => {
+      if (tx.amount >= 0 || !tx.dateTransaction) return false;
+
+      const date = new Date(tx.dateTransaction);
+      const now = new Date();
+
+      return (
+        date.getMonth() === now.getMonth() &&
+        date.getFullYear() === now.getFullYear()
+      );
+    })
+    .reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
+
+  const spentPercentage =
+    wallet && wallet.budget > 0
+      ? Math.min((monthlySpent / wallet.budget) * 100, 100)
+      : 0;
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background p-4 sm:p-8 flex items-center justify-center">
@@ -341,10 +360,15 @@ function WalletDetailsContent() {
         </div>
 
         <div className="grid gap-6">
-          <Card>
-            <CardHeader>
-              <div className="flex justify-between">
-                <CardTitle>{wallet.name}</CardTitle>
+          <Card className="p-5">
+            <div className="flex flex-col gap-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="text-lg font-semibold text-foreground">
+                    {wallet.name}
+                  </h3>
+                </div>
+
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline">Show wallet users</Button>
@@ -457,18 +481,49 @@ function WalletDetailsContent() {
                   </AlertDialogContent>
                 </AlertDialog>
               </div>
-              <CardDescription>
-                Wallet details and current balance
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-muted-foreground">
-                Budget: {formatCurrency(wallet.budget)}
-              </p>
-              <p className="text-muted-foreground">
-                Current balance: {formatCurrency(wallet.balance ?? 0)}
-              </p>
-            </CardContent>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-lg border border-border bg-secondary/20 p-4">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                    Budget
+                  </p>
+                  <p className="mt-1 text-lg font-semibold text-foreground">
+                    {formatCurrency(wallet.budget)}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-border bg-secondary/20 p-4">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                    Balance
+                  </p>
+                  <p className="mt-1 text-lg font-semibold text-foreground">
+                    {formatCurrency(wallet.balance ?? 0)}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-border bg-secondary/20 p-4">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                    Spent this month
+                  </p>
+                  <p className="mt-1 text-lg font-semibold text-foreground">
+                    {formatCurrency(monthlySpent)}
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+                  <span>Budget used this month</span>
+                  <span>{spentPercentage.toFixed(0)}%</span>
+                </div>
+                <div className="w-full bg-secondary rounded-full h-2">
+                  <div
+                    className="h-2 rounded-full bg-primary transition-all"
+                    style={{ width: `${spentPercentage}%` }}
+                  />
+                </div>
+              </div>
+            </div>
           </Card>
 
           <Card>
