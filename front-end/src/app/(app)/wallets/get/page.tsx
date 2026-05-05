@@ -79,11 +79,14 @@ function WalletDetailsContent() {
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [kickOpen, setKickOpen] = useState(false);
+  const [changeBudgetOpen, setChangeBudgetOpen] = useState(false);
   const [inviting, setInviting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [kickTargetEmail, setKickTargetEmail] = useState<string | null>(null);
   const [kickingEmail, setKickingEmail] = useState<string | null>(null);
+  const [editBudgetValue, setEditBudgetValue] = useState("");
+  const [editingBudget, setEditingBudget] = useState(false);
 
   const [wallet, setWallet] = useState<WalletWithBalance | null>(null);
   const [transactions, setTransactions] = useState<TransactionWithDetails[]>(
@@ -207,6 +210,21 @@ function WalletDetailsContent() {
       toast.error(err?.message || "Failed to leave wallet");
     } finally {
       setLeaving(false);
+    }
+  };
+
+  const handleChangeBudget = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    try {
+      if (!walletId) return;
+      setEditingBudget(true);
+      await api.updateBudget(walletId, Number(editBudgetValue));
+      toast.success(`Budget updated to €${editBudgetValue} successfully.`);
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to change budget.");
+    } finally {
+      setEditingBudget(false);
+      setChangeBudgetOpen(false);
     }
   };
 
@@ -492,11 +510,62 @@ function WalletDetailsContent() {
                     <p className="mt-1 text-lg font-semibold text-foreground">
                       {formatCurrency(wallet.budget)}
                     </p>
-                    <Button className="w-8 h-8">
+                    <Button
+                      className="w-8 h-8"
+                      onClick={() => {
+                        setChangeBudgetOpen(!changeBudgetOpen);
+                      }}
+                    >
                       <Pencil />
                     </Button>
                   </div>
                 </div>
+
+                <Dialog
+                  open={changeBudgetOpen}
+                  onOpenChange={(open) => {
+                    setChangeBudgetOpen(open);
+                    if (open) setEditBudgetValue(String(wallet.budget));
+                  }}
+                >
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Change budget</DialogTitle>
+                      <DialogDescription>
+                        Update the maximum amount you want to spend from this
+                        wallet.
+                      </DialogDescription>
+                    </DialogHeader>
+
+                    <form onSubmit={handleChangeBudget} className="space-y-4">
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium">Budget</label>
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={editBudgetValue}
+                          onChange={(e) => setEditBudgetValue(e.target.value)}
+                          disabled={editingBudget}
+                        />
+                      </div>
+
+                      <DialogFooter>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setChangeBudgetOpen(false)}
+                          disabled={editingBudget}
+                        >
+                          Cancel
+                        </Button>
+                        <Button type="submit" disabled={editingBudget}>
+                          {editingBudget ? "Saving..." : "Save budget"}
+                        </Button>
+                      </DialogFooter>
+                    </form>
+                  </DialogContent>
+                </Dialog>
 
                 <div className="rounded-lg border border-border bg-secondary/20 p-4">
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">
