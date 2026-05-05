@@ -96,63 +96,63 @@ function WalletDetailsContent() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const loadWalletAndTransactions = async () => {
-      try {
-        if (!walletId) {
-          setError("Missing wallet id");
-          setLoading(false);
-          return;
-        }
-
-        setLoading(true);
-        setError(null);
-
-        const walletResult = (await api.getWalletById(
-          walletId,
-        )) as WalletApiResponse;
-        setWallet(walletResult);
-
-        const txResults = (walletResult.transactions ??
-          []) as TransactionApiResponse[];
-
-        if (txResults.length === 0) {
-          setTransactions([]);
-        } else {
-          const mappedTransactions: TransactionWithDetails[] = txResults.map(
-            (tx) => ({
-              id: tx.id,
-              amount: Number(tx.amount),
-              description: tx.description ?? "",
-              category: tx.category,
-              type: tx.type,
-              dateTransaction: tx.transactionDate,
-              walletId: walletId,
-            }),
-          );
-
-          const sortedTransactions = mappedTransactions.sort((left, right) => {
-            const leftTime = left.dateTransaction
-              ? new Date(left.dateTransaction).getTime()
-              : 0;
-            const rightTime = right.dateTransaction
-              ? new Date(right.dateTransaction).getTime()
-              : 0;
-            return rightTime - leftTime;
-          });
-
-          setTransactions(sortedTransactions);
-        }
-      } catch (err: any) {
-        setError(err?.message || "Failed to load wallet");
-      } finally {
-        setLoading(false);
-      }
-    };
-
     if (walletId) {
       loadWalletAndTransactions();
     }
   }, [walletId]);
+
+  const loadWalletAndTransactions = async () => {
+    try {
+      if (!walletId) {
+        setError("Missing wallet id");
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      setError(null);
+
+      const walletResult = (await api.getWalletById(
+        walletId,
+      )) as WalletApiResponse;
+      setWallet(walletResult);
+
+      const txResults = (walletResult.transactions ??
+        []) as TransactionApiResponse[];
+
+      if (txResults.length === 0) {
+        setTransactions([]);
+      } else {
+        const mappedTransactions: TransactionWithDetails[] = txResults.map(
+          (tx) => ({
+            id: tx.id,
+            amount: Number(tx.amount),
+            description: tx.description ?? "",
+            category: tx.category,
+            type: tx.type,
+            dateTransaction: tx.transactionDate,
+            walletId: walletId,
+          }),
+        );
+
+        const sortedTransactions = mappedTransactions.sort((left, right) => {
+          const leftTime = left.dateTransaction
+            ? new Date(left.dateTransaction).getTime()
+            : 0;
+          const rightTime = right.dateTransaction
+            ? new Date(right.dateTransaction).getTime()
+            : 0;
+          return rightTime - leftTime;
+        });
+
+        setTransactions(sortedTransactions);
+      }
+    } catch (err: any) {
+      setError(err?.message || "Failed to load wallet");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleInviteUser = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -220,6 +220,7 @@ function WalletDetailsContent() {
       setEditingBudget(true);
       await api.updateBudget(walletId, Number(editBudgetValue));
       toast.success(`Budget updated to €${editBudgetValue} successfully.`);
+      loadWalletAndTransactions();
     } catch (err: any) {
       toast.error(err?.message || "Failed to change budget.");
     } finally {
