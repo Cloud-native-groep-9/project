@@ -9,10 +9,10 @@ describe('Login', () => {
         cy.get('button').contains('Sign in').click();
 
         //Check Toast
-        cy.contains('Login successful!').should('be.visible');
-
         // Verify that we are redirected to the dashboard
         cy.url().should('include', '/dashboard');
+        cy.contains('Login successful!').should('be.visible');
+        cy.wait(2000);
         cy.contains('Total Balance').should('be.visible');
     });
 
@@ -24,9 +24,7 @@ describe('Login', () => {
         // Verify that we are still on the login page
         cy.url().should('include', '/auth/login');
 
-        //Fixen naar Login failed?
-        //cy.contains('Login failed').should('be.visible');
-        cy.contains('Unknown error').should('be.visible');
+        cy.contains('Bad credentials').should('be.visible');
     })
 
     it('should give error with empty fields', () => {
