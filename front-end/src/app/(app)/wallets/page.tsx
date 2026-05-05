@@ -7,12 +7,36 @@ import { Card } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { formatCurrency } from "@/lib/formatting";
 
+type Transaction = {
+  id: string;
+  amount: number;
+  description: string;
+  category: string;
+  type?: "income" | "expense";
+  transactionDate?: string;
+  walletIds?: string[];
+};
+
 type Wallet = {
   id: string;
   name: string;
   budget: number;
   balance?: number;
+  userEmails?: string[];
+  transactions?: Transaction[];
 };
+
+function isThisMonth(dateString?: string) {
+  if (!dateString) return false;
+
+  const date = new Date(dateString);
+  const now = new Date();
+
+  return (
+    date.getMonth() === now.getMonth() &&
+    date.getFullYear() === now.getFullYear()
+  );
+}
 
 export default function WalletsPage() {
   const [wallets, setWallets] = useState<Wallet[]>([]);
@@ -84,40 +108,57 @@ export default function WalletsPage() {
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {wallets.map((wallet) => (
-              <Card key={wallet.id} className="p-6">
-                <h3 className="text-lg font-semibold text-foreground mb-2">
-                  {wallet.name}
-                </h3>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Budget: {formatCurrency(wallet.budget)}
-                </p>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Current balance: {formatCurrency(wallet.balance ?? 0)}
-                </p>
-                <div className="mb-4">
-                  <p className="text-2xl font-bold text-foreground">
-                    {formatCurrency(wallet.balance ?? 0)}
+            {wallets.map((wallet) => {
+              const monthlySpent = (wallet.transactions ?? [])
+                .filter(
+                  (tx) => tx.amount < 0 && isThisMonth(tx.transactionDate),
+                )
+                .reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
+
+              const spentPercentage =
+                wallet.budget > 0
+                  ? Math.min((monthlySpent / wallet.budget) * 100, 100)
+                  : 0;
+
+              return (
+                <Card key={wallet.id} className="p-4">
+                  <h3 className="text-xl font-semibold text-foreground mb-1">
+                    {wallet.name}
+                  </h3>
+
+                  <p className="text-sm text-muted-foreground mb-3">
+                    Budget: {formatCurrency(wallet.budget)}
                   </p>
-                  <div className="w-full bg-secondary rounded-full h-2 mt-2">
-                    <div
-                      className="h-2 rounded-full bg-primary transition-all"
-                      style={{
-                        width: `${Math.min(
-                          ((wallet.balance ?? 0) / wallet.budget) * 100,
-                          100,
-                        )}%`,
-                      }}
-                    />
+
+                  <div className="mb-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Balance</span>
+                      <span className="font-medium text-foreground">
+                        {formatCurrency(wallet.balance ?? 0)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-sm text-muted-foreground mt-1">
+                      <span>This month spent</span>
+                      <span>{formatCurrency(monthlySpent)}</span>
+                    </div>
+
+                    <div className="w-full bg-secondary rounded-full h-1.5 mt-2">
+                      <div
+                        className="h-1.5 rounded-full bg-primary transition-all"
+                        style={{ width: `${spentPercentage}%` }}
+                      />
+                    </div>
                   </div>
-                </div>
-                <Link href={`/wallets/get?id=${wallet.id}`}>
-                  <Button variant="outline" className="w-full">
-                    View Details
-                  </Button>
-                </Link>
-              </Card>
-            ))}
+
+                  <Link href={`/wallets/get?id=${wallet.id}`}>
+                    <Button variant="outline" className="w-full h-9">
+                      View Details
+                    </Button>
+                  </Link>
+                </Card>
+              );
+            })}
           </div>
         )}
       </div>
