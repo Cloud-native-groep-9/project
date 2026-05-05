@@ -81,8 +81,15 @@ public class WalletService {
     }
 
     @Transactional
-    public Wallet changeBudget(String id, BigDecimal budget) {
+    public Wallet changeBudget(String id, BigDecimal budget, Authentication authentication) {
         final var wallet = getWalletById(id);
+        List<String> userEmails = wallet.getUserIds().stream()
+                .map(userService::getUserById)
+                .map(User::getEmail)
+                .toList();
+        if (!userEmails.contains(authentication.getName())) {
+            throw new RuntimeException("Only users connected to this wallet can change the budget.");
+        }
         wallet.setBudget(budget);
         return walletRepository.save(wallet);
     }
