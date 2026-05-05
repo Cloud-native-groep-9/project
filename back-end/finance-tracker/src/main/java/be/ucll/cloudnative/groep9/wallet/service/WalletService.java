@@ -12,6 +12,7 @@ import org.springframework.validation.annotation.Validated;
 
 import com.azure.cosmos.models.PartitionKey;
 
+import be.ucll.cloudnative.groep9.transactions.model.Transaction;
 import be.ucll.cloudnative.groep9.transactions.service.TransactionService;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.service.UserService;
@@ -46,6 +47,10 @@ public class WalletService {
                 .map(User::getEmail)
                 .toList();
 
+        List<Transaction> transactions = wallet.getTransactionIds().stream()
+                .map(transactionService::getById)
+                .toList();
+
         if (!userEmails.contains(authentication.getName())) {
             throw new RuntimeException("You do not have permission to access this wallet!");
         }
@@ -61,7 +66,7 @@ public class WalletService {
                 wallet.getBudget(),
                 wallet.getBalance(),
                 userEmails,
-                wallet.getTransactionIds(),
+                transactions,
                 ownerUserEmail);
     }
 
