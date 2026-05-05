@@ -47,7 +47,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import { Pencil } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 
 type WalletApiResponse = WalletWithBalance & {
   transactionIds?: string[];
@@ -87,7 +87,11 @@ function WalletDetailsContent() {
   const [kickingEmail, setKickingEmail] = useState<string | null>(null);
   const [editBudgetValue, setEditBudgetValue] = useState("");
   const [editingBudget, setEditingBudget] = useState(false);
-
+  const [deleteTransactionOpen, setDeleteTransactionOpen] = useState(false);
+  const [transactionToDelete, setTransactionToDelete] = useState<string | null>(
+    null,
+  );
+  const [deletingTransaction, setDeletingTransaction] = useState(false);
   const [wallet, setWallet] = useState<WalletWithBalance | null>(null);
   const [transactions, setTransactions] = useState<TransactionWithDetails[]>(
     [],
@@ -625,16 +629,83 @@ function WalletDetailsContent() {
                             : "-"}
                         </p>
                       </div>
-                      <div
-                        className={`font-semibold ${transaction.amount > 0 ? "text-green-600" : "text-red-600"}`}
-                      >
-                        {transaction.amount < 0 ? "-" : ""}
-                        {formatCurrency(Math.abs(transaction.amount))}
+                      <div className="flex items-center gap-x-2">
+                        <div
+                          className={`font-semibold ${transaction.amount > 0 ? "text-green-600" : "text-red-600"}`}
+                        >
+                          {transaction.amount < 0 ? "-" : ""}
+                          {formatCurrency(Math.abs(transaction.amount))}
+                        </div>
+                        <div>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-red-600 hover:bg-red-50"
+                            onClick={() => {
+                              setTransactionToDelete(transaction.id);
+                              setDeleteTransactionOpen(true);
+                            }}
+                          >
+                            <Trash2 />
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   ))}
                 </div>
               )}
+              <AlertDialog
+                open={deleteTransactionOpen}
+                onOpenChange={(open) => {
+                  setDeleteTransactionOpen(open);
+                  if (!open) setTransactionToDelete(null);
+                }}
+              >
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Delete transaction?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This action cannot be undone. The transaction will be
+                      permanently removed.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+
+                  <AlertDialogFooter>
+                    <AlertDialogCancel
+                      onClick={() => {
+                        setTransactionToDelete(null);
+                        setDeleteTransactionOpen(false);
+                      }}
+                    >
+                      Cancel
+                    </AlertDialogCancel>
+
+                    <AlertDialogAction
+                      onClick={async () => {
+                        if (!transactionToDelete) return;
+                        setDeletingTransaction(true);
+                        try {
+                          await api.deleteTransaction(transactionToDelete);
+                          await loadWalletAndTransactions();
+                          toast.success("Transaction deleted successfully");
+                          setDeleteTransactionOpen(false);
+                        } catch (err: any) {
+                          toast.error(
+                            err?.message || "Failed to delete transaction",
+                          );
+                        } finally {
+                          setDeletingTransaction(false);
+                          setTransactionToDelete(null);
+                        }
+                      }}
+                      disabled={deletingTransaction}
+                    >
+                      {deletingTransaction ? "Deleting..." : "Delete"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </CardContent>
           </Card>
         </div>
