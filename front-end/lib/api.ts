@@ -223,6 +223,13 @@ class ApiClient {
       body: JSON.stringify({ walletId, userEmail }),
     });
   }
+
+  async updateBudget(walletId: string, budget: number) {
+    return this.request("/wallet/budget", {
+      method: "PUT",
+      body: JSON.stringify({ id: walletId, budget: budget }),
+    });
+  }
 }
 
 export const api = new ApiClient();
