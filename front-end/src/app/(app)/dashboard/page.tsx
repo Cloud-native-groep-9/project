@@ -280,6 +280,11 @@ export default function DashboardPage() {
               All Transactions
             </Button>
           </Link>
+          <Link href="/wallet-invites">
+            <Button variant="outline" className="w-full h-16 text-base">
+              View all wallet invites
+            </Button>
+          </Link>
         </div>
       </div>
     </div>
