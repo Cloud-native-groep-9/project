@@ -47,6 +47,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { Pencil } from "lucide-react";
 
 type WalletApiResponse = WalletWithBalance & {
   transactionIds?: string[];
@@ -487,9 +488,14 @@ function WalletDetailsContent() {
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">
                     Budget
                   </p>
-                  <p className="mt-1 text-lg font-semibold text-foreground">
-                    {formatCurrency(wallet.budget)}
-                  </p>
+                  <div className="flex justify-between">
+                    <p className="mt-1 text-lg font-semibold text-foreground">
+                      {formatCurrency(wallet.budget)}
+                    </p>
+                    <Button className="w-8 h-8">
+                      <Pencil />
+                    </Button>
+                  </div>
                 </div>
 
                 <div className="rounded-lg border border-border bg-secondary/20 p-4">
