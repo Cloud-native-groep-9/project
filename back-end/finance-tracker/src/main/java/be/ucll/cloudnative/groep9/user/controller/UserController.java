@@ -20,7 +20,7 @@ import be.ucll.cloudnative.groep9.user.dto.UserInput;
 import be.ucll.cloudnative.groep9.user.dto.UserResponse;
 import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.service.UserService;
-import be.ucll.cloudnative.groep9.wallet.model.Wallet;
+import be.ucll.cloudnative.groep9.wallet.dto.GetWalletDto;
 import jakarta.validation.Valid;
 
 @RestController
@@ -75,9 +75,8 @@ public class UserController {
     }
 
     @GetMapping("/me/wallets")
-    public List<Wallet> getMyWallets(Authentication authentication) {
-        final var email = authentication.getName();
-        return userService.getWalletsByUserEmail(email);
+    public List<GetWalletDto> getMyWallets(Authentication authentication) {
+        return userService.returnGetWalletDtoByUserEmail(authentication);
     }
 
     @GetMapping("/me/transactions")

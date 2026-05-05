@@ -4,7 +4,6 @@ import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useState, useRef, useEffect } from "react";
-import Link from "next/link";
 
 export function Header() {
   const { user, logout } = useAuth();
@@ -38,7 +37,7 @@ export function Header() {
   return (
     <header className="sticky top-0 bg-card border-b border-border z-30">
       <div className="px-4 sm:px-8 py-4 flex items-center justify-between">
-        <div className="hidden md:block">
+        <div className="ml-12 md:ml-0 block">
           <p className="text-sm text-muted-foreground">Hello, {user.name}</p>
         </div>
 

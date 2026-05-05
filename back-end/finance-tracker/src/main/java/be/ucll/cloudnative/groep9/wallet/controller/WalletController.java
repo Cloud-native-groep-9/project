@@ -62,8 +62,8 @@ public class WalletController {
     }
 
     @PutMapping("/budget")
-    public Wallet updateBudget(@RequestBody @Valid ChangeBudgetDto budget) {
-        return walletService.changeBudget(budget.id(), budget.budget());
+    public Wallet updateBudget(@RequestBody @Valid ChangeBudgetDto budget, Authentication authentication) {
+        return walletService.changeBudget(budget.id(), budget.budget(), authentication);
     }
 
     @PostMapping

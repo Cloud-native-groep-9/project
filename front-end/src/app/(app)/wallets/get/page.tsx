@@ -47,6 +47,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { Pencil, Trash2 } from "lucide-react";
 
 type WalletApiResponse = WalletWithBalance & {
   transactionIds?: string[];
@@ -78,12 +79,19 @@ function WalletDetailsContent() {
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [kickOpen, setKickOpen] = useState(false);
+  const [changeBudgetOpen, setChangeBudgetOpen] = useState(false);
   const [inviting, setInviting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [kickTargetEmail, setKickTargetEmail] = useState<string | null>(null);
   const [kickingEmail, setKickingEmail] = useState<string | null>(null);
-
+  const [editBudgetValue, setEditBudgetValue] = useState("");
+  const [editingBudget, setEditingBudget] = useState(false);
+  const [deleteTransactionOpen, setDeleteTransactionOpen] = useState(false);
+  const [transactionToDelete, setTransactionToDelete] = useState<string | null>(
+    null,
+  );
+  const [deletingTransaction, setDeletingTransaction] = useState(false);
   const [wallet, setWallet] = useState<WalletWithBalance | null>(null);
   const [transactions, setTransactions] = useState<TransactionWithDetails[]>(
     [],
@@ -92,63 +100,63 @@ function WalletDetailsContent() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const loadWalletAndTransactions = async () => {
-      try {
-        if (!walletId) {
-          setError("Missing wallet id");
-          setLoading(false);
-          return;
-        }
-
-        setLoading(true);
-        setError(null);
-
-        const walletResult = (await api.getWalletById(
-          walletId,
-        )) as WalletApiResponse;
-        setWallet(walletResult);
-
-        const txResults = (walletResult.transactions ??
-          []) as TransactionApiResponse[];
-
-        if (txResults.length === 0) {
-          setTransactions([]);
-        } else {
-          const mappedTransactions: TransactionWithDetails[] = txResults.map(
-            (tx) => ({
-              id: tx.id,
-              amount: Number(tx.amount),
-              description: tx.description ?? "",
-              category: tx.category,
-              type: tx.type,
-              dateTransaction: tx.transactionDate,
-              walletId: walletId,
-            }),
-          );
-
-          const sortedTransactions = mappedTransactions.sort((left, right) => {
-            const leftTime = left.dateTransaction
-              ? new Date(left.dateTransaction).getTime()
-              : 0;
-            const rightTime = right.dateTransaction
-              ? new Date(right.dateTransaction).getTime()
-              : 0;
-            return rightTime - leftTime;
-          });
-
-          setTransactions(sortedTransactions);
-        }
-      } catch (err: any) {
-        setError(err?.message || "Failed to load wallet");
-      } finally {
-        setLoading(false);
-      }
-    };
-
     if (walletId) {
       loadWalletAndTransactions();
     }
   }, [walletId]);
+
+  const loadWalletAndTransactions = async () => {
+    try {
+      if (!walletId) {
+        setError("Missing wallet id");
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      setError(null);
+
+      const walletResult = (await api.getWalletById(
+        walletId,
+      )) as WalletApiResponse;
+      setWallet(walletResult);
+
+      const txResults = (walletResult.transactions ??
+        []) as TransactionApiResponse[];
+
+      if (txResults.length === 0) {
+        setTransactions([]);
+      } else {
+        const mappedTransactions: TransactionWithDetails[] = txResults.map(
+          (tx) => ({
+            id: tx.id,
+            amount: Number(tx.amount),
+            description: tx.description ?? "",
+            category: tx.category,
+            type: tx.type,
+            dateTransaction: tx.transactionDate,
+            walletId: walletId,
+          }),
+        );
+
+        const sortedTransactions = mappedTransactions.sort((left, right) => {
+          const leftTime = left.dateTransaction
+            ? new Date(left.dateTransaction).getTime()
+            : 0;
+          const rightTime = right.dateTransaction
+            ? new Date(right.dateTransaction).getTime()
+            : 0;
+          return rightTime - leftTime;
+        });
+
+        setTransactions(sortedTransactions);
+      }
+    } catch (err: any) {
+      setError(err?.message || "Failed to load wallet");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleInviteUser = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -209,12 +217,47 @@ function WalletDetailsContent() {
     }
   };
 
+  const handleChangeBudget = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    try {
+      if (!walletId) return;
+      setEditingBudget(true);
+      await api.updateBudget(walletId, Number(editBudgetValue));
+      toast.success(`Budget updated to €${editBudgetValue} successfully.`);
+      loadWalletAndTransactions();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to change budget.");
+    } finally {
+      setEditingBudget(false);
+      setChangeBudgetOpen(false);
+    }
+  };
+
   useEffect(() => {
     if (error) {
       toast.error(error);
       setError(null);
     }
   }, [error]);
+
+  const monthlySpent = transactions
+    .filter((tx) => {
+      if (tx.amount >= 0 || !tx.dateTransaction) return false;
+
+      const date = new Date(tx.dateTransaction);
+      const now = new Date();
+
+      return (
+        date.getMonth() === now.getMonth() &&
+        date.getFullYear() === now.getFullYear()
+      );
+    })
+    .reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
+
+  const spentPercentage =
+    wallet && wallet.budget > 0
+      ? Math.min((monthlySpent / wallet.budget) * 100, 100)
+      : 0;
 
   if (loading) {
     return (
@@ -341,10 +384,15 @@ function WalletDetailsContent() {
         </div>
 
         <div className="grid gap-6">
-          <Card>
-            <CardHeader>
-              <div className="flex justify-between">
-                <CardTitle>{wallet.name}</CardTitle>
+          <Card className="p-5">
+            <div className="flex flex-col gap-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="text-lg font-semibold text-foreground">
+                    {wallet.name}
+                  </h3>
+                </div>
+
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline">Show wallet users</Button>
@@ -457,18 +505,105 @@ function WalletDetailsContent() {
                   </AlertDialogContent>
                 </AlertDialog>
               </div>
-              <CardDescription>
-                Wallet details and current balance
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-muted-foreground">
-                Budget: {formatCurrency(wallet.budget)}
-              </p>
-              <p className="text-muted-foreground">
-                Current balance: {formatCurrency(wallet.balance ?? 0)}
-              </p>
-            </CardContent>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-lg border border-border bg-secondary/20 p-4">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                    Budget
+                  </p>
+                  <div className="flex justify-between">
+                    <p className="mt-1 text-lg font-semibold text-foreground">
+                      {formatCurrency(wallet.budget)}
+                    </p>
+                    <Button
+                      className="w-8 h-8"
+                      onClick={() => {
+                        setChangeBudgetOpen(!changeBudgetOpen);
+                      }}
+                    >
+                      <Pencil />
+                    </Button>
+                  </div>
+                </div>
+
+                <Dialog
+                  open={changeBudgetOpen}
+                  onOpenChange={(open) => {
+                    setChangeBudgetOpen(open);
+                    if (open) setEditBudgetValue(String(wallet.budget));
+                  }}
+                >
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Change budget</DialogTitle>
+                      <DialogDescription>
+                        Update the maximum amount you want to spend from this
+                        wallet.
+                      </DialogDescription>
+                    </DialogHeader>
+
+                    <form onSubmit={handleChangeBudget} className="space-y-4">
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium">Budget</label>
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={editBudgetValue}
+                          onChange={(e) => setEditBudgetValue(e.target.value)}
+                          disabled={editingBudget}
+                        />
+                      </div>
+
+                      <DialogFooter>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setChangeBudgetOpen(false)}
+                          disabled={editingBudget}
+                        >
+                          Cancel
+                        </Button>
+                        <Button type="submit" disabled={editingBudget}>
+                          {editingBudget ? "Saving..." : "Save budget"}
+                        </Button>
+                      </DialogFooter>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+
+                <div className="rounded-lg border border-border bg-secondary/20 p-4">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                    Balance
+                  </p>
+                  <p className="mt-1 text-lg font-semibold text-foreground">
+                    {formatCurrency(wallet.balance ?? 0)}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-border bg-secondary/20 p-4">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                    Spent this month
+                  </p>
+                  <p className="mt-1 text-lg font-semibold text-foreground">
+                    {formatCurrency(monthlySpent)}
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+                  <span>Budget used this month</span>
+                  <span>{spentPercentage.toFixed(0)}%</span>
+                </div>
+                <div className="w-full bg-secondary rounded-full h-2">
+                  <div
+                    className="h-2 rounded-full bg-primary transition-all"
+                    style={{ width: `${spentPercentage}%` }}
+                  />
+                </div>
+              </div>
+            </div>
           </Card>
 
           <Card>
@@ -494,16 +629,83 @@ function WalletDetailsContent() {
                             : "-"}
                         </p>
                       </div>
-                      <div
-                        className={`font-semibold ${transaction.amount > 0 ? "text-green-600" : "text-red-600"}`}
-                      >
-                        {transaction.amount < 0 ? "-" : ""}
-                        {formatCurrency(Math.abs(transaction.amount))}
+                      <div className="flex items-center gap-x-2">
+                        <div
+                          className={`font-semibold ${transaction.amount > 0 ? "text-green-600" : "text-red-600"}`}
+                        >
+                          {transaction.amount < 0 ? "-" : ""}
+                          {formatCurrency(Math.abs(transaction.amount))}
+                        </div>
+                        <div>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-red-600 hover:bg-red-50"
+                            onClick={() => {
+                              setTransactionToDelete(transaction.id);
+                              setDeleteTransactionOpen(true);
+                            }}
+                          >
+                            <Trash2 />
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   ))}
                 </div>
               )}
+              <AlertDialog
+                open={deleteTransactionOpen}
+                onOpenChange={(open) => {
+                  setDeleteTransactionOpen(open);
+                  if (!open) setTransactionToDelete(null);
+                }}
+              >
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Delete transaction?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This action cannot be undone. The transaction will be
+                      permanently removed.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+
+                  <AlertDialogFooter>
+                    <AlertDialogCancel
+                      onClick={() => {
+                        setTransactionToDelete(null);
+                        setDeleteTransactionOpen(false);
+                      }}
+                    >
+                      Cancel
+                    </AlertDialogCancel>
+
+                    <AlertDialogAction
+                      onClick={async () => {
+                        if (!transactionToDelete) return;
+                        setDeletingTransaction(true);
+                        try {
+                          await api.deleteTransaction(transactionToDelete);
+                          await loadWalletAndTransactions();
+                          toast.success("Transaction deleted successfully");
+                          setDeleteTransactionOpen(false);
+                        } catch (err: any) {
+                          toast.error(
+                            err?.message || "Failed to delete transaction",
+                          );
+                        } finally {
+                          setDeletingTransaction(false);
+                          setTransactionToDelete(null);
+                        }
+                      }}
+                      disabled={deletingTransaction}
+                    >
+                      {deletingTransaction ? "Deleting..." : "Delete"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </CardContent>
           </Card>
         </div>

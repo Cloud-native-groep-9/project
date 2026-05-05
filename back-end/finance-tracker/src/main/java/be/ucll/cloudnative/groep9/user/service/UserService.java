@@ -1,10 +1,12 @@
 package be.ucll.cloudnative.groep9.user.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +23,7 @@ import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
 import be.ucll.cloudnative.groep9.validation.BusinessException;
 import be.ucll.cloudnative.groep9.validation.NotFoundException;
+import be.ucll.cloudnative.groep9.wallet.dto.GetWalletDto;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import jakarta.validation.Valid;
@@ -115,6 +118,15 @@ public class UserService {
                 encodedPassword);
 
         return userRepository.save(user);
+    }
+
+    public List<GetWalletDto> returnGetWalletDtoByUserEmail(Authentication authentication) {
+        List<Wallet> wallets = getWalletsByUserEmail(authentication.getName());
+        List<GetWalletDto> returnWallets = new ArrayList<>();
+        wallets.forEach((wallet) -> {
+            returnWallets.add(walletService.getWalletDtoById(wallet.getId(), authentication));
+        });
+        return returnWallets;
     }
 
     public List<Wallet> getWalletsByUserEmail(String email) {
