@@ -14,6 +14,7 @@ import be.ucll.cloudnative.groep9.wallet.dto.CreateWalletInviteDto;
 import be.ucll.cloudnative.groep9.wallet.dto.GetWalletInviteDto;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.model.WalletInvite;
+import be.ucll.cloudnative.groep9.wallet.model.WalletInvite.Status;
 import be.ucll.cloudnative.groep9.wallet.repository.WalletInviteRepository;
 
 @Service
@@ -45,7 +46,7 @@ public class WalletInviteService {
             throw new BusinessException("This user has already been added to this wallet.");
 
         final var alreadyInvited = walletInviteRepository
-                .findAllByToUserIdAndStatus(toUser.getId(), WalletInvite.Status.PENDING)
+                .findAllByToUserIdAndStatus(toUser.getId(), Status.PENDING)
                 .stream()
                 .anyMatch(invite -> invite.getWalletId().toString().equals(dto.walletId()));
 
@@ -78,7 +79,7 @@ public class WalletInviteService {
     public List<GetWalletInviteDto> getPendingWalletInvites(String userEmail) {
         final var user = userService.getUserByEmail(userEmail);
         final var invites = walletInviteRepository.findAllByToUserIdAndStatus(user.getId(),
-                WalletInvite.Status.PENDING);
+                Status.PENDING);
         return invites.stream().map(invite -> toDto(invite)).toList();
     }
 
@@ -93,7 +94,7 @@ public class WalletInviteService {
         if (wallet.getUserIds().contains(toUser.getId()))
             throw new BusinessException("You are already added to this wallet.");
 
-        walletInvite.setStatus(WalletInvite.Status.ACCEPTED);
+        walletInvite.setStatus(Status.ACCEPTED);
         walletInviteRepository.save(walletInvite);
         walletService.addUserToWallet(walletInvite.getWalletId().toString(), toUser.getEmail());
         toUser.addWalletId(walletInvite.getWalletId().toString());
@@ -107,7 +108,7 @@ public class WalletInviteService {
         if (!walletInvite.getToUserId().toString().equals(toUser.getId()))
             throw new BusinessException("User doesn't match invite user");
 
-        walletInvite.setStatus(WalletInvite.Status.DECLINED);
+        walletInvite.setStatus(Status.DECLINED);
         walletInviteRepository.save(walletInvite);
     }
 }
