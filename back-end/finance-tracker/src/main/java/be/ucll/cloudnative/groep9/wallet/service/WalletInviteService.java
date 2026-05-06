@@ -46,7 +46,7 @@ public class WalletInviteService {
             throw new BusinessException("This user has already been added to this wallet.");
 
         final var alreadyInvited = walletInviteRepository
-                .findAllByToUserIdAndStatus(toUser.getId(), Status.PENDING)
+                .findAllByToUserIdAndStatus(toUser.getId(), WalletInvite.Status.PENDING)
                 .stream()
                 .anyMatch(invite -> invite.getWalletId().toString().equals(dto.walletId()));
 
@@ -79,7 +79,7 @@ public class WalletInviteService {
     public List<GetWalletInviteDto> getPendingWalletInvites(String userEmail) {
         final var user = userService.getUserByEmail(userEmail);
         final var invites = walletInviteRepository.findAllByToUserIdAndStatus(user.getId(),
-                Status.PENDING);
+                WalletInvite.Status.PENDING);
         return invites.stream().map(invite -> toDto(invite)).toList();
     }
 
