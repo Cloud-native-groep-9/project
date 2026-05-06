@@ -28,12 +28,12 @@ import be.ucll.cloudnative.groep9.wallet.service.WalletInviteService;
 import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 import jakarta.validation.Valid;
 
-@RestController
+@RestController()
 @RequestMapping("/wallet")
 public class WalletController {
 
-    private final WalletService walletService;
     private final WalletInviteService walletInviteService;
+    private WalletService walletService;
 
     public WalletController(WalletService walletService, WalletInviteService walletInviteService) {
         this.walletService = walletService;
@@ -95,4 +95,5 @@ public class WalletController {
         walletInviteService.declineWalletInvite(inviteId, authentication.getName());
         return ResponseEntity.ok(Map.of("message", "Successfully denied wallet invite."));
     }
+
 }

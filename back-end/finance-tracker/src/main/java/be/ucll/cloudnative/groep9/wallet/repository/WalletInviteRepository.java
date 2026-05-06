@@ -11,9 +11,9 @@ import be.ucll.cloudnative.groep9.wallet.model.WalletInvite;
 @Repository
 public interface WalletInviteRepository extends CosmosRepository<WalletInvite, String> {
 
-    List<WalletInvite> findAllByToUserId(String toUserId);
+    public List<WalletInvite> findAllByToUserId(String toUserId);
 
-    List<WalletInvite> findAllByToUserIdAndStatus(String toUserId, WalletInvite.Status status);
+    public List<WalletInvite> findAllByToUserIdAndStatus(String toUserId, WalletInvite.Status status);
 
-    WalletInvite findFirstById(String WalletInviteId);
+    public WalletInvite findFirstById(String WalletInviteId);
 }

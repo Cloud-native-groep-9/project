@@ -42,11 +42,11 @@ public class WalletInvite {
         setWalletId(walletId);
         setFromUserId(fromUserId);
         setToUserId(toUserId);
-        setStatus(WalletInvite.Status.PENDING);
+        setStatus(Status.PENDING);
     }
 
     @PersistenceCreator
-    WalletInvite(WalletInviteId id, WalletId walletId, UserId fromUserId, UserId toUserId, WalletInvite.Status status) {
+    WalletInvite(WalletInviteId id, WalletId walletId, UserId fromUserId, UserId toUserId, Status status) {
         this.id = id.toString();
 
         setWalletId(walletId);
@@ -97,11 +97,11 @@ public class WalletInvite {
         this.toUserId = toUserId;
     }
 
-    public WalletInvite.Status getStatus() {
+    public Status getStatus() {
         return status;
     }
 
-    public void setStatus(WalletInvite.Status status) {
+    public void setStatus(Status status) {
         if (status == null)
             throw new DomainValidationException("Status cannot be null");
         this.status = status;
