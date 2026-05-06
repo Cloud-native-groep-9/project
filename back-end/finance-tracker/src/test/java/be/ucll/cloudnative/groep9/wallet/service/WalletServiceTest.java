@@ -109,12 +109,12 @@ public class WalletServiceTest {
         wallet.setTransactionIds(List.of());
         wallet.setOwnerUserId(ownerId);
 
-        // Stubs
         when(authentication.getName()).thenReturn(userEmail);
         when(userService.getUserByEmail(userEmail)).thenReturn(owner);
         when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
         when(userService.getUsersByWalletId(walletId)).thenReturn(List.of(user));
         when(transactionService.getTransactionsByWalletId(walletId)).thenReturn(List.of());
+
         // when
         final var response = walletService.delete(walletId, authentication);
 
@@ -142,7 +142,6 @@ public class WalletServiceTest {
         wallet.setTransactionIds(List.of(transaction.getId()));
         wallet.setOwnerUserId(ownerId);
 
-        // Stubs
         when(authentication.getName()).thenReturn(userEmail);
         when(userService.getUserByEmail(userEmail)).thenReturn(owner);
         when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
@@ -170,7 +169,6 @@ public class WalletServiceTest {
         wallet.setTransactionIds(List.of());
         wallet.setOwnerUserId(ownerId);
 
-        // Stubs
         when(authentication.getName()).thenReturn(userEmail);
         when(userService.getUserByEmail(userEmail)).thenReturn(owner);
         when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
