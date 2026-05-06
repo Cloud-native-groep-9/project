@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -61,23 +63,25 @@ public class WalletServiceTest {
         wallet = new Wallet("Main wallet");
         authentication = mock(Authentication.class);
         owner = new User("Owner", "owner@cloudnative.com", "pw");
-
-        when(authentication.getName()).thenReturn("owner@cloudnative.com");
-        when(userService.getUserByEmail("owner@cloudnative.com")).thenReturn(owner);
     }
 
     @Test
     void given_wallet_with_users_and_transactions_when_delete_then_all_relations_removed() {
         // given
         final var walletId = wallet.getId();
+        final var userEmail = owner.getEmail();
+        final var ownerId = owner.getId();
+
         final var user = new User("Raf", "raf@cloudnative.com", "@Raf1234567", List.of(walletId));
         final var transaction = new Transaction(new BigDecimal("25.50"), "Lunch", Category.EATING_OUT,
                 List.of(walletId));
 
+        wallet.setOwnerUserId(ownerId);
         wallet.setUserIds(List.of(user.getId()));
         wallet.setTransactionIds(List.of(transaction.getId()));
-        wallet.setOwnerUserId(owner.getId());
 
+        when(authentication.getName()).thenReturn(userEmail);
+        when(userService.getUserByEmail(userEmail)).thenReturn(owner);
         when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
         when(userService.getUsersByWalletId(walletId)).thenReturn(List.of(user));
         when(transactionService.getTransactionsByWalletId(walletId)).thenReturn(List.of(transaction));
@@ -96,12 +100,17 @@ public class WalletServiceTest {
     void given_wallet_with_only_users_when_delete_then_only_user_relations_removed() {
         // given
         final var walletId = wallet.getId();
+        final var userEmail = owner.getEmail();
+        final var ownerId = owner.getId();
+
         final var user = new User("Raf", "raf@cloudnative.com", "@Raf1234567", List.of(walletId));
 
         wallet.setUserIds(List.of(user.getId()));
         wallet.setTransactionIds(List.of());
-        wallet.setOwnerUserId(owner.getId());
+        wallet.setOwnerUserId(ownerId);
 
+        when(authentication.getName()).thenReturn(userEmail);
+        when(userService.getUserByEmail(userEmail)).thenReturn(owner);
         when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
         when(userService.getUsersByWalletId(walletId)).thenReturn(List.of(user));
         when(transactionService.getTransactionsByWalletId(walletId)).thenReturn(List.of());
@@ -120,13 +129,21 @@ public class WalletServiceTest {
     void given_wallet_with_only_transactions_when_delete_then_only_transaction_relations_removed() {
         // given
         final var walletId = wallet.getId();
-        final var transaction = new Transaction(new BigDecimal("25.50"), "Lunch", Category.EATING_OUT,
+        final var userEmail = owner.getEmail();
+        final var ownerId = owner.getId();
+
+        final var transaction = new Transaction(
+                new BigDecimal("25.50"),
+                "Lunch",
+                Category.EATING_OUT,
                 List.of(walletId));
 
         wallet.setUserIds(List.of());
         wallet.setTransactionIds(List.of(transaction.getId()));
-        wallet.setOwnerUserId(owner.getId());
+        wallet.setOwnerUserId(ownerId);
 
+        when(authentication.getName()).thenReturn(userEmail);
+        when(userService.getUserByEmail(userEmail)).thenReturn(owner);
         when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
         when(userService.getUsersByWalletId(walletId)).thenReturn(List.of());
         when(transactionService.getTransactionsByWalletId(walletId)).thenReturn(List.of(transaction));
@@ -145,10 +162,15 @@ public class WalletServiceTest {
     void given_wallet_with_no_relations_when_delete_then_only_wallet_deleted() {
         // given
         final var walletId = wallet.getId();
+        final var userEmail = owner.getEmail();
+        final var ownerId = owner.getId();
+
         wallet.setUserIds(List.of());
         wallet.setTransactionIds(List.of());
-        wallet.setOwnerUserId(owner.getId());
+        wallet.setOwnerUserId(ownerId);
 
+        when(authentication.getName()).thenReturn(userEmail);
+        when(userService.getUserByEmail(userEmail)).thenReturn(owner);
         when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
         when(userService.getUsersByWalletId(walletId)).thenReturn(List.of());
         when(transactionService.getTransactionsByWalletId(walletId)).thenReturn(List.of());
@@ -174,6 +196,7 @@ public class WalletServiceTest {
         assertThatThrownBy(() -> walletService.delete(walletId, authentication))
                 .isInstanceOf(NotFoundException.class);
         verify(walletRepository).findById(walletId);
+        verifyNoInteractions(userService);
     }
 
     @Test
@@ -245,18 +268,45 @@ public class WalletServiceTest {
     }
 
     @Test
-    void given_existing_wallet_and_new_budget_when_changeBudget_then_budget_is_updated_and_saved() {
-        // given + when
+    void given_existing_wallet_and_member_user_when_changeBudget_then_budget_is_updated_and_saved() {
+        // given
         final var walletId = wallet.getId();
+        final var userEmail = owner.getEmail();
+        final var userId = owner.getId();
+
+        wallet.addUserId(userId);
+        when(userService.getUserById(userId)).thenReturn(owner);
+
+        when(authentication.getName()).thenReturn(userEmail);
         when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
-        when(walletRepository.save(any(Wallet.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        final var authentication = mock(Authentication.class);
+        when(walletRepository.save(any(Wallet.class))).thenAnswer(i -> i.getArgument(0));
+
+        // when
         final var updatedWallet = walletService.changeBudget(walletId, new BigDecimal("250.75"), authentication);
 
         // then
         assertThat(updatedWallet.getBudget()).isEqualByComparingTo("250.75");
-        verify(walletRepository).findById(walletId);
-        verify(walletRepository).save(any(Wallet.class));
+        verify(walletRepository).save(wallet);
+    }
+
+    @Test
+    void given_user_not_connected_to_wallet_when_changeBudget_then_exception_is_thrown() {
+        // given
+        final var walletId = wallet.getId();
+        final var strangerEmail = "stranger@cloudnative.com";
+        final var ownerId = owner.getId();
+
+        wallet.addUserId(ownerId);
+        when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
+        when(userService.getUserById(ownerId)).thenReturn(owner);
+        when(authentication.getName()).thenReturn(strangerEmail);
+
+        // when + then
+        assertThatThrownBy(() -> walletService.changeBudget(walletId, new BigDecimal("500.00"), authentication))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessage("Only users connected to this wallet can change the budget.");
+
+        verify(walletRepository, never()).save(any(Wallet.class));
     }
 
     @Test
