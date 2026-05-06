@@ -12,7 +12,6 @@ import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.validation.DomainValidationException;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.model.WalletInvite;
-import be.ucll.cloudnative.groep9.wallet.model.WalletInviteStatus;
 
 public class WalletInviteTest {
 
@@ -33,7 +32,7 @@ public class WalletInviteTest {
         assertThat(invite.getWalletId()).isEqualTo(walletId);
         assertThat(invite.getFromUserId()).isEqualTo(fromUserId);
         assertThat(invite.getToUserId()).isEqualTo(toUserId);
-        assertThat(invite.getStatus()).isEqualTo(WalletInviteStatus.PENDING);
+        assertThat(invite.getStatus()).isEqualTo(WalletInvite.Status.PENDING);
     }
 
     @Test
@@ -60,11 +59,11 @@ public class WalletInviteTest {
 
     @Test
     void given_valid_status_when_updated_then_status_changes() {
-        invite.setStatus(WalletInviteStatus.ACCEPTED);
-        assertThat(invite.getStatus()).isEqualTo(WalletInviteStatus.ACCEPTED);
+        invite.setStatus(WalletInvite.Status.ACCEPTED);
+        assertThat(invite.getStatus()).isEqualTo(WalletInvite.Status.ACCEPTED);
 
-        invite.setStatus(WalletInviteStatus.DECLINED);
-        assertThat(invite.getStatus()).isEqualTo(WalletInviteStatus.DECLINED);
+        invite.setStatus(WalletInvite.Status.DECLINED);
+        assertThat(invite.getStatus()).isEqualTo(WalletInvite.Status.DECLINED);
     }
 
     @Test

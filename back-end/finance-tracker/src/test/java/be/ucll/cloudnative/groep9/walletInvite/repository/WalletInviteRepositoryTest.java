@@ -12,7 +12,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import be.ucll.cloudnative.groep9.user.model.UserId;
 import be.ucll.cloudnative.groep9.wallet.model.WalletId;
 import be.ucll.cloudnative.groep9.wallet.model.WalletInvite;
-import be.ucll.cloudnative.groep9.wallet.model.WalletInviteStatus;
 import be.ucll.cloudnative.groep9.wallet.repository.WalletInviteRepository;
 
 @SpringBootTest
@@ -50,7 +49,7 @@ public class WalletInviteRepositoryTest {
     void given_invites_with_different_statuses_when_findAllByToUserIdAndStatus_then_filter_correctly() {
         // given
         final var invite1 = new WalletInvite(walletId, userA, userB);
-        invite1.setStatus(WalletInviteStatus.ACCEPTED);
+        invite1.setStatus(WalletInvite.Status.ACCEPTED);
 
         final var invite2 = new WalletInvite(walletId, userA, userB);
 
@@ -60,11 +59,11 @@ public class WalletInviteRepositoryTest {
         // when
         final var results = walletInviteRepository.findAllByToUserIdAndStatus(
                 userB.toString(),
-                WalletInviteStatus.PENDING);
+                WalletInvite.Status.PENDING);
 
         // then
         assertThat(results).hasSize(1);
-        assertThat(results.get(0).getStatus()).isEqualTo(WalletInviteStatus.PENDING);
+        assertThat(results.get(0).getStatus()).isEqualTo(WalletInvite.Status.PENDING);
     }
 
     @Test
