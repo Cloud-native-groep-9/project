@@ -62,8 +62,9 @@ public class WalletInviteService {
     private GetWalletInviteDto toDto(WalletInvite invite) {
         final var fromEmail = userService.getUserById(invite.getFromUserId().toString()).getEmail();
         final var toEmail = userService.getUserById(invite.getToUserId().toString()).getEmail();
+        final var wallet = walletService.getWalletById(invite.getWalletId().toString());
         return new GetWalletInviteDto(
-                invite.getWalletId().toString(),
+                wallet.getName(),
                 fromEmail,
                 toEmail,
                 invite.getId().toString());

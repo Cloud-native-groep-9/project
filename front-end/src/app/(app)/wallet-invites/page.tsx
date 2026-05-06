@@ -19,7 +19,7 @@ import { toast } from "sonner";
 
 type WalletInvite = {
   walletInviteId: string;
-  walletId: string;
+  walletName: string;
   fromUserEmail: string;
   toUserEmail: string;
   status?: "PENDING" | "ACCEPTED" | "DECLINED";
@@ -157,13 +157,14 @@ export default function WalletInvitesPage() {
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {invites.map((invite) => (
             <Card key={invite.walletInviteId} className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-foreground">
-                  Wallet invitation
-                </h3>
-                <Badge variant="secondary">Pending</Badge>
+              <div className="mb-4 flex items-baseline justify-between">
+                  <h2 className="text-2xl font-bold text-foreground mb-1">
+                    {invite.walletName}
+                  </h2>
+                <Badge variant="secondary" className="mt-2">
+                  Pending
+                </Badge>
               </div>
-
               <div className="space-y-2 text-sm text-muted-foreground mb-6">
                 <p>Invited by: {invite.fromUserEmail}</p>
                 <p>For: {invite.toUserEmail}</p>
