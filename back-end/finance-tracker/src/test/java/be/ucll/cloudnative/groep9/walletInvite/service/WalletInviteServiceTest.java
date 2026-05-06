@@ -37,6 +37,7 @@ import be.ucll.cloudnative.groep9.wallet.service.WalletService;
 
 @ExtendWith(MockitoExtension.class)
 public class WalletInviteServiceTest {
+
     @Mock
     private WalletInviteRepository walletInviteRepository;
 
