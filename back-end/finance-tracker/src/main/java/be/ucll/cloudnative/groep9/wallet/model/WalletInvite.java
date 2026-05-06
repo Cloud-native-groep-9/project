@@ -15,12 +15,6 @@ import jakarta.validation.constraints.NotNull;
 @Container(containerName = "wallet_invites")
 public class WalletInvite {
 
-    public enum Status {
-        PENDING,
-        ACCEPTED,
-        DECLINED
-    }
-
     @Id
     @PartitionKey
     private String id;
@@ -35,18 +29,18 @@ public class WalletInvite {
     private UserId toUserId;
 
     @NotNull(message = "Status is required.")
-    private Status status;
+    private WalletInviteStatus status;
 
     public WalletInvite(WalletId walletId, UserId fromUserId, UserId toUserId) {
         this.id = new WalletInviteId().toString();
         setWalletId(walletId);
         setFromUserId(fromUserId);
         setToUserId(toUserId);
-        setStatus(Status.PENDING);
+        setStatus(WalletInviteStatus.PENDING);
     }
 
     @PersistenceCreator
-    WalletInvite(WalletInviteId id, WalletId walletId, UserId fromUserId, UserId toUserId, Status status) {
+    WalletInvite(WalletInviteId id, WalletId walletId, UserId fromUserId, UserId toUserId, WalletInviteStatus status) {
         this.id = id.toString();
 
         setWalletId(walletId);
@@ -97,11 +91,11 @@ public class WalletInvite {
         this.toUserId = toUserId;
     }
 
-    public Status getStatus() {
+    public WalletInviteStatus getStatus() {
         return status;
     }
 
-    public void setStatus(Status status) {
+    public void setStatus(WalletInviteStatus status) {
         if (status == null)
             throw new DomainValidationException("Status cannot be null");
         this.status = status;
