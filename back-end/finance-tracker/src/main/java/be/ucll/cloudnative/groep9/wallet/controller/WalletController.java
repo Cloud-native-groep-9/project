@@ -71,25 +71,25 @@ public class WalletController {
         return walletService.createWallet(dto, authentication);
     }
 
-    @GetMapping("/invite")
+    @GetMapping("/invites")
     public List<GetWalletInviteDto> getPendingWalletInvites(Authentication authentication) {
         return walletInviteService.getPendingWalletInvites(authentication.getName());
     }
 
-    @PostMapping("/invite")
+    @PostMapping("/invites")
     public WalletInvite createWalletInvite(@RequestBody CreateWalletInviteDto createWalletInviteDto,
             Authentication authentication) {
         return walletInviteService.createWalletInvite(createWalletInviteDto, authentication.getName());
     }
 
-    @PostMapping("/invite/{inviteId}/accept")
+    @PostMapping("/invites/{inviteId}/accept")
     public ResponseEntity<Map<String, String>> acceptWalletInvite(@PathVariable String inviteId,
             Authentication authentication) {
         walletInviteService.acceptWalletInvite(inviteId, authentication.getName());
         return ResponseEntity.ok(Map.of("message", "Successfully accepted wallet invite."));
     }
 
-    @PostMapping("/invite/{inviteId}/decline")
+    @PostMapping("/invites/{inviteId}/decline")
     public ResponseEntity<Map<String, String>> declineWalletInvite(@PathVariable String inviteId,
             Authentication authentication) {
         walletInviteService.declineWalletInvite(inviteId, authentication.getName());

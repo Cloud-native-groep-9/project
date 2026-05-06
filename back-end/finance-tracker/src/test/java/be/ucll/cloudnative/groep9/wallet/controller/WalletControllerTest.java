@@ -220,7 +220,7 @@ public class WalletControllerTest {
                                 .thenReturn(List.of(invite1, invite2));
 
                 // then
-                mockMvc.perform(get(BASE_URL + "/invite"))
+                mockMvc.perform(get(BASE_URL + "/invites"))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$[0].walletName").value("Shared Savings"))
                                 .andExpect(jsonPath("$[0].fromUserEmail").value(userEmail));
@@ -249,7 +249,7 @@ public class WalletControllerTest {
                                 .thenReturn(expectedInvite);
 
                 // then
-                mockMvc.perform(post(BASE_URL + "/invite")
+                mockMvc.perform(post(BASE_URL + "/invites")
                                 .with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(dto)))
@@ -269,7 +269,7 @@ public class WalletControllerTest {
                 final var inviteId = new WalletInviteId().toString();
 
                 // then
-                mockMvc.perform(post(BASE_URL + "/invite/{inviteId}/accept", inviteId)
+                mockMvc.perform(post(BASE_URL + "/invites/{inviteId}/accept", inviteId)
                                 .with(csrf()))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.message").value("Successfully accepted wallet invite."));
@@ -285,7 +285,7 @@ public class WalletControllerTest {
                 final var inviteId = new WalletInviteId().toString();
 
                 // then
-                mockMvc.perform(post(BASE_URL + "/invite/{inviteId}/decline", inviteId)
+                mockMvc.perform(post(BASE_URL + "/invites/{inviteId}/decline", inviteId)
                                 .with(csrf()))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.message").value("Successfully denied wallet invite."));
