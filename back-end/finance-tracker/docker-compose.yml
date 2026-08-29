@@ -10,6 +10,11 @@ services:
             AZURE_COSMOS_EMULATOR_ENABLE_DATA_PERSISTENCE: true
         volumes:
             - cosmos_data:/tmp/cosmos/appdata
-
+    redis:
+        image: redis:7-alpine
+        container_name: redis
+        ports:
+            - "6379:6379"
+        command: ["redis-server", "--save", "60", "1"]
 volumes:
     cosmos_data:
