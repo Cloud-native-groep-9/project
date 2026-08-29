@@ -3,6 +3,7 @@ package be.ucll.cloudnative.groep9.transactions.service;
 import java.util.List;
 import java.util.Optional;
 
+import be.ucll.cloudnative.groep9.metrics.CosmosMetrics;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +43,7 @@ public class TransactionService {
     }
 
     public Transaction getById(String id) {
+        CosmosMetrics.recordCall();
         return transactionRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Transaction not found"));
     }

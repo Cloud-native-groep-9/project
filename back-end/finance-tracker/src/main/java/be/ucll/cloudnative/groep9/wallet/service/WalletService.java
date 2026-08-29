@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
+import be.ucll.cloudnative.groep9.metrics.CosmosMetrics;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -71,6 +72,7 @@ public class WalletService {
     }
 
     public Wallet getWalletById(String walletId) {
+        CosmosMetrics.recordCall();
         return walletRepository.findById(walletId)
                 .orElseThrow(() -> new NotFoundException("Wallet not found: " + walletId));
     }
@@ -191,6 +193,7 @@ public class WalletService {
     }
 
     public List<Wallet> getWalletsByUserId(String userId) {
+        CosmosMetrics.recordCall();
         return walletRepository.findAll().stream()
                 .filter(wallet -> wallet.getUserIds().contains(userId))
                 .toList();
