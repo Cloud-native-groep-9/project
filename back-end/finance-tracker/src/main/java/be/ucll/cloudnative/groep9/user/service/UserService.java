@@ -3,6 +3,7 @@ package be.ucll.cloudnative.groep9.user.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import be.ucll.cloudnative.groep9.metrics.CosmosMetrics;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -62,11 +63,13 @@ public class UserService {
     }
 
     public User getUserById(String id) {
+        CosmosMetrics.recordCall();
         return userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("User not found: " + id));
     }
 
     public User getUserByEmail(String email) {
+        CosmosMetrics.recordCall();
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("User not found: " + email));
     }

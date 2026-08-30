@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
+import be.ucll.cloudnative.groep9.metrics.CosmosMetrics;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -30,47 +31,30 @@ public class WalletService {
     private final WalletRepository walletRepository;
     private final UserService userService;
     private final TransactionService transactionService;
+    private final WalletQueryService walletQueryService;
+    private final WalletCacheEvictor walletCacheEvictor;
 
     public WalletService(WalletRepository walletRepository,
-            @Lazy UserService userService,
-            @Lazy TransactionService transactionService) {
+                         @Lazy UserService userService,
+                         @Lazy TransactionService transactionService, WalletQueryService walletQueryService, WalletCacheEvictor walletCacheEvictor) {
         this.walletRepository = walletRepository;
         this.userService = userService;
         this.transactionService = transactionService;
+        this.walletQueryService = walletQueryService;
+        this.walletCacheEvictor = walletCacheEvictor;
     }
 
     public GetWalletDto getWalletDtoById(String walletId, Authentication authentication) {
-        Wallet wallet = getWalletById(walletId);
+        final var dto = walletQueryService.loadWalletDto(walletId);
 
-        List<String> userEmails = wallet.getUserIds().stream()
-                .map(userService::getUserById)
-                .map(User::getEmail)
-                .toList();
-
-        List<Transaction> transactions = wallet.getTransactionIds().stream()
-                .map(transactionService::getById)
-                .toList();
-
-        if (!userEmails.contains(authentication.getName())) {
-            throw new RuntimeException("You do not have permission to access this wallet!");
+        if (!dto.userEmails().contains(authentication.getName())) {
+            throw new RuntimeException("Only users connected to this wallet can view the wallet details.");
         }
-
-        String ownerUserEmail = Optional.ofNullable(wallet.getOwnerUserId())
-                .map(userService::getUserById)
-                .map(User::getEmail)
-                .orElse(null);
-
-        return new GetWalletDto(
-                wallet.getId(),
-                wallet.getName(),
-                wallet.getBudget(),
-                wallet.getBalance(),
-                userEmails,
-                transactions,
-                ownerUserEmail);
+        return dto;
     }
 
     public Wallet getWalletById(String walletId) {
+        CosmosMetrics.recordCall();
         return walletRepository.findById(walletId)
                 .orElseThrow(() -> new NotFoundException("Wallet not found: " + walletId));
     }
@@ -91,7 +75,9 @@ public class WalletService {
             throw new RuntimeException("Only users connected to this wallet can change the budget.");
         }
         wallet.setBudget(budget);
-        return walletRepository.save(wallet);
+        final var saved = walletRepository.save(wallet);
+        walletCacheEvictor.evict(id);
+        return saved;
     }
 
     @Transactional
@@ -99,7 +85,9 @@ public class WalletService {
         final var user = userService.getUserByEmail(userEmail);
         final var wallet = getWalletById(walletId);
         wallet.addUserId(user.getId());
-        return walletRepository.save(wallet);
+        final var saved = walletRepository.save(wallet);
+        walletCacheEvictor.evict(walletId);
+        return saved;
     }
 
     @Transactional
@@ -141,6 +129,7 @@ public class WalletService {
         transactionService.removeTransactions(transactions);
 
         deleteById(walletId);
+        walletCacheEvictor.evict(walletId);
 
         return new WalletResponse(
                 "Wallet deleted successfully",
@@ -155,6 +144,7 @@ public class WalletService {
 
         wallet.removeUserId(user.getId());
         walletRepository.save(wallet);
+        walletCacheEvictor.evict(walletId);
 
         return new WalletResponse(
                 "User left wallet successfully",
@@ -173,6 +163,7 @@ public class WalletService {
         wallet.removeUserId(kickUser.getId());
 
         walletRepository.save(wallet);
+        walletCacheEvictor.evict(walletId);
         return new WalletResponse(
                 "User successfully kicked from this wallet",
                 walletId);
@@ -185,12 +176,14 @@ public class WalletService {
             final var transactions = transactionService.getTransactionsByWalletId(wallet.getId());
             transactionService.removeTransactions(transactions);
             deleteById(wallet.getId());
+            walletCacheEvictor.evict(wallet.getId());
         } else {
             removeUserFromWallets(userId, List.of(wallet));
         }
     }
 
     public List<Wallet> getWalletsByUserId(String userId) {
+        CosmosMetrics.recordCall();
         return walletRepository.findAll().stream()
                 .filter(wallet -> wallet.getUserIds().contains(userId))
                 .toList();
@@ -207,6 +200,7 @@ public class WalletService {
 
         wallets.forEach(wallet -> wallet.removeTransactionId(transactionId));
         walletRepository.saveAll(wallets);
+        walletCacheEvictor.evictAll(wallets.stream().map(Wallet::getId).toList());
 
         return new WalletResponse(
                 "Removed [" + amount + "] wallet(s) successfully.",
@@ -218,7 +212,7 @@ public class WalletService {
 
         wallets.forEach(wallet -> wallet.removeUserId(userId));
         walletRepository.saveAll(wallets);
-
+        walletCacheEvictor.evictAll(wallets.stream().map(Wallet::getId).toList());
         return new WalletResponse(
                 "Removed [" + amount + "] wallet(s) successfully.",
                 userId);

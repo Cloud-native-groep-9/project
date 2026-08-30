@@ -1,8 +1,11 @@
 package be.ucll.cloudnative.groep9.transactions.service;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 
+import be.ucll.cloudnative.groep9.metrics.CosmosMetrics;
+import be.ucll.cloudnative.groep9.wallet.service.WalletCacheEvictor;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,13 +31,15 @@ public class TransactionService {
     private final TransactionRepository transactionRepository;
     private final WalletRepository walletRepository;
     private final WalletService walletService;
+    private final WalletCacheEvictor walletCacheEvictor;
 
     public TransactionService(
             TransactionRepository transactionRepository, WalletRepository walletRepository,
-            @Lazy WalletService walletService) {
+            @Lazy WalletService walletService, WalletCacheEvictor walletCacheEvictor) {
         this.transactionRepository = transactionRepository;
         this.walletRepository = walletRepository;
         this.walletService = walletService;
+        this.walletCacheEvictor = walletCacheEvictor;
     }
 
     public List<Transaction> getAll() {
@@ -42,6 +47,7 @@ public class TransactionService {
     }
 
     public Transaction getById(String id) {
+        CosmosMetrics.recordCall();
         return transactionRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Transaction not found"));
     }
@@ -53,16 +59,20 @@ public class TransactionService {
                 input.category(),
                 input.walletIds());
 
+        CosmosMetrics.recordCall();
         final var savedTransaction = transactionRepository.save(transaction);
 
         for (var walletId : input.walletIds()) {
+            CosmosMetrics.recordCall();
             final var wallet = walletRepository.findById(walletId)
                     .orElseThrow(() -> new NotFoundException("Wallet not found"));
 
             wallet.addTransactionId(savedTransaction.getId());
             wallet.addBalance(transaction.getAmount());
+            CosmosMetrics.recordCall();
             walletRepository.save(wallet);
         }
+        walletCacheEvictor.evictAll(input.walletIds());
 
         return savedTransaction;
     }
@@ -74,14 +84,21 @@ public class TransactionService {
         final var transaction = transactionRepository.findById(input.id())
                 .orElseThrow(() -> new NotFoundException("Transaction not found"));
 
+        final var affectedWalletIds = new LinkedHashSet<>(transaction.getWalletIds());
+
         transaction.setAmount(input.amount());
         transaction.setDescription(input.description());
         transaction.setCategory(input.category());
 
-        if (input.walletIds() != null)
+        if (input.walletIds() != null) {
             transaction.setWalletIds(input.walletIds());
+            affectedWalletIds.addAll(input.walletIds());
+        }
 
-        return transactionRepository.save(transaction);
+        final var saved = transactionRepository.save(transaction);
+        walletCacheEvictor.evictAll(affectedWalletIds);
+
+        return saved;
     }
 
     private void deleteById(String id) {
