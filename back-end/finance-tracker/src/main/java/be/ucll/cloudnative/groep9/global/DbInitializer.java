@@ -5,6 +5,12 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -15,10 +21,15 @@ import be.ucll.cloudnative.groep9.user.model.User;
 import be.ucll.cloudnative.groep9.user.repository.UserRepository;
 import be.ucll.cloudnative.groep9.wallet.model.Wallet;
 import be.ucll.cloudnative.groep9.wallet.repository.WalletRepository;
-import jakarta.annotation.PostConstruct;
 
 @Component
-public class DbInitializer {
+@ConditionalOnProperty(prefix = "app.seed", name = "enabled", havingValue = "true")
+public class DbInitializer implements ApplicationRunner {
+
+        private static final Logger log = LoggerFactory.getLogger(DbInitializer.class);
+
+        @Value("${app.seed.reset:false}")
+        private boolean reset;
 
         private final PasswordEncoder passwordEncoder;
         private final UserRepository userRepository;
@@ -42,13 +53,8 @@ public class DbInitializer {
                 walletRepository.deleteAll();
         }
 
-        @PostConstruct
-        public void init() {
-                try {
-                        System.out.println("Cleaning database...");
+        private void seed() {
                         clean();
-
-                        System.out.println("Initializing data...");
 
                         // USERS (zonder wallets)
                         final var user1 = new User(
@@ -66,7 +72,9 @@ public class DbInitializer {
                                         "demo@example.com",
                                         passwordEncoder.encode("demo123"));
 
-                        userRepository.saveAll(List.of(user1, user2, demoUser));
+                        userRepository.save(user1);
+                        userRepository.save(user2);
+                        userRepository.save(demoUser);
 
                         // WALLETS (zonder users)
                         final var primaryWallet = new Wallet("Main Savings");
@@ -77,7 +85,8 @@ public class DbInitializer {
                         investmentWallet.setBudget(new BigDecimal("1200.00"));
                         investmentWallet.setBalance(new BigDecimal("2400.00"));
 
-                        walletRepository.saveAll(List.of(primaryWallet, investmentWallet));
+                        walletRepository.save(primaryWallet);
+                        walletRepository.save(investmentWallet);
 
                         // KOPPELING VIA IDs
                         primaryWallet.addUserId(user1.getId());
@@ -87,9 +96,10 @@ public class DbInitializer {
                         user1.setWalletIds(List.of(primaryWallet.getId(), investmentWallet.getId()));
                         user2.setWalletIds(List.of(primaryWallet.getId()));
 
-                        // opnieuw opslaan met links
-                        walletRepository.saveAll(List.of(primaryWallet, investmentWallet));
-                        userRepository.saveAll(List.of(user1, user2));
+                        walletRepository.save(primaryWallet);
+                        walletRepository.save(investmentWallet);
+                        userRepository.save(user1);
+                        userRepository.save(user2);
 
                         // TRANSACTIONS (ook ID-based!)
                         final var transaction1 = new Transaction(
@@ -177,25 +187,7 @@ public class DbInitializer {
                                         List.of(primaryWallet.getId()));
 
                         // Datum instellen (verspreid over afgelopen maanden)
-                        transaction1.setTransactionDate(Instant.now().minus(Duration.ofDays(1)));
-                        transaction2.setTransactionDate(Instant.now().minus(Duration.ofDays(2)));
-                        transaction3.setTransactionDate(Instant.now().minus(Duration.ofDays(32)));
-                        transaction4.setTransactionDate(Instant.now().minus(Duration.ofDays(62)));
-                        transaction5.setTransactionDate(Instant.now().minus(Duration.ofDays(5)));
-                        transaction6.setTransactionDate(Instant.now().minus(Duration.ofDays(10)));
-                        transaction7.setTransactionDate(Instant.now().minus(Duration.ofDays(15)));
-                        transaction8.setTransactionDate(Instant.now().minus(Duration.ofDays(8)));
-                        transaction9.setTransactionDate(Instant.now().minus(Duration.ofDays(20)));
-                        transaction10.setTransactionDate(Instant.now().minus(Duration.ofDays(25)));
-                        transaction11.setTransactionDate(Instant.now().minus(Duration.ofDays(3)));
-                        transaction12.setTransactionDate(Instant.now().minus(Duration.ofDays(12)));
-                        transaction13.setTransactionDate(Instant.now().minus(Duration.ofDays(18)));
-                        transaction14.setTransactionDate(Instant.now().minus(Duration.ofDays(7)));
-
-                        transactionRepository.saveAll(List.of(transaction1, transaction2, transaction3, transaction4,
-                                        transaction5, transaction6, transaction7, transaction8, transaction9,
-                                        transaction10,
-                                        transaction11, transaction12, transaction13, transaction14));
+                        List.of(transaction1, transaction2, transaction3, transaction4, transaction5, transaction6, transaction7, transaction8, transaction9, transaction10, transaction11, transaction12, transaction13, transaction14).forEach(transactionRepository::save);
 
                         // koppel transactions (optioneel maar correct design)
                         primaryWallet.setTransactionIds(
@@ -207,13 +199,24 @@ public class DbInitializer {
                                                         transaction14.getId()));
                         investmentWallet.setTransactionIds(List.of(transaction2.getId(), transaction10.getId()));
 
-                        walletRepository.saveAll(List.of(primaryWallet, investmentWallet));
-
-                        System.out.println("Initialization complete");
-
+                        walletRepository.save(primaryWallet);
+                        walletRepository.save(investmentWallet);
+        }
+        @Override
+        public void run(ApplicationArguments args){
+                try {
+                        if (reset){
+                                log.warn("app.seed.reset=true - bestaande data wordt verwijderd");
+                                clean();
+                        }else if (userRepository.count() > 0){
+                                log.info("Database heeft al data, seeden overgeslagen");
+                                return;
+                        }
+                        log.info("Seeden van demo data");
+                        seed();
+                        log.info("Seeding voltooid");
                 } catch (Exception e) {
-                        System.err.println("Could not connect to MongoDB. Ensure it is running on localhost:27017");
-                        e.printStackTrace();
+                        log.error("Fout bij het seeden van de database", e);
                 }
         }
 }
