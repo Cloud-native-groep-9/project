@@ -1,7 +1,5 @@
 package be.ucll.cloudnative.groep9.config;
 
-import be.ucll.cloudnative.groep9.metrics.MetricResponseDiagnosticsProcessor;
-import com.azure.spring.data.cosmos.config.CosmosConfig;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -14,10 +12,10 @@ import com.azure.spring.data.cosmos.repository.config.EnableCosmosRepositories;
 @EnableCosmosRepositories(basePackages = "be.ucll.cloudnative.groep9")
 public class CosmosConfiguration extends AbstractCosmosConfiguration {
 
-    private final CosmosProperties cosmosProperties;
+    private final CosmosConfig cosmosConfig;
 
-    public CosmosConfiguration(CosmosProperties cosmosProperties) {
-        this.cosmosProperties = cosmosProperties;
+    public CosmosConfiguration(CosmosConfig cosmosConfig) {
+        this.cosmosConfig = cosmosConfig;
     }
 
     @Bean
@@ -26,26 +24,17 @@ public class CosmosConfiguration extends AbstractCosmosConfiguration {
                 .build();
 
         final var builder = new CosmosClientBuilder()
-                .endpoint(cosmosProperties.uri())
+                .endpoint(cosmosConfig.uri())
                 .gatewayMode()
                 .endpointDiscoveryEnabled(false);
 
-        return cosmosProperties.key().isBlank()
+        return cosmosConfig.key().isBlank()
                 ? builder.credential(credential)
-                : builder.key(cosmosProperties.key());
-    }
-
-    @Bean
-    @Override
-    public CosmosConfig cosmosConfig(){
-        return CosmosConfig.builder()
-                .responseDiagnosticsProcessor(new MetricResponseDiagnosticsProcessor())
-                .enableQueryMetrics(true)
-                .build();
+                : builder.key(cosmosConfig.key());
     }
 
     @Override
     protected String getDatabaseName() {
-        return cosmosProperties.database();
+        return cosmosConfig.database();
     }
 }

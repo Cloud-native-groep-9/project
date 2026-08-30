@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 
 @Validated
 @ConfigurationProperties(prefix = "cosmos")
-public record CosmosProperties(
+public record CosmosConfig(
         @NotBlank String uri,
         @NotBlank String key,
         @NotBlank String database) {

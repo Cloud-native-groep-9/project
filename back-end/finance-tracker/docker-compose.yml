@@ -10,21 +10,6 @@ services:
             AZURE_COSMOS_EMULATOR_ENABLE_DATA_PERSISTENCE: true
         volumes:
             - cosmos_data:/tmp/cosmos/appdata
-    redis:
-        image: redis:7-alpine
-        container_name: redis
-        ports:
-            - "6379:6379"
-        command: ["redis-server", "--save", ""]
 
-    nginx:
-        image: nginx:alpine
-        container_name: nginx
-        ports:
-            - "8080:8080"
-        volumes:
-            - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
-        extra_hosts:
-            - "host.docker.internal:host-gateway"
 volumes:
     cosmos_data:
